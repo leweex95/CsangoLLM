@@ -1,6 +1,27 @@
 # C01 — ÚESz access and permission
 
-**PARTIAL**. Etymological evidence is P0 under the coordinator override. ÚESz extraction and downstream use remain blocked pending written permission.
+## Authorized research pilot
+
+The owner reports official approval for research use and instructed ÚESz extraction. This supersedes the earlier research-use hold. The written permission document and its detailed scope have not been supplied to this workspace. Confirm training, redistribution, external processing and release rights separately before those activities. The permission email remains unsent.
+
+Downloaded one official [H PDF](https://uesz.nytud.hu/files/uesz-H.pdf) using the published download route. Local files are in ignored `artifacts/uesz-pilot/` and are excluded from the PR. No website scraping or undocumented XML endpoint was used. Request XML delivery separately if needed.
+
+| Pilot check | Measured result |
+| --- | --- |
+| PDF size and pages | 7,579,275 bytes, 177 pages |
+| SHA-256 | `48ed6445619a90f53bc59b6586344b522c012c388be0d696e1c2a5ad6e021fbf` |
+| Selected entries | 3, from PDF page 2 |
+| First year / origin label / page | 3/3 each |
+| Sense-year pattern matches | 2/3 entries |
+| Parsing runtime | 0.889 seconds, excluding download |
+
+Run `python artifacts/uesz-pilot/pilot.py` from the repository root with PyMuPDF available. The local script extracts the three selected entries into `pilot.json` and writes `summary.json`. It uses heading boundaries and the A: date, origin marker and numbered sense patterns. Three expected origin labels were checked against the displayed page. These are exploratory outputs. Date qualifiers, homonyms, sense boundaries and donor-language chains need review before use. The pilot has no general coverage estimate and does not establish dialect attestation.
+
+No model calls, GPU use or paid services. No raw PDF, extracted entries or model artifacts are committed. C02 can record owner-reported research approval and the outstanding scope checks. C04–C08 can use the reviewed pilot as an etymology input once their own rights and schema gates are satisfied.
+
+## Earlier permission assessment
+
+**PARTIAL**. Etymological evidence is P0. The earlier extraction hold was superseded by owner-reported research approval and the pilot above.
 
 ## Evidence checked 2026-12-29
 
