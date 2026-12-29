@@ -47,3 +47,67 @@ def test_atomic_checkpoint(tmp_path: Path) -> None:
     write_json(path, {"page": 2})
     assert path.read_text(encoding="utf-8") == '{"page": 2}'
     assert not path.with_suffix(".json.tmp").exists()
+
+
+def test_heading_requires_entry_marker() -> None:
+    from csango_llm.data.uesz import is_entry_heading
+
+    spans = [
+        {"font": "Georgia-BoldItalic", "text": "fixture"},
+        {"font": "Georgia", "text": "A: 1600 form"},
+    ]
+    assert is_entry_heading(spans, 0)
+    spans[1]["text"] = "ordinary reference"
+    assert not is_entry_heading(spans, 0)
+    spans[1]["text"] = "→ target"
+    assert is_entry_heading(spans, 0)
+
+
+def test_parenthetical_date_is_quarantined() -> None:
+    entry = {"heading": "fixture", "start_page": 1, "end_page": 1,
+             "ordinal": 0, "parts": ["A: 1600 form (†1200) (Ref. 1)"]}
+    record = parse_entry(entry, "abc", "https://example.test/fixture.pdf")
+    assert record["attestations"][0]["year"] == 1600
+    assert record["earliest_reported_year"] is None
+    assert record["status"] == "quarantined"
+
+
+def test_senses_and_qualified_donor() -> None:
+    entry = {"heading": "fixture²", "start_page": 1, "end_page": 2,
+             "ordinal": 0, "parts": [
+                 "A: 1600 form (Ref. 1); 1700 other (Ref. 2)",
+                 "J: 1. 1600 first 2. 1700 second",
+                 "■ német (feln.) jövevényszó.", "→ target"]}
+    record = parse_entry(entry, "abc", "https://example.test/fixture.pdf")
+    assert [s["number"] for s in record["senses"]] == [1, 2]
+    assert record["inferred"]["donor_language"] == "German"
+    assert record["cross_references_raw"] == ["target"]
+    assert record["earliest_reported_year"] == 1600
+
+
+def test_exact_field_scoring() -> None:
+    import pytest
+
+    from csango_llm.data.uesz_audit import score
+
+    metrics = score(["CCCCCCCC"] * 46 + ["WWWWWWWW", "MMMMMMMM", "XXXXXXXX", "NNNNNNNN"])
+    assert metrics["headword"]["tp"] == 46
+    assert metrics["headword"]["fp"] == 2
+    assert metrics["headword"]["fn"] == 2
+    assert metrics["headword"]["completeness"] == 48 / 50
+    with pytest.raises(ValueError):
+        score(["CCCCCCCC"] * 49)
+
+
+def test_homonyms_and_cross_reference_remain_separate() -> None:
+    base = {"start_page": 2, "end_page": 3, "ordinal": 0}
+    first = parse_entry({**base, "heading": "fixture¹", "parts": ["→ target"]},
+                        "abc", "https://example.test/fixture.pdf")
+    second = parse_entry({**base, "ordinal": 1, "heading": "fixture²",
+                          "parts": ["A: 1800 form (Ref. 3)"]},
+                         "abc", "https://example.test/fixture.pdf")
+    assert first["cross_reference"] and first["earliest_reported_year"] is None
+    assert second["earliest_reported_year"] == 1800
+    assert first["id"] != second["id"]
+    assert (first["homonym_raw"], second["homonym_raw"]) == ("¹", "²")
+
