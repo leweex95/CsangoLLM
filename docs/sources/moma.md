@@ -1,8 +1,6 @@
 # MoMa access and rights decision
 
-Checked 2026-12-29. **Engineering permitted; rights unverified.** The coordinator
-authorized connector implementation and bounded public testing. No permission
-for retained collection, training, evaluation or derivative release was established.
+Checked 2026-12-29. **Internal research acquisition authorized by owner; source reuse rights unverified.** The policy permits bounded research collection and local retention from publicly accessible material. Source terms, access controls and privacy restrictions still apply. Training, evaluation and derivative release remain separate decisions.
 The earlier UI investigation below remains useful background.
 
 ## Document-first route
@@ -19,8 +17,7 @@ not establish speaker turns, dialect or translation alignment. A separate
 `index_simp.html` link was observed; it is not assumed to be normalized text.
 
 Run `python -m csango_llm.data.connectors.moma.collect` with `PYTHONPATH=src`
-to reproduce index discovery. For a private export, only after documented
-collection and storage permission, add
+to reproduce index discovery. For a bounded private research export, use --output artifacts/moma-private --limit 3 --internal-research. For separately documented authorization, add
 `--output artifacts/moma-private --limit 3 --collection-authorized --storage-authorized --authorization-reference RECEIPT_ID`.
 The receipt reference must identify the applicable permission. Output includes
 identifying material potentially present in the source HTML and must remain
@@ -62,8 +59,8 @@ Other villages remain separate. No per-village counts measured. The Dec 27 regis
 | Action | Decision |
 |---|---|
 | Public interactive viewing | Observed available |
-| Collection / bulk download | Unknown; blocked pending explicit permission |
-| Local storage and retention | Unknown; blocked for corpus text and audio |
+| Collection / bulk download | Source rights unknown; internal research authorized by owner |
+| Local storage and retention | Source rights unknown; internal text research retention authorized by owner; audio excluded |
 | External LLM processing | Unknown; blocked |
 | Training / evaluation | Unknown; blocked separately |
 | Derivatives / public redistribution | Unknown; blocked separately |
@@ -72,7 +69,6 @@ No license granting these uses was found in the reviewed project page, guide or 
 
 ## Next steps
 
-Request documented collection and storage permission from the published project
-contact before retaining interviews. Prefer a sanctioned document export with
+Retain research exports privately under the owner policy, with factual rights metadata. Request documented permission before public redistribution or other uses requiring it. Prefer a sanctioned document export with
 stable IDs, speaker roles, place, original and normalized layers, boundaries and
 annotation definitions. Confirm rate limits and each downstream use separately.

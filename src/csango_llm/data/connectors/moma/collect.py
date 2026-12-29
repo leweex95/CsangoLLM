@@ -112,16 +112,18 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--limit", type=int, default=3, help="Maximum interviews, 1–13")
     cli.add_argument("--output", type=Path, help="New directory under artifacts/")
+    cli.add_argument("--internal-research", action="store_true",
+                     help="Use the owner-authorized internal research policy")
     cli.add_argument("--collection-authorized", action="store_true")
     cli.add_argument("--storage-authorized", action="store_true")
     cli.add_argument("--authorization-reference", help="Private permission receipt reference")
     args = cli.parse_args()
     if not 1 <= args.limit <= 13:
         cli.error("--limit must be between 1 and 13")
-    if args.output and not (
+    if args.output and not (args.internal_research or (
         args.collection_authorized and args.storage_authorized and args.authorization_reference
-    ):
-        cli.error("Content retention requires collection and storage authorization and a reference")
+    )):
+        cli.error("Select internal research or provide collection and storage authorization")
     output = args.output.resolve() if args.output else None
     if output and not output.is_relative_to(Path("artifacts").resolve()):
         cli.error("Output must be under artifacts/")
@@ -146,9 +148,14 @@ def main() -> None:
                 records.append(record)
         encoded = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records).encode()
         (output / "interviews.jsonl").write_bytes(encoded)
+        reference = (
+            "owner-internal-research-policy" if args.internal_research
+            else args.authorization_reference
+        )
+        scope = "internal_research" if args.internal_research else "authorized_collection"
         report.update(documents=len(records), paragraphs=sum(len(r["paragraphs"]) for r in records),
                       output_sha256=hashlib.sha256(encoded).hexdigest(),
-                      authorization_reference=args.authorization_reference)
+                      authorization_reference=reference, use_scope=scope)
     report["elapsed_seconds"] = round(time.monotonic() - start, 3)
     print(json.dumps(report, ensure_ascii=False, indent=2))
 

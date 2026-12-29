@@ -1,9 +1,34 @@
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from csango_llm.data.connectors.moma.collect import VILLAGES, discover, fetch, parse_document
+from csango_llm.data.connectors.moma.collect import VILLAGES, discover, fetch, main, parse_document
 
 
 class MoMaTests(unittest.TestCase):
+    def test_internal_research_export_keeps_rights_unverified(self):
+        previous = Path.cwd()
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                os.chdir(directory)
+                Path("artifacts").mkdir()
+                with (
+                    patch("sys.argv", ["collect", "--output", "artifacts/private",
+                                       "--internal-research", "--limit", "1"]),
+                    patch("csango_llm.data.connectors.moma.collect.discover",
+                          return_value={"Jugán": ["m4_71/m4_71_01/index.html"]}),
+                    patch("csango_llm.data.connectors.moma.collect.fetch",
+                          return_value=b'<div id="hkszoveg"><p>Fixture</p></div>'),
+                ):
+                    main()
+                record = (Path("artifacts/private/interviews.jsonl")
+                          .read_text(encoding="utf-8"))
+                self.assertIn('"training_authorization": "unverified"', record)
+            finally:
+                os.chdir(previous)
+
     def test_discovery_uses_index_links(self):
         def fake_get(path):
             folder = path.split("/")[0]
