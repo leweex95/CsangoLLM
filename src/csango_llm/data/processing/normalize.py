@@ -208,8 +208,7 @@ def main() -> None:
                 hashes[filename] = hashlib.sha256(data).hexdigest()
         receipt = {"mode": "fixture" if args.fixture else "release", "version": VERSION,
                    "counts": result["counts"], "sha256": hashes}
-        (args.output / "manifest.json").write_text(json.dumps(receipt, indent=2) + "\n",
-                                                   encoding="utf-8")
+        (args.output / "manifest.json").write_bytes((json.dumps(receipt, indent=2) + "\n").encode())
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.exit(2, f"processing failed: {exc}\n")
 

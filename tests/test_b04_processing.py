@@ -165,6 +165,8 @@ class ProcessingTests(unittest.TestCase):
             for expected in (fixture / "expected").rglob("*"):
                 if expected.is_file():
                     actual = output / expected.relative_to(fixture / "expected")
-                    self.assertEqual(expected.read_bytes(), actual.read_bytes())
+                    # Git may check out text fixtures with CRLF on Windows.
+                    canonical = expected.read_bytes().replace(b"\r\n", b"\n")
+                    self.assertEqual(canonical, actual.read_bytes())
             pairs = (output / "train/sentence_pairs.jsonl").read_text(encoding="utf-8")
             self.assertEqual(check("sentence_pair", json.loads(pairs)), [])
