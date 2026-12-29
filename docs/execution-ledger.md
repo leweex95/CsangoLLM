@@ -24,7 +24,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | C01 | — | PARTIAL #7 open; 95% field gate failed; hold; head `0e16536ea23b98154daf8c8ce84686c430dd7116` |
 | C02 | A02, C01 rights | Blocked on C01 approval |
 | C03 | C02 | Blocked on C02; optional |
-| C04 | A02 | Waiting on dependencies or implementation |
+| C04 | A02 | PASS #21 squash; 218 self-authored concepts |
 | C05 | A02, C04 | Waiting on dependencies or implementation |
 | C06 | B03 approved or B06 train-safe | Waiting on dependencies or implementation |
 | C07 | C04, C05; C06/B06 preferred | Waiting on dependencies or implementation |
@@ -71,3 +71,6 @@ Start A03, C04, D06, E02, E06, F01, F02 and F04 as capacity permits, with at mos
 - #16 contains overlapping E06/E07/E05 work and measured synthetic GPU smoke evidence. Split integration is being prepared on #20; #16 remains unmerged.
 - #17 B05 remains partial pending rights and independent linguistic review. #21 C04 is being corrected for pinned Ruff import ordering.
 
+
+- #21 C04 squash `c316dfcafeee8be6425a84ffda3418cadde83d27`: exact-head CPU checks passed after import ordering correction. C05 is eligible.
+- #23 D06 is under exact-head CI review. #20 E06 is being reconciled with the measured #16 implementation.
