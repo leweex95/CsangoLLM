@@ -189,7 +189,7 @@ def screen(
                 for cid in row["modern_concept_ids"]:
                     if concept_counts[cid] >= cfg.max_concept:
                         review.add("concept_cap")
-                template = (templates or {}).get(ident, row["generation_method"])
+                template = (templates or {}).get(ident) or str(row["generation_method"])
                 if template_counts[template] >= cfg.max_template:
                     review.add("template_cap")
                 if not review and not reject:
