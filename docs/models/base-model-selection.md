@@ -41,9 +41,7 @@ No model or data release is authorized here.
 The [executable notebook](e01_hu_kaggle.ipynb) and [runner](hu_eval.py)
 reproduce the free T4 NF4 comparison. They use pinned model revisions and
 temporary caches. No weights are committed or needed on the laptop.
-QLoRA is plausible with NF4, float16 compute, gradient checkpointing,
-small batches and short sequences. Training memory and throughput remain
-unmeasured. Verify free quota, available VRAM and data rights before training.
+E07 records a bounded synthetic QLoRA smoke on a free T4. Full-run memory and throughput remain unmeasured. Verify free quota, available VRAM and data rights before training.
 
 For CPU inference, [llama.cpp](https://github.com/ggml-org/llama.cpp) supports
 GGUF quantization. Convert the selected pinned checkpoint and quantize to
