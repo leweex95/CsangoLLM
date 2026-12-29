@@ -1,0 +1,24 @@
+{
+  "mode": "fixture",
+  "version": "b04-1",
+  "counts": {
+    "records": 2,
+    "candidates": 2,
+    "pairs": 1,
+    "rejected": 1,
+    "reasons": {
+      "interviewer": 1
+    }
+  },
+  "sha256": {
+    "train/candidates.jsonl": "eccdbb4d7ea8a360b9e0eafa3e45c417d33d58046f3d991c126148ecbbb5f63b",
+    "train/sentence_pairs.jsonl": "90c429c2cbd4253520b979f2cf7bb1df1435d511623755d7938289c2e357b67f",
+    "train/rejections.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation/candidates.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation/sentence_pairs.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation/rejections.jsonl": "9a59d8da22c0c1f1ba3d5524c862cc86d251952d774d5a80c44c4b9cf9568ea4",
+    "test/candidates.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test/sentence_pairs.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test/rejections.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
