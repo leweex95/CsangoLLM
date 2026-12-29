@@ -1,0 +1,118 @@
+{
+  "mode": "fixture",
+  "runs": [
+    {
+      "role": "base",
+      "stratum": "authentic",
+      "status": "measured",
+      "summary": {
+        "schema_version": "1.0.0",
+        "run_id": "mock-base",
+        "dataset_version": "fixture-v1",
+        "split": "validation",
+        "model_config": "MOCK_ONLY",
+        "metrics": [
+          {
+            "metric": "chrF++",
+            "score": 42,
+            "denominator": 20
+          },
+          {
+            "metric": "lexical_f1",
+            "score": 0.6,
+            "denominator": 20
+          },
+          {
+            "metric": "semantic_mean",
+            "score": 1,
+            "denominator": 20
+          }
+        ],
+        "latency_ms": 120,
+        "limitations": [
+          "MOCK_ONLY"
+        ]
+      },
+      "train_count": null,
+      "synthetic_count": null
+    },
+    {
+      "role": "mixed",
+      "stratum": "authentic",
+      "status": "measured",
+      "summary": {
+        "schema_version": "1.0.0",
+        "run_id": "mock-mixed",
+        "dataset_version": "fixture-v1",
+        "split": "validation",
+        "model_config": "MOCK_ONLY",
+        "metrics": [
+          {
+            "metric": "chrF++",
+            "score": 39,
+            "denominator": 20
+          },
+          {
+            "metric": "lexical_f1",
+            "score": 0.6,
+            "denominator": 20
+          },
+          {
+            "metric": "semantic_mean",
+            "score": 1,
+            "denominator": 20
+          }
+        ],
+        "latency_ms": 120,
+        "limitations": [
+          "MOCK_ONLY"
+        ]
+      },
+      "train_count": 50,
+      "synthetic_count": 30
+    },
+    {
+      "role": "gpt",
+      "stratum": "authentic",
+      "status": "failed",
+      "summary": null,
+      "train_count": null,
+      "synthetic_count": null
+    },
+    {
+      "role": "base",
+      "stratum": "exploratory_modern",
+      "status": "measured",
+      "summary": {
+        "schema_version": "1.0.0",
+        "run_id": "mock-modern",
+        "dataset_version": "fixture-v1",
+        "split": "validation",
+        "model_config": "MOCK_ONLY",
+        "metrics": [
+          {
+            "metric": "chrF++",
+            "score": 30,
+            "denominator": 0
+          },
+          {
+            "metric": "lexical_f1",
+            "score": 0.6,
+            "denominator": 0
+          },
+          {
+            "metric": "semantic_mean",
+            "score": 1,
+            "denominator": 0
+          }
+        ],
+        "latency_ms": 120,
+        "limitations": [
+          "MOCK_ONLY"
+        ]
+      },
+      "train_count": null,
+      "synthetic_count": null
+    }
+  ]
+}
