@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def evidence():
-    return json.loads((ROOT / "docs/training/training_smoke_manifest.json").read_text(encoding="utf-8"))
+    path = ROOT / "docs/training/training_smoke_manifest.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def test_recorded_smoke():
