@@ -54,3 +54,11 @@ def test_split_and_prompt_guards(tmp_path):
         load_validation(tmp_path, manifest)
     with pytest.raises(ValueError):
         prompt_for("{source} {source}", "x")
+
+
+def test_domain_summary(tmp_path):
+    manifest = fixture_data(tmp_path)
+    config = ModelConfig("fixture", "v1", None, "{source}", {}, 42)
+    result = evaluate(tmp_path, manifest, config, lambda *_: "Jó napot")
+    assert result["domains"]["unknown"]["count"] == 1
+    assert result["settlements"]["unknown"]["count"] == 1
