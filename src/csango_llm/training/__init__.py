@@ -1,1 +1,1 @@
-"""Reproducible, local-first QLoRA training utilities."""
+"""Reproducible, local-file QLoRA training utilities."""
