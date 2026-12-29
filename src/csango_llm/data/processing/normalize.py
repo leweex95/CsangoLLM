@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -65,7 +67,8 @@ def _index(rows: list[dict], schema: str | None = None) -> dict[str, dict]:
 
 
 def process(records: list[dict], assignments: list[dict], alignments: list[dict],
-            registry: list[dict], *, fixture: bool = False) -> dict:
+            registry: list[dict], *, fixture: bool = False,
+            research_authorization: str | None = None) -> dict:
     """Process assigned records; alignments explicitly supply Hungarian text by span ID.
 
     Group checks precede output. Release mode requires documented storage and
@@ -75,6 +78,8 @@ def process(records: list[dict], assignments: list[dict], alignments: list[dict]
     splits = _index(assignments, "split_assignment")
     aligned = _index(alignments)
     rights = _index(registry, "source_registry")
+    if research_authorization and (alignments or any(r["source_id"] != "moma" for r in records)):
+        raise ValueError("internal research mode accepts MoMa transcripts without translations")
     if set(splits) != set(by_id):
         raise ValueError("assignments must cover exactly the input record IDs")
     if fixture and any(not r["source_id"].startswith("fixture:") for r in records):
@@ -89,7 +94,7 @@ def process(records: list[dict], assignments: list[dict], alignments: list[dict]
             if assignment[field] != record[field]:
                 raise ValueError(f"assignment metadata mismatch: {ident} {field}")
         versions.add(assignment["dataset_version"])
-        if not fixture:
+        if not fixture and not research_authorization:
             receipt = rights.get(record["rights_ref"])
             if not receipt or receipt["source_locator"] != record["source_id"]:
                 raise ValueError(f"missing or mismatched rights receipt: {ident}")
@@ -163,6 +168,99 @@ def process(records: list[dict], assignments: list[dict], alignments: list[dict]
                        "reasons": dict(sorted(Counter(r["reason"] for r in ledger).items()))}}
 
 
+def verify_frozen(records: list[dict], assignments: list[dict], manifest: Path) -> None:
+    """Verify B07's canonical record hashes and exact assignment/audit bytes."""
+    data = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    def digest(value: object) -> str:
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":")).encode()
+        return hashlib.sha256(encoded).hexdigest()
+
+    if data["input_kind"] != "raw_transcript":
+        raise ValueError("expected a source partition")
+    hashes = {r["id"]: digest(r) for r in records}
+    if len(hashes) != len(records) or hashes != data["record_hashes"]:
+        raise ValueError("B07 record hashes differ")
+    if digest(hashes) != data["input_sha256"]:
+        raise ValueError("B07 input hash differs")
+    for name, key in (("split_assignment.jsonl", "assignment_sha256"),
+                      ("group_duplicate_audit.json", "audit_sha256")):
+        if hashlib.sha256((manifest.parent / name).read_bytes()).hexdigest() != data[key]:
+            raise ValueError(f"B07 {name} checksum differs")
+    if assignments != _read(manifest.parent / "split_assignment.jsonl"):
+        raise ValueError("assignments differ from frozen B07 file")
+    if {r["id"] for r in assignments} != set(hashes):
+        raise ValueError("B07 assignment IDs differ")
+
+
+def research_metrics(records: list[dict], assignments: list[dict], result: dict) -> dict:
+    """Aggregate record outcomes and span reasons without exposing private IDs."""
+    splits = {a["id"]: a["split"] for a in assignments}
+    accepted = {c["record_id"] for c in result["candidates"]}
+    buckets: dict[str, dict] = {}
+    for record in records:
+        split = splits[record["id"]]
+        village = record["settlement"] or "unknown"
+        bucket = buckets.setdefault(split, {}).setdefault(
+            village, {"accepted_records": 0, "rejected_records": 0, "reasons": {}}
+        )
+        key = "accepted_records" if record["id"] in accepted else "rejected_records"
+        bucket[key] += 1
+    by_id = {r["id"]: r for r in records}
+    for rejection in result["rejections"]:
+        ident = rejection["record_id"]
+        bucket = buckets[splits[ident]][by_id[ident]["settlement"] or "unknown"]["reasons"]
+        reason = rejection["reason"]
+        bucket[reason] = bucket.get(reason, 0) + 1
+    return {"by_split_village": buckets, "provenance_records_checked": len(records),
+            "candidate_offsets_checked": len(result["candidates"])}
+
+
+def verify_parents(records: list[dict], parents: list[dict]) -> dict:
+    """Check B02 source slices and metadata without exposing transcript content."""
+    by_id = _index(parents, "raw_transcript")
+    for record in records:
+        parent = by_id.get(record["lineage"][0]) if record["lineage"] else None
+        match = re.search(r"#nfc-codepoints=(\d+)-(\d+)$", record["source_locator"])
+        if not parent or not match:
+            raise ValueError("missing parent or source offset")
+        start, end = int(match[1]), int(match[2])
+        if not 0 <= start <= end <= len(parent["raw"]) or parent["raw"][start:end] != record["raw"]:
+            raise ValueError("parent slice mismatch")
+        if any(record[k] != parent[k] for k in
+               ("source_id", "rights_ref", "document_group", "settlement")):
+            raise ValueError("parent metadata mismatch")
+    return {"parent_records_matched": len(records), "exact_parent_slices": len(records),
+            "parent_metadata_matches": len(records)}
+
+
+def quarantine(records: list[dict], assignments: list[dict], manifest: Path,
+               expected_hash: str, assignment_hash: str) -> tuple[list[dict], list[dict], dict]:
+    """Apply B07's ID quarantine and remove descendants before candidate extraction."""
+    content = manifest.read_bytes()
+    if hashlib.sha256(content).hexdigest() != expected_hash:
+        raise ValueError("quarantine checksum differs")
+    data = json.loads(content)
+    if data["assignment_sha256"] != assignment_hash:
+        raise ValueError("quarantine assignment checksum differs")
+    excluded = set(data["excluded_ids"])
+    ids = {r["id"] for r in records}
+    if not excluded <= ids:
+        raise ValueError("quarantine references unknown records")
+    initial = len(excluded)
+    while True:
+        descendants = {r["id"] for r in records if any(
+            parent in excluded or any(parent.startswith(i + ":") for i in excluded)
+            for parent in r["lineage"]
+        ) or any(r["id"].startswith(i + ":") for i in excluded)}
+        if descendants <= excluded:
+            break
+        excluded |= descendants
+    return ([r for r in records if r["id"] not in excluded],
+            [a for a in assignments if a["id"] not in excluded],
+            {"quarantined_records": initial, "additional_descendants": len(excluded) - initial})
+
+
 def _read(path: Path | None) -> list[dict]:
     if path is None:
         return []
@@ -187,14 +285,43 @@ def main() -> None:
     parser.add_argument("--registry", type=Path)
     parser.add_argument("--output", required=True, type=Path, help="new private output directory")
     parser.add_argument("--fixture", action="store_true", help="artificial fixture only")
+    parser.add_argument("--research-authorization", help="documented local MoMa research reference")
+    parser.add_argument("--frozen-manifest", type=Path, help="B07 source partition manifest")
+    parser.add_argument("--parent-records", type=Path, help="B02 source documents for provenance")
+    parser.add_argument("--quarantine", type=Path, help="B07 private quarantine manifest")
+    parser.add_argument("--quarantine-sha256", help="expected B07 quarantine checksum")
     args = parser.parse_args()
-    if not args.fixture and not args.registry:
+    if args.research_authorization and (args.fixture or args.alignments or not args.frozen_manifest
+                                        or not args.parent_records or not args.quarantine
+                                        or not args.quarantine_sha256):
+        parser.error("research mode requires frozen, parent and quarantine inputs")
+    if args.research_authorization:
+        private_root = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM" / "private-data").resolve()
+        if not args.output.resolve().is_relative_to(private_root):
+            parser.error("research output must be under the private research directory")
+    elif not args.fixture and not args.registry:
         parser.error("--registry is required outside fixture mode")
-    if not args.fixture and not args.output.resolve().is_relative_to(Path("artifacts").resolve()):
+    if (not args.fixture and not args.research_authorization
+            and not args.output.resolve().is_relative_to(Path("artifacts").resolve())):
         parser.error("release output must be under the private artifacts directory")
     try:
-        result = process(_read(args.raw), _read(args.assignments), _read(args.alignments),
-                         _read(args.registry), fixture=args.fixture)
+        records, assignments = _read(args.raw), _read(args.assignments)
+        if args.frozen_manifest:
+            verify_frozen(records, assignments, args.frozen_manifest)
+        quarantine_counts = {}
+        if args.quarantine:
+            if not args.frozen_manifest or not args.quarantine_sha256:
+                raise ValueError("quarantine requires frozen manifest and checksum")
+            frozen = json.loads(args.frozen_manifest.read_text(encoding="utf-8-sig"))
+            records, assignments, quarantine_counts = quarantine(
+                records, assignments, args.quarantine, args.quarantine_sha256,
+                frozen["assignment_sha256"]
+            )
+        provenance = {}
+        if args.parent_records:
+            provenance = verify_parents(records, _read(args.parent_records))
+        result = process(records, assignments, _read(args.alignments), _read(args.registry),
+                         fixture=args.fixture, research_authorization=args.research_authorization)
         args.output.mkdir(parents=True, exist_ok=False)
         hashes = {}
         for split in ("train", "validation", "test"):
@@ -206,8 +333,18 @@ def main() -> None:
                 filename = f"{split}/{name}.jsonl"
                 (args.output / filename).write_bytes(data)
                 hashes[filename] = hashlib.sha256(data).hexdigest()
-        receipt = {"mode": "fixture" if args.fixture else "release", "version": VERSION,
+        mode = "release"
+        if args.fixture:
+            mode = "fixture"
+        elif args.research_authorization:
+            mode = "research"
+        receipt = {"mode": mode, "version": VERSION,
                    "counts": result["counts"], "sha256": hashes}
+        if args.research_authorization:
+            receipt["authorization_reference"] = args.research_authorization
+            receipt["metrics"] = research_metrics(records, assignments, result)
+            receipt["metrics"].update(provenance)
+            receipt["metrics"].update(quarantine_counts)
         (args.output / "manifest.json").write_bytes((json.dumps(receipt, indent=2) + "\n").encode())
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.exit(2, f"processing failed: {exc}\n")

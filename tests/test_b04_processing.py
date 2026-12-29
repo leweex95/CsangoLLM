@@ -1,6 +1,7 @@
 """Artificial structural examples only; no corpus text."""
 
 import copy
+import hashlib
 import json
 import subprocess
 import sys
@@ -9,7 +10,13 @@ import unittest
 from pathlib import Path
 
 from contracts.validate import check
-from csango_llm.data.processing.normalize import candidates, clean, process
+from csango_llm.data.processing.normalize import (
+    candidates,
+    clean,
+    process,
+    quarantine,
+    verify_parents,
+)
 from csango_llm.data.processing.segment import segment
 
 
@@ -32,6 +39,40 @@ def assignment(r, split="train", group="fixture:group"):
 
 
 class ProcessingTests(unittest.TestCase):
+    def test_quarantine_descendants_and_checksum(self):
+        root = record("root")
+        child = record("child")
+        child["lineage"] = ["root"]
+        grandchild = record("grandchild")
+        grandchild["lineage"] = ["child"]
+        keep = record("keep")
+        records = [root, child, grandchild, keep]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "quarantine.json"
+            path.write_text(json.dumps({"excluded_ids": ["root"], "assignment_sha256": "abc"}),
+                            encoding="utf-8")
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            kept, splits, counts = quarantine(records, [assignment(r) for r in records],
+                                               path, digest, "abc")
+            self.assertEqual([r["id"] for r in kept], ["keep"])
+            self.assertEqual([r["id"] for r in splits], ["keep"])
+            self.assertEqual(counts["additional_descendants"], 2)
+            with self.assertRaises(ValueError):
+                quarantine(records, [], path, "wrong", "abc")
+
+    def test_research_provenance(self):
+        parent = record("parent", raw="abc xyz")
+        child = record("child", raw="xyz")
+        child.update(lineage=["parent"], source_locator="fixture:page#nfc-codepoints=4-7")
+        self.assertEqual(verify_parents([child], [parent])["exact_parent_slices"], 1)
+        child["raw"] = "bad"
+        with self.assertRaises(ValueError):
+            verify_parents([child], [parent])
+        child["source_id"] = "moma"
+        with self.assertRaises(ValueError):
+            process([child], [assignment(child)], [{"id": "x"}], [],
+                    research_authorization="fixture authorization")
+
     def test_offsets_punctuation_and_phonetics(self):
         r = record(raw="Ʒő!  Dr. Ā?  ɲa.")
         spans, rejected = candidates(r)
