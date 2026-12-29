@@ -72,7 +72,7 @@ def create_server(address: tuple[str, int], service: Service, *,
             except ValueError:
                 self.respond(error(411, "invalid_request", "Content-Length is required."))
                 return
-            if not 0 < length <= 32768:
+            if not 0 < length <= 65536:
                 self.respond(error(413, "invalid_request", "Request body exceeds limit."))
                 return
             try:
