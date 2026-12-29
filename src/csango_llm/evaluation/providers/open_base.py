@@ -9,7 +9,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, Protocol
 
-from csango_llm.evaluation.runner import ModelConfig, evaluate
+from csango_llm.evaluation.runner import ModelConfig, scores
 from csango_llm.training.qlora import Config, messages
 
 BASE_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -110,7 +110,7 @@ class OpenBaseProvider:
         self.fixture_engine = engine is not None
         self.engine = engine or _LocalEngine(self.config, runtime, max_new_tokens)
 
-    def __call__(self, prompt: str, config: ModelConfig, /) -> str:
+    def predict(self, prompt: str, config: ModelConfig) -> Prediction:
         if (config.base_model, config.revision) != (BASE_MODEL, BASE_REVISION):
             raise ValueError("evaluation checkpoint mismatch")
         if config.adapter is not None or config.seed != self.config.seed:
@@ -123,7 +123,10 @@ class OpenBaseProvider:
             raise ValueError("decoding differs from provider configuration")
         if not prompt.strip():
             raise ValueError("empty input")
-        return self.engine.predict(prompt).text
+        return self.engine.predict(prompt)
+
+    def __call__(self, prompt: str, config: ModelConfig, /) -> str:
+        return self.predict(prompt, config).text
 
     def metadata(self) -> dict[str, Any]:
         packages: dict[str, str | None] = {}
@@ -143,22 +146,67 @@ class OpenBaseProvider:
         }
 
 
-def benchmark_validation(directory: Path, manifest: dict[str, Any],
-                         provider: OpenBaseProvider, output: Path) -> dict[str, Any]:
-    """Evaluate the declared validation split only; results can contain private text.
+def benchmark_validation(
+    directory: Path, frozen: dict[str, Any], expected_sha256: str,
+    provider: OpenBaseProvider, output: Path,
+) -> dict[str, Any]:
+    """Run only the predeclared base on E03's sealed validation reader.
 
-    Run only after resolving E01's failed Hungarian gate and verifying E03/B08 rights.
+    The report includes predictions and must be written to authorized private storage.
+    Resolve E01's failed gate and verify rights before any real run.
     """
-    if output.exists():
-        raise FileExistsError(output)
-    cfg = ModelConfig(BASE_MODEL, BASE_REVISION, None, "{source}",
-                      {"do_sample": False, "max_new_tokens": provider.max_new_tokens},
-                      provider.config.seed)
-    result = evaluate(directory, manifest, cfg, provider)
-    result["provider"] = provider.metadata()
-    result["run_kind"] = "fixture" if provider.fixture_engine else "validation"
     import json
 
+    from csango_llm.evaluation.benchmark import open_split  # pyright: ignore[reportMissingImports]
+
+    protocol = frozen["protocol"]
+    decoding = {"do_sample": False, "max_new_tokens": provider.max_new_tokens}
+    if (
+        protocol["base_model"] != BASE_MODEL or protocol["base_revision"] != BASE_REVISION
+        or protocol["prompt"] != "{source}" or protocol["seed"] != provider.config.seed
+        or protocol["decoding"] != decoding or "base" not in protocol["comparisons"]
+    ):
+        raise ValueError("provider differs from frozen E03 protocol")
+    rows = open_split(directory, frozen, expected_sha256, "validation")
+    if not rows:
+        raise ValueError("empty validation split")
+    cfg = ModelConfig(BASE_MODEL, BASE_REVISION, None, "{source}", decoding, provider.config.seed)
+    records: list[dict[str, Any]] = []
+    hypotheses: list[str] = []
     with output.open("x", encoding="utf-8") as stream:
+        for row in rows:
+            start = time.perf_counter()
+            failure = None
+            try:
+                prediction = provider.predict(row["hu"], cfg)
+                text = prediction.text
+                generated_tokens = prediction.generated_tokens
+                latency = prediction.latency_ms
+                if not text.strip():
+                    failure = "refusal"
+            except TimeoutError:
+                text, generated_tokens, failure = "", 0, "timeout"
+                latency = (time.perf_counter() - start) * 1000
+            except Exception:
+                text, generated_tokens, failure = "", 0, "model_error"
+                latency = (time.perf_counter() - start) * 1000
+            hypotheses.append(text)
+            records.append({
+                "id": row["id"], "group_id": row["group_id"], "prediction": text,
+                "latency_ms": latency, "generated_tokens": generated_tokens, "failure": failure,
+            })
+        total_ms = sum(r["latency_ms"] for r in records)
+        result = {
+            "run_kind": "fixture" if provider.fixture_engine else "validation",
+            "manifest_sha256": expected_sha256, "split": "validation",
+            "provider": provider.metadata(), "model_config": asdict(cfg), "records": records,
+            "scores": scores(hypotheses, [r["cs_text"] for r in rows]),
+            "count": len(rows), "failures": sum(r["failure"] is not None for r in records),
+            "mean_latency_ms": total_ms / len(rows),
+            "generated_tokens_per_second": (
+                sum(r["generated_tokens"] for r in records) * 1000 / total_ms
+                if total_ms > 0 else None
+            ),
+        }
         json.dump(result, stream, ensure_ascii=False, indent=2)
     return result
