@@ -54,6 +54,15 @@ def test_timeout_retains_slot_until_provider_finishes():
         service.close()
 
 
+def test_default_text_boundary():
+    service = Service(MockProvider(), production=False)
+    try:
+        assert service.translate({"text": "é" * 5000})[0] == 200
+        assert service.translate({"text": "é" * 5001})[0] == 400
+    finally:
+        service.close()
+
+
 def test_http_mock_and_cors():
     service = Service(MockProvider(), production=False)
     server = create_server(("127.0.0.1", 0), service, origins=("http://localhost:3000",))
