@@ -19,7 +19,7 @@ def error(status: int, code: str, message: str, retryable: bool = False) -> Resp
 
 class Service:
     def __init__(self, provider: Provider | None, *, production: bool = True,
-                 timeout: float = 30, concurrency: int = 1, max_chars: int = 2000):
+                 timeout: float = 30, concurrency: int = 1, max_chars: int = 5000):
         if timeout <= 0 or concurrency < 1 or max_chars < 1:
             raise ValueError("invalid service limits")
         if production and provider is not None and provider.is_mock:
