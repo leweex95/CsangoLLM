@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import tempfile
 import time
@@ -356,7 +357,10 @@ def main() -> None:
         if args.output or args.probe or args.resume:
             cli.error("--derive-from cannot be combined with output, probe or resume")
         directory = args.derive_from.resolve()
-        roots = (Path(tempfile.gettempdir()).resolve(), Path("artifacts").resolve())
+        roots = [Path(tempfile.gettempdir()).resolve(), Path("artifacts").resolve()]
+        if "LOCALAPPDATA" in os.environ:
+            private_root = Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM" / "private-data"
+            roots.append(private_root.resolve())
         if not any(directory.is_relative_to(root) for root in roots):
             cli.error("Use a private export under the permitted storage roots")
         print(json.dumps(derive(directory), ensure_ascii=False, indent=2))
@@ -368,8 +372,12 @@ def main() -> None:
     )):
         cli.error("Documented collection and storage authorization required")
     output = args.output.resolve() if args.output else None
-    private_temp = Path(tempfile.gettempdir()).resolve()
-    root = private_temp if args.internal_research else Path("artifacts").resolve()
+    if args.internal_research and "LOCALAPPDATA" not in os.environ:
+        cli.error("Internal research requires a protected local AppData directory")
+    root = ((Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM" / "private-data").resolve()
+            if args.internal_research else Path("artifacts").resolve())
+    if args.internal_research and not root.is_dir():
+        cli.error("Create and secure the private-data directory before acquisition")
     if output and (not output.is_relative_to(root) or output == root
                    or output.exists() != args.resume):
         cli.error("Use a private directory under the permitted root, or --resume")

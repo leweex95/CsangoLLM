@@ -4,6 +4,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from contracts.validate import check
+from csango_llm.data.connectors.moma.audit import (
+    boundary_check,
+    clean_rows,
+    inspect_row,
+    sample_rows,
+    village_metrics,
+)
 from csango_llm.data.connectors.moma.extract import (
     candidates,
     derive,
@@ -74,3 +81,25 @@ class B02Tests(unittest.TestCase):
             (output / "raw_moma.jsonl").write_bytes(b"corrupt")
             with self.assertRaises(ValueError):
                 derive(output)
+
+    def test_stratified_structural_audit(self):
+        record = parse(PAGE, "Jugán", PATH)
+        rows = utterances([record])
+        self.assertEqual(sample_rows(rows, 1), sample_rows(rows, 1))
+        check_result = inspect_row(rows[0], record)
+        self.assertTrue(check_result["offsets_match"])
+        self.assertTrue(check_result["role_matches_source_convention"])
+        self.assertTrue(boundary_check(rows[0], record)["start_cue"])
+        self.assertTrue(boundary_check(rows[0], record)["end_cue"])
+        self.assertEqual(village_metrics([record])["rejections"]["interviewer"], 1)
+
+    def test_timing_cleaning_preserves_raw(self):
+        record = parse(PAGE, "Jugán", PATH)
+        row = utterances([record])[0]
+        timed = {**row, "raw": "MOCK_ONLY●"}
+        duplicate = {**row, "id": "MOCK_DUPLICATE", "raw": "MOCK_ONLY"}
+        empty = {**row, "id": "MOCK_EMPTY", "raw": "●"}
+        cleaned, rejected = clean_rows([timed, duplicate, empty])
+        self.assertEqual(cleaned[0]["raw"], "MOCK_ONLY●")
+        self.assertEqual(cleaned[0]["readable"], "MOCK_ONLY")
+        self.assertEqual([r["reason"] for r in rejected], ["duplicate", "no_letters"])
