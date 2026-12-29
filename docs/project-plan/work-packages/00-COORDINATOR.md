@@ -1,16 +1,16 @@
 # CsángóLLM — Luna implementation prompt pack
 
 **Version:** 1.0 | **Planning date:** 2026-12-29 | **Hard deadline:** 2027-01-15
-**Project:** Private monorepo `csango-llm`
+**Project:** Public repository `leweex95/CsangoLLM`
 **Use:** Copy the MASTER PROMPT and one WP prompt into a separate Luna chat. Supply the actual repository URL/branch and artifact locations if not already visible. Execute only the assigned WP. Start a new independent chat when another WP becomes ready.
 
 ## 0. Coordinator launch plan (not an implementation assignment)
 
-The 46 WPs are acceptance units, not a requirement for 46 PRs or simultaneous chats. Use one coordinator plus at most three active implementation chats. Keep compatible sequential WPs in the same chat after acceptance; reassign workers from a rolling ready queue. This cap limits duplicated context, review load and accidental parallel spend. Never make a chat wait for an optional dependency. Group sequential small WPs in one chat only after its current deliverable is accepted, without changing their individual acceptance gates.
+The 47 WPs are acceptance units, not a requirement for 46 PRs or simultaneous chats. Use one coordinator plus at most three active implementation chats. Keep compatible sequential WPs in the same chat after acceptance; reassign workers from a rolling ready queue. This cap limits duplicated context, review load and accidental parallel spend. Never make a chat wait for an optional dependency. Group sequential small WPs in one chat only after its current deliverable is accepted, without changing their individual acceptance gates.
 
 | Wave | Ready work | Trigger |
 |---|---|---|
-| 0 | A01, A02, B01, C01, E01, F05 | Start immediately; A01/A02 coordinate file boundaries |
+| 0 | A01, A02, A03, B01, C01, E01, F05 | Start immediately; A01/A02 coordinate file boundaries; A03 reviews Vuyko method |
 | 1 | B03, B04, B07, C04, D01, D06, E02, F01, F02, F04, E06 | A02 contracts available; E06 additionally requires E01 provisional model |
 | 2 | B02, C02, C05, E07, F03 | Corresponding access, concept, runtime or API prerequisite available |
 | 3 | B05, B06, C03, C06, C07, C08, B08 | Consume approved incremental source batches; group partition before publication |
@@ -18,7 +18,7 @@ The 46 WPs are acceptance units, not a requirement for 46 PRs or simultaneous ch
 | 5 | D07, E09, E10, F06 | Synthetic release, training and comparison dependencies satisfied |
 | 6 | F07, G01–G04 | Real artifacts; G01/G03 start earlier incrementally |
 
-These waves are illustrative, not barriers. Do not launch every listed WP at once; start only the first three independent implementation tasks plus the coordinator. Keep C01/C02 optional. The individual prompt's explicit dependencies are authoritative. Coordinator prioritizes B01 → B02/B03 → B05/B07 → B08 → D07 → E09 → E10 → F06/F07 → G04. Parallelize C04/C05, D01/D06, E02/E06 and F01/F02/F04/F05 from the outset. No GPU contention: E08/E09 may share infrastructure but run serially if only one free GPU is available.
+These waves are illustrative, not barriers. Do not launch every listed WP at once; start only the first three independent implementation tasks plus the coordinator. Keep C01/C02 optional. A03 must finish before D01's generation design is accepted; other method-specific tasks may continue on fixtures and consume A03's transfer note when ready. The individual prompt's explicit dependencies are authoritative. Coordinator prioritizes B01 → B02/B03 → B05/B07 → B08 → D07 → E09 → E10 → F06/F07 → G04. Parallelize C04/C05, D01/D06, E02/E06 and F01/F02/F04/F05 from the outset. No GPU contention: E08/E09 may share infrastructure but run serially if only one free GPU is available.
 
 ### Deadline gates (Budapest local dates)
 

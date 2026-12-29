@@ -14,9 +14,9 @@ Prefer reusing a worker chat for a compatible next WP after the earlier WP is ac
 
 ## What the files mean
 
-- **MASTER.md** — shared project rules and constraints. Reference copy for maintaining the prompts; WP files contain their own copy so each one is standalone.
+- **MASTER.md** — shared project rules and constraints, including the Vuyko method-transfer requirement. Reference copy for maintaining the prompts; WP files contain their own copy so each one is standalone.
 - **work-packages/00-COORDINATOR.md** — launch order, schedule gates, and a handoff checklist. It is not a task prompt.
-- **work-packages/A01…G04** — the 46 implementation/research assignments. These are execution units, not a requirement for 46 PRs or 46 simultaneous chats.
+- **work-packages/A01…G04** — the 47 implementation/research assignments. These are execution units, not a requirement for 46 PRs or 46 simultaneous chats.
 - **csango-llm-luna-prompts.md** (repository root) — original consolidated prompt pack used to create the split files. Use the individual WP files for day-to-day execution.
 
 ## Status tracking

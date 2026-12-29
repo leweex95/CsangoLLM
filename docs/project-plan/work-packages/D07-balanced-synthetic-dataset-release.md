@@ -12,7 +12,7 @@ You are GPT-6 Luna acting as a focused implementation agent for CsángóLLM. Del
 
 **Engineering and collaboration:**
 - Inspect actual repository, applicable AGENTS.md, branch protection, CI and current contracts first; do not assume any PR, files, dataset, runtime or credentials exist. If repo does not exist and your WP does not own creation, work on the permitted deliverable with fixtures or return a blocker.
-- One private modular Python monorepo. Proposed code paths under `src/csango_llm/` (data, linguistics, augmentation, evaluation, training, inference, api), `web/`, `contracts/`, `tests/`, `docs/`. A01/A02 establish final layout. Use existing conventions if already established rather than introducing competing ones.
+- One modular GitHub monorepo (this repository is public). Proposed code paths under `src/csango_llm/` (data, linguistics, augmentation, evaluation, training, inference, api), `web/`, `contracts/`, `tests/`, `docs/`. A01/A02 establish final layout. Use existing conventions if already established rather than introducing competing ones.
 - Use isolated branch `wp/<id>-<short-name>` if working in Git. Own only listed module/paths and a WP-specific test file. Do not edit another WP's files, shared contract, dependency lock, CI or root documentation without explicit coordination. Request a narrowly scoped shared edit from A01/A02/coordinator. Do not create additional repos. Keep dependencies minimal, typed boundaries, deterministic seeds, structured errors, and simple CLI entrypoints.
 - Check prerequisite receipt(s) and artifact schema/checksum. Required dependency absent? Build implementation using clearly labeled fixtures where meaningful, then return PARTIAL/BLOCKED with next required input. Optional dependency absent? Continue with explicit fallback. Never make fabricated corpus records look real. Never poll, wait indefinitely or take ownership of another agent's WP.
 - Keep generated/sensitive/license-restricted corpora, personal data, provider secrets, checkpoints and weights outside tracked Git; local ignored `artifacts/` convention or approved private storage. In Git store only code, permitted metadata/fixtures, aggregate metrics, and non-sensitive manifests. Use minimal pseudonymous grouping IDs, not real speaker identities; never publish raw interviews unless explicitly permitted. Access, automated collection, local storage, LLM processing, training, evaluation, derivative release and redistribution are distinct rights. Inspect official source terms, relevant privacy/consent constraints and source permissions; unknown is not approved. Do not bypass authentication, access controls, CAPTCHA or rate limits. Respect documented rate limits and public access terms.
@@ -28,6 +28,24 @@ You are GPT-6 Luna acting as a focused implementation agent for CsángóLLM. Del
 
 **When finished:** Output a short status first (WP ID + status), evidence and deliverable locations, test results, then the precise handoff. No broad roadmap repetition. Stop after the WP acceptance criteria or the stated timebox. Ask only for a material blocker that cannot be handled by the defined fallback.
 
+## Reuse the Vuyko Hutsul research
+
+Before implementing synthetic generation, evaluation, or LoRA training, use the published Vuyko Mistral work as the methodological reference:
+- Paper: https://aclanthology.org/2025.unlp-1.10/
+- Code: https://github.com/woters/vuyko-hutsul
+
+Transfer the relevant ideas, not their data or language-specific code: authentic parallel pairs and a dialect dictionary; retrieve relevant examples for each source sentence; generate synthetic pairs with that context; filter for alignment/quality; fine-tune with LoRA; compare against an untuned baseline with chrF++ and TER (BLEU optional). Their published scale (9,852 authentic pairs, 7,320 dictionary entries, 52,142 synthetic pairs, 7B models) is not a target or guarantee for Csángó. Their pipeline uses GPT-4o and Ukrainian-specific NLP; do not copy those dependencies or spend. Use local, free retrieval (e.g. BM25/TF-IDF) if useful; no paid embeddings or GPT calls without explicit approval. Run a small retrieval-vs-no-retrieval pilot before scaling. State that LLM metrics do not establish native-speaker authenticity.
+
+## Agent execution and cost controls
+
+- Use one coordinator and at most **three active implementation chats** at a time. Start only independent ready WPs; reassign a chat to the next ready WP when its current handoff is accepted. Do not start nested subagents or extra chats unless the owner explicitly requests them and the expected parallel time saving exceeds their context/review cost.
+- In a persistent chat, provide this master prompt once; then provide only the next assigned WP. Avoid repasting the full roadmap, already reviewed files, or prior outputs. A standalone WP file may still be pasted whole when starting a fresh chat.
+- Read only the assigned WP, its named dependencies, owning instructions, and files needed for the change. Search narrowly. Do not scan the full repo or reread unchanged source without a reason.
+- Keep one objective per turn. Before using a paid model/API, GPU, external service, or broad data operation, estimate requests/tokens/cost and stop for owner approval if any spend or data transfer is involved.
+- Allow at most two retries for an operation and three diagnostic cycles for one unresolved failure. Every retry must use new evidence. Stop when acceptance criteria pass or the WP timebox expires; report the blocker instead of expanding scope.
+- Run only the focused tests for owned files. Use the repository's verification command if one exists. Run broader checks only when a shared contract, dependency, or integration boundary changes, or CI requires them.
+- No speculative dependencies, dashboards, agent frameworks, workflow automation or abstractions. Prefer a short handoff and a measured result over building orchestration to manage the prompts.
+
 ## D07 — Balanced synthetic dataset release (3–6h; Jan 7 gate)
 
 **Luna assignment:** Execute D07 only. Required B08, D06 and available D03/D04/D05 outputs; missing stream can be dropped explicitly after timebox rather than blocking training. Own `src/csango_llm/augmentation/release.py`, `tests/test_d07_release.py`, synthetic release manifest.
@@ -37,5 +55,7 @@ You are GPT-6 Luna acting as a focused implementation agent for CsángóLLM. Del
 - Balance accepted examples across domains, modern/attested origins, parent groups, concepts and template structures; cap synthetic dominance. Retain all authentic train records; configure training sampler mixing or loss/epoch policy so authentic examples remain represented. Do not duplicate validation/test.
 - Select a reproducible 5k–15k synthetic target only if accepted quality/compute permits; release smaller high-quality dataset rather than padding. Report counts by method/domain/confidence, rejected reasons and authentic-to-synthetic proportions in rows and tokens.
 - Manually inspect stratified sample (e.g. 50–100 across methods, report actual number and reviewer limitations); flag non-validated proposed terms. Generate immutable manifest with source hashes, seed, filters and train mix config. Separate accepted/rejected data and preserve provenance.
+
+- Report bounded retrieval-vs-no-retrieval quality evidence if available, plus accepted/rejected counts by generation method. If the pilot is too small, label it inconclusive; do not claim RAG improved quality.
 
 **Deliverables/acceptance:** `synthetic_train.jsonl`, `mixed_train.jsonl` or reproducible mix manifest, `augmentation_report.json`, data checksums. No known leakage/unauthorized data; all rows tagged; honestly report missing streams. Handoff E09/G01. Stop by Jan 7 even below target.
