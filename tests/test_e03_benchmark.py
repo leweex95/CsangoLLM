@@ -248,7 +248,10 @@ def test_paired_runner_and_cli(tmp_path):
 def test_e10_receipt_and_frozen_manifest(tmp_path):
     frozen, _, _ = fixture(tmp_path)
     cfg = configs(frozen)
-    models = dict.fromkeys(cfg, lambda *_: "fixture")
+    def model(prompt: str, config: ModelConfig) -> str:
+        return "fixture"
+
+    models = dict.fromkeys(cfg, model)
     with pytest.raises(ValueError, match="checksum"):
         evaluate(
             tmp_path,
