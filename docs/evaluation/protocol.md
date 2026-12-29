@@ -75,7 +75,7 @@ files and exercises freezing, sealing, paired models, failures and the CLI.
 The CLI accepts a directory, manifest JSON, trusted hash, fixture JSON
 (variant → prompt → response), and a new output file:
 
-`python -m csango_llm.evaluation.runner DIR MANIFEST SHA256 FIXTURE OUTPUT`
+`python -m csango_llm.evaluation.benchmark_runner DIR MANIFEST SHA256 FIXTURE OUTPUT`
 
 For local models call `evaluate` with a mapping of callable providers and
 `ModelConfig` objects. Each provider receives only the formatted source prompt

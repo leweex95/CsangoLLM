@@ -1,0 +1,72 @@
+# Execution ledger
+
+Snapshot 2026-12-29 UTC. Coordinator reviewed the canonical WP definitions and current receipts. Dependencies are acceptance gates, with optional or conditional inputs noted. See [coordinator guide](project-plan/work-packages/00-COORDINATOR.md). No private corpus text or IDs are included.
+
+## Integration evidence
+
+Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master. Their exact-head CPU checks succeeded. E01 remains provisional and B07 remains source-only. Master after #19 was `d7f419688072f577195afc676f6dce0b35347fde`. PR #14 and #7 had successful exact-head CPU checks, but real benchmark and extraction quality gates remain unmet. No training or evaluation rights are inferred from internal research access.
+
+## Dependency and status register
+
+| WP | Dependencies | State and next action |
+|---|---|---|
+| A01 | — | Integrated foundation; receipt PARTIAL |
+| A02 | — | Integrated contracts; receipt PARTIAL |
+| A03 | — | PASS #18 squash; transfer review integrated |
+| B01 | — | PASS engineering; training/evaluation rights unverified |
+| B02 | A02, B01 rights for live | Engineering PASS; linguistic verification pending |
+| B03 | A02 | PARTIAL; scan/rights pending |
+| B04 | A02 | PASS fixture infrastructure; #11 squash; head `3b20671253bb9b7d12c030c27b1b408c8ee304c6` |
+| B05 | A02, B04, approved B02/B03, B07 | PARTIAL local pilot; no approved release or PR; rights and bilingual review pending |
+| B06 | A02, B07 and B02 or permitted B03 | PARTIAL #24; fixture extractor passes CI; rights and linguistic review pending |
+| B07 | A02, B02/B03 inventory | PARTIAL source freeze; #12 squash; 11 quarantined; head `0b04ff5f7a45542062b541514338bf33ad102bd9` |
+| B08 | A02, B05 real pairs, B07 | Blocked on reviewed pairs and rights |
+| C01 | — | PARTIAL #7/#25; confidence parser improved, fresh visual audit and 95% gate pending |
+| C02 | A02, C01 rights | Blocked on C01 approval |
+| C03 | C02 | Blocked on C02; optional |
+| C04 | A02 | PASS #21 squash; 218 self-authored concepts |
+| C05 | A02, C04 | PARTIAL #30; 13 low-confidence candidates, 205 unknown; source rights review |
+| C06 | B03 approved or B06 train-safe | Waiting on dependencies or implementation |
+| C07 | C04, C05; C06/B06 preferred | Waiting on dependencies or implementation |
+| C08 | C07, upstream evidence | Waiting on dependencies or implementation |
+| D01 | A02, A03 | PASS fixture framework #29 squash |
+| D02 | A02, B08 train | Waiting on dependencies or implementation |
+| D03 | D01, D02, B06, D06 | Waiting on dependencies or implementation |
+| D04 | D01, D02, C08, D06 | Waiting on dependencies or implementation |
+| D05 | D01, B08 train, C08 | Waiting on dependencies or implementation |
+| D06 | A02; B07 interface when available | PASS fixture infrastructure #23 squash |
+| D07 | B08, D06, available D03–D05 | Waiting on dependencies or implementation |
+| E01 | — | PARTIAL provisional #10/#27 squash; expanded evaluation 22/30, full gate failed |
+| E02 | A02 | PASS fixture infrastructure #19 squash |
+| E03 | B08, E02 | PARTIAL #14 open; fixture only; B08 pending and E02 interface reconciliation required; head `f00ef55badecc5e449e80452efa1e52cce3ee6c8` |
+| E04 | E03, E02, approved provider and rights | Waiting on dependencies or implementation |
+| E05 | E01, E03, E02 | Waiting on dependencies or implementation |
+| E06 | A02, E01 provisional | PASS infrastructure #20 squash; GPU-tested runner |
+| E07 | E06, E01, free GPU | PASS synthetic T4 smoke evidence #26 squash; full training gated |
+| E08 | B08, E03, E06, E07, permitted GPU | Waiting on dependencies or implementation |
+| E09 | D07, B08, E03, E06, E07, permitted GPU | Waiting on dependencies or implementation |
+| E10 | E03, E05, E09 | Waiting on dependencies or implementation |
+| F01 | A02 | PASS #8 squash; exact-head CPU success |
+| F02 | A02 | PASS #28 squash; 5000-character bound aligned with F01 |
+| F03 | E01, F02 | Ready for implementation |
+| F04 | A02 | Waiting on dependencies or implementation |
+| F05 | — | PASS local feasibility #13 squash; head `5585c46bb5a50e06cead25bb07ccdb6af19cef44` |
+| F06 | E10, F03, F05 | Waiting on dependencies or implementation |
+| F07 | F01, F02, F04, F05, F06, E10 | Waiting on dependencies or implementation |
+| G01 | B08, D07, source receipts | Waiting on dependencies or implementation |
+| G02 | E10, E03, training manifests | Waiting on dependencies or implementation |
+| G03 | A01; finish after E10/F07 | Waiting on dependencies or implementation |
+| G04 | F07, G01, G02, G03 | Waiting on dependencies or implementation |
+
+## Current queue
+
+Continue F02/F03 and F04, E05 provider preparation and eligible incremental G03 work. B08, E03, E05 real benchmark and training remain gated on reviewed pairs and action-specific rights. C01/C02 require fresh independent 95% field validation. No paid compute or public release is authorized.
+
+## Recent integration events
+
+- #8 F01 was already merged at `6bcba048684cd6eae457f1937952b88b2bb038d7`; head `76513d006b3d2bbc3f26d2a5a7bf1b4c2114d6a9` had successful CPU CI.
+- #20 E06 squash `abb644bb99e90db459d82b1262ac9c0f2fe249bc`, #23 D06 squash `8ed4f49d82dadde4c0b7e69a4c3613110d902a15`, #26 E07 squash `b44598831e7cd09c1bf81c1bc5e0ea45a96b11fb`, and #29 D01 squash `7b7cd12b06a6a81b5b74d710a8afb3ca9e8a1bbc` were verified on master after exact-head CPU success.
+- #16 overlaps E06/E07 and E05. E06 and E07 are now integrated; E05 real benchmark remains gated. #17 B05 remains partial pending rights and independent linguistic review.
+- #24 B06 and #25 C01 have successful CPU checks and useful infrastructure. Real lexicon rights/review and fresh visual validation remain unmet.
+- #27 E01 squash `498fab2ff32800779f81634444e5b63a82a27f3d`: exact-head CPU passed; 30-case benchmark remains provisional.
+- #28 F02 squash `1563daf1a4c39b52a7efe2e4626972d528b6e888`: exact-head CPU passed after input-bound alignment.

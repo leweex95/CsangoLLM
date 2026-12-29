@@ -12,8 +12,9 @@ from types import SimpleNamespace
 import pytest
 
 from csango_llm.evaluation.benchmark import canonical, digest, freeze, open_split
+from csango_llm.evaluation.benchmark_runner import evaluate
 from csango_llm.evaluation.metrics import assessment, chrf_pp, ter
-from csango_llm.evaluation.runner import ModelConfig, evaluate
+from csango_llm.evaluation.runner import ModelConfig
 
 
 def fixture(root: Path):
@@ -228,7 +229,7 @@ def test_paired_runner_and_cli(tmp_path):
         [
             sys.executable,
             "-m",
-            "csango_llm.evaluation.runner",
+            "csango_llm.evaluation.benchmark_runner",
             str(tmp_path),
             str(tmp_path / "manifest.json"),
             frozen["sha256"],
