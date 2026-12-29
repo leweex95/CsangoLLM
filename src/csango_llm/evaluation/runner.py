@@ -96,6 +96,7 @@ def evaluate(
     records = []
     hypotheses = []
     strata: dict[str, list[int]] = defaultdict(list)
+    domains: dict[str, list[int]] = defaultdict(list)
     for row in rows:
         prompt = prompt_for(config.prompt, row["hu"])
         start = time.perf_counter()
@@ -115,6 +116,7 @@ def evaluate(
         if not error and reviewer:
             rubric = assessment(*reviewer(row["hu"], row["cs_text"], output))
         strata[row.get("settlement") or "unknown"].append(len(records))
+        domains[row.get("domain") or "unknown"].append(len(records))
         records.append(
             {
                 "id": row["id"],
@@ -151,6 +153,13 @@ def evaluate(
                 "scores": scores([hypotheses[i] for i in ix], [refs[i] for i in ix]),
             }
             for key, ix in strata.items()
+        },
+        "domains": {
+            key: {
+                "count": len(ix),
+                "scores": scores([hypotheses[i] for i in ix], [refs[i] for i in ix]),
+            }
+            for key, ix in domains.items()
         },
     }
 
