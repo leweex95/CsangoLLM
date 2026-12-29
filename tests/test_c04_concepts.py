@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+
 from csango_llm.linguistics.modern.concepts import DOMAINS, inventory, validate
 
 
