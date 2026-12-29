@@ -1,7 +1,7 @@
 """Validate the JSON Schema subset used by contract v1."""
 import json
-from pathlib import Path
 import unicodedata
+from pathlib import Path
 
 ROOT = Path(__file__).parent
 

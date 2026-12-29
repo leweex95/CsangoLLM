@@ -28,3 +28,18 @@ Do not commit restricted source text, personal data, credentials, model weights,
 ## Current implementation status
 
 Prompt planning only. No corpus connector, model training, evaluation run, or live translator has been completed yet. Track accepted WP handoffs in the repository as work begins.
+
+## Development
+
+Use Python 3.11.
+
+```sh
+python -m venv .venv
+# Activate the environment using your shell's activation command.
+python -m pip install -e ".[dev]"
+python -m ruff check .
+python -m pyright
+python -m pytest
+```
+
+Optional ml and web extras are reserved for their assigned work packages. CPU CI installs only dev dependencies. Package modules live in src/csango_llm/, the demo in web/, tests in tests/, and handoffs in docs/work-packages/. A02 owns contracts/ and schema fixtures.

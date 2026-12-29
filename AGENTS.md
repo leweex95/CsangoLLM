@@ -17,3 +17,9 @@ Do not commit restricted corpus text, speaker-identifying data, secrets, model w
 
 ## Delivery
 Each WP reports status, branch/commit/PR if real, artifacts, prerequisites used, checks and results, blockers, and next ready WPs. Never claim a fixture run as real acquisition, training or deployment. Do not merge or publish model/data releases without owner authorization.
+
+## Layout and ownership
+
+Python modules live in src/csango_llm/, tests in tests/ and the demo in web/. A02 owns contracts/ and schema fixtures. Coordinate shared dependencies, CI and root documentation with A01/A02 or the coordinator.
+
+Group documents, speakers, sessions and duplicates before splitting. Keep held-out material out of training, retrieval and tuning. Keep generated corpora in ignored artifacts/.
