@@ -46,6 +46,12 @@ def main() -> None:
         parser.error("Field order or fresh sample size mismatch")
     if len({r["ordinal"] for r in manifest["fresh"]}) != 50:
         parser.error("Fresh sample contains duplicate entries")
+    fresh_ids = {r["ordinal"] for r in manifest["fresh"]}
+    excluded = manifest.get("excluded_prior_ordinals")
+    if (not isinstance(excluded, list) or not excluded or fresh_ids.intersection(excluded)
+            or judgments.get("fresh_holdout_verified") is not True):
+        parser.error("Fresh holdout and prior exclusions must be independently verified")
+    sample_hash = hashlib.sha256(json.dumps(sorted(fresh_ids)).encode()).hexdigest()
     metrics = score(judgments["labels"])
     report = {
         "source_sha256": manifest["source_sha256"],
@@ -53,6 +59,8 @@ def main() -> None:
         "pipeline_sha256": hashlib.sha256(args.pipeline.read_bytes()).hexdigest(),
         "sample_seed": manifest["fresh_seed"],
         "validated_entries": 50,
+        "fresh_holdout_verified": True,
+        "sample_sha256": sample_hash,
         "manual_visual_review": judgments.get("manual_visual_review") is True,
         "metrics": metrics,
         "method": "Exact field-group match. W counts as FP and FN, X as FP, M as FN.",
