@@ -111,3 +111,49 @@ def test_homonyms_and_cross_reference_remain_separate() -> None:
     assert first["id"] != second["id"]
     assert (first["homonym_raw"], second["homonym_raw"]) == ("¹", "²")
 
+
+
+def test_nested_attestation_and_qualified_dates() -> None:
+    base = {"heading": "fixture", "start_page": 1, "end_page": 1, "ordinal": 0}
+    record = parse_entry(
+        {**base, "parts": ["A: 1600 form (Ref. 1; series); 1700 other (Ref. 2)"]},
+        "abc", "https://example.test/fixture.pdf",
+    )
+    assert len(record["attestations"]) == 2
+    assert record["attestations"][0]["source_ref_raw"] == "Ref. 1; series"
+    assert record["earliest_reported_year"] == 1600
+    assert record["field_confidence"]["attestations"] == "high"
+    uncertain = parse_entry(
+        {**base, "parts": ["A: 1600–20 form (Ref. 1); unclear annotation"]},
+        "abc", "https://example.test/fixture.pdf",
+    )
+    assert uncertain["earliest_reported_year"] is None
+    assert uncertain["status"] == "quarantined"
+    assert "unparsed_attestation" in uncertain["quarantine_reasons"]
+
+
+def test_numbered_senses_ignore_citation_numbers() -> None:
+    record = parse_entry(
+        {"heading": "fixture", "start_page": 1, "end_page": 1, "ordinal": 0,
+         "parts": ["J: 1. 1600 first (Ref. 2. 1700 note) 2. 1800 second"]},
+        "abc", "https://example.test/fixture.pdf",
+    )
+    assert [s["number"] for s in record["senses"]] == [1, 2]
+
+
+def test_gate_requires_fresh_review_and_every_field() -> None:
+    from csango_llm.data.uesz import VERSION, validate_gate
+    from csango_llm.data.uesz_audit import FIELDS
+
+    metrics = {field: {"precision": 0.95, "recall": 0.95} for field in FIELDS}
+    gate = {
+        "source_sha256": "source", "pipeline_sha256": "pipeline", "pipeline_version": VERSION,
+        "validated_entries": 50, "manual_visual_review": True, "fresh_holdout_verified": True,
+        "sample_sha256": "a" * 64,
+        "metrics": metrics,
+    }
+    assert validate_gate(gate, "source", "pipeline")
+    assert not validate_gate(gate | {"fresh_holdout_verified": False}, "source", "pipeline")
+    assert not validate_gate(gate, "other", "pipeline")
+    metrics["senses"]["recall"] = 0.949
+    assert not validate_gate(gate, "source", "pipeline")
