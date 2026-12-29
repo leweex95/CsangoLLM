@@ -1,5 +1,17 @@
 # C01 — ÚESz access and permission
 
+## Scalable extraction handoff
+
+**PARTIAL**. The 100-entry pilot ran on the authorized local H PDF. Full extraction remains gated. The earlier three-entry pilot and source evidence below are preserved.
+
+- Extractor `src/csango_llm/data/uesz.py` checkpoints PDF spans by source SHA-256 and pipeline version. It assembles entries across pages and records page ranges, raw evidence, tentative origin and donor labels, references and missing values.
+- Install PyMuPDF in the local research environment, then run `python src/csango_llm/data/uesz.py artifacts/uesz-pilot/uesz-H.pdf --source https://uesz.nytud.hu/files/uesz-H.pdf --work artifacts/uesz-scale --sample 100`. The source and outputs stay local.
+- The H PDF contains 177 pages. The current index detected 853 candidate headings. The seeded page-stratified sample produced 100 records, with 74 containing dates and sense evidence and 55 containing origin evidence. These are field presence counts, not accuracy or dictionary-wide coverage.
+- A 30-entry, ten-stratum comparison against independently extracted PDF text was inspected. The diagnostic matched 18/30 earliest years, found 29/30 headings, and matched 17/19 present origin spans and 22/23 present sense spans. The reference matcher can confuse cross-references and repeated headings. These diagnostics do not establish 95% field accuracy. Direct visual review of all 30 entries remains outstanding.
+- Earlier boundary detection produced 967 and 671 candidates in exploratory runs. Heading recognition and cross-reference handling still need correction. Do not treat the sample as a validated release.
+- The extractor records rejected headings and summary metrics locally. Full mode requires a local, manually completed gate report tied to the PDF and extractor hashes, with at least 30 reviewed entries and at least 95% for each required field. No passing report was produced, so full extraction was not run.
+- C02–C08 can inspect the local JSONL format for integration planning. Review the raw evidence and source references before consumption. Research approval is owner-reported. Training, external processing and redistribution remain unconfirmed.
++
 ## Authorized research pilot
 
 The owner reports official approval for research use and instructed ÚESz extraction. This supersedes the earlier research-use hold. The written permission document and its detailed scope have not been supplied to this workspace. Confirm training, redistribution, external processing and release rights separately before those activities. The permission email remains unsent.
@@ -20,6 +32,7 @@ Run `python artifacts/uesz-pilot/pilot.py` from the repository root with PyMuPDF
 No model calls, GPU use or paid services. No raw PDF, extracted entries or model artifacts are committed. C02 can record owner-reported research approval and the outstanding scope checks. C04–C08 can use the reviewed pilot as an etymology input once their own rights and schema gates are satisfied.
 
 ## Earlier permission assessment
+
 
 **PARTIAL**. Etymological evidence is P0. The earlier extraction hold was superseded by owner-reported research approval and the pilot above.
 
