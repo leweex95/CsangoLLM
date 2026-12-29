@@ -33,7 +33,7 @@ def build(
     matches: dict[str, Mapping[str, Any]] = {}
     for row in cache:
         ident = row.get("concept_id")
-        if ident not in indexed or ident in matches:
+        if not isinstance(ident, str) or ident not in indexed or ident in matches:
             raise ValueError("unknown or duplicate cached concept")
         concept = indexed[ident]
         if any(row.get(k) != concept[k] for k in ("lemma", "sense", "pos")):
