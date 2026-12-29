@@ -6,7 +6,7 @@
 
 ## 0. Coordinator launch plan (not an implementation assignment)
 
-The 46 WPs are acceptance units, not a requirement for 46 PRs, 46 simultaneous agents or 46 full-context sessions. Use a rolling ready queue; cap concurrency by available worker slots, review capacity, GPU sessions and API quotas. Start with four to eight working chats if available, then reassign idle chats immediately. Never make a chat wait for an optional dependency. Group sequential small WPs in one chat only after its current deliverable is accepted, without changing their individual acceptance gates.
+The 46 WPs are acceptance units, not a requirement for 46 PRs or simultaneous chats. Use one coordinator plus at most three active implementation chats. Keep compatible sequential WPs in the same chat after acceptance; reassign workers from a rolling ready queue. This cap limits duplicated context, review load and accidental parallel spend. Never make a chat wait for an optional dependency. Group sequential small WPs in one chat only after its current deliverable is accepted, without changing their individual acceptance gates.
 
 | Wave | Ready work | Trigger |
 |---|---|---|
@@ -18,7 +18,7 @@ The 46 WPs are acceptance units, not a requirement for 46 PRs, 46 simultaneous a
 | 5 | D07, E09, E10, F06 | Synthetic release, training and comparison dependencies satisfied |
 | 6 | F07, G01–G04 | Real artifacts; G01/G03 start earlier incrementally |
 
-These waves are illustrative, not barriers. The individual prompt's explicit dependencies are authoritative. Coordinator prioritizes B01 → B02/B03 → B05/B07 → B08 → D07 → E09 → E10 → F06/F07 → G04. Parallelize C04/C05, D01/D06, E02/E06 and F01/F02/F04/F05 from the outset. No GPU contention: E08/E09 may share infrastructure but run serially if only one free GPU is available.
+These waves are illustrative, not barriers. Do not launch every listed WP at once; start only the first three independent implementation tasks plus the coordinator. Keep C01/C02 optional. The individual prompt's explicit dependencies are authoritative. Coordinator prioritizes B01 → B02/B03 → B05/B07 → B08 → D07 → E09 → E10 → F06/F07 → G04. Parallelize C04/C05, D01/D06, E02/E06 and F01/F02/F04/F05 from the outset. No GPU contention: E08/E09 may share infrastructure but run serially if only one free GPU is available.
 
 ### Deadline gates (Budapest local dates)
 
