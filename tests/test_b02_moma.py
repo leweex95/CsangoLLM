@@ -4,7 +4,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 from contracts.validate import check
-from csango_llm.data.connectors.moma.extract import candidates, discover, export, parse, segment
+from csango_llm.data.connectors.moma.extract import (
+    candidates,
+    derive,
+    discover,
+    export,
+    parse,
+    segment,
+    utterances,
+)
 
 PAGE = '<div id="hkszoveg"><p>MOCK_ONLY ő.</p><p>{-1 MOCK_ONLY?}</p></div>'.encode()
 PATH = "m4_71/m4_71_01/index.html"
@@ -48,3 +56,21 @@ class B02Tests(unittest.TestCase):
             (output / "m4_71_01.html").write_bytes(b"corrupt")
             with self.assertRaises(ValueError):
                 export(indexes, output, 1, "MOCK_ONLY", True)
+
+    def test_utterance_conversion_and_receipt(self):
+        record = parse(PAGE, "Jugán", PATH)
+        rows = utterances([record, record])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(check("raw_transcript", rows[0]), [])
+        self.assertEqual(rows[0]["lineage"], [record["id"]])
+        self.assertEqual(rows[0]["quality_status"], "unreviewed")
+        self.assertIsNone(rows[0]["readable"])
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "csango_llm.data.connectors.moma.extract.get", return_value=PAGE
+        ):
+            output = Path(tmp) / "export"
+            export({"Jugán": [PATH]}, output, 1, "MOCK_ONLY", False)
+            self.assertEqual(derive(output), derive(output))
+            (output / "raw_moma.jsonl").write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                derive(output)

@@ -196,6 +196,62 @@ def candidates(records: list[dict]) -> tuple[list[dict], dict]:
     return output, {"rejections": dict(counts), "duplicate_links": duplicates}
 
 
+def utterances(records: list[dict]) -> list[dict]:
+    """Convert deduplicated core candidates to provisional A02 transcript records."""
+    core = [r for r in records if r["settlement"] in CORE]
+    by_id = {r["id"]: r for r in core}
+    rows, _ = candidates(core)
+    result = []
+    for row in rows:
+        parent_id, segment_id = row["id"].rsplit(":s", 1)
+        parent = by_id[parent_id]
+        part = parent["segments"][int(segment_id)]
+        annotation = part["annotation"]
+        respondent = annotation.removeprefix("source role ") if (
+            annotation and annotation.startswith("source role ")
+        ) else "1"
+        raw = row["raw"]
+        result.append({
+            "id": row["id"], "schema_version": "1.0.0", "source_id": parent["source_id"],
+            "source_locator": parent["source_locator"]
+            + f"#nfc-codepoints={row['start']}-{row['end']}",
+            "lineage": [parent_id], "rights_ref": parent["rights_ref"],
+            "language": None, "dialect": None, "settlement": parent["settlement"],
+            "provenance_type": "attested", "document_group": parent["document_group"],
+            "speaker_group": parent["document_group"] + ":respondent-" + respondent,
+            "quality_status": "unreviewed", "raw": raw, "readable": None,
+            "segments": [{"start": 0, "end": len(raw), "annotation": annotation,
+                          "role": "speaker"}],
+        })
+    return result
+
+
+def derive(directory: Path) -> dict:
+    """Build a separate derived receipt from a checksum-verified private export."""
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    data = (directory / "raw_moma.jsonl").read_bytes()
+    if sha(data) != manifest["sha256"]["raw_moma.jsonl"]:
+        raise ValueError("Source JSONL checksum mismatch")
+    records = [json.loads(line) for line in data.decode().splitlines()]
+    rows = utterances(records)
+    encoded = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode()
+    receipt = {"input_sha256": sha(data), "output_sha256": sha(encoded),
+               "documents": len(records), "core_candidates": len(rows),
+               "by_village": dict(Counter(r["settlement"] for r in rows)),
+               "verified_utterances": 0, "validated_pairs": 0,
+               "training_authorization": "unverified"}
+    for name, content in (
+        ("utterances_moma.jsonl", encoded),
+        ("utterance-manifest.json", json.dumps(receipt, indent=2).encode()),
+    ):
+        target = directory / name
+        if target.exists() and target.read_bytes() != content:
+            raise ValueError("Existing derived artifact differs")
+        if not target.exists():
+            target.write_bytes(content)
+    return receipt
+
+
 def export(indexes: dict[str, list[str]], output: Path, limit: int, reference: str,
            resume: bool) -> dict:
     """Write a private export, checkpointing verified source bytes after each document."""
@@ -294,7 +350,17 @@ def main() -> None:
     cli.add_argument("--limit", type=int, default=3)
     cli.add_argument("--probe", action="store_true", help="Read public pages for aggregate counts")
     cli.add_argument("--resume", action="store_true", help="Resume a private checkpoint")
+    cli.add_argument("--derive-from", type=Path, help="Convert an existing private export offline")
     args = cli.parse_args()
+    if args.derive_from:
+        if args.output or args.probe or args.resume:
+            cli.error("--derive-from cannot be combined with output, probe or resume")
+        directory = args.derive_from.resolve()
+        roots = (Path(tempfile.gettempdir()).resolve(), Path("artifacts").resolve())
+        if not any(directory.is_relative_to(root) for root in roots):
+            cli.error("Use a private export under the permitted storage roots")
+        print(json.dumps(derive(directory), ensure_ascii=False, indent=2))
+        return
     if not 1 <= args.limit <= 18:
         cli.error("Limit must be 1–18")
     if args.output and not (args.internal_research or (
