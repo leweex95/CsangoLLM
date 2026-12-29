@@ -8,16 +8,16 @@ Read [the project plan guide](docs/project-plan/README.md). It explains exactly 
 
 - [Shared Luna instructions](docs/project-plan/MASTER.md)
 - [Coordinator guide and launch order](docs/project-plan/work-packages/00-COORDINATOR.md)
-- [All 46 work package prompts](docs/project-plan/work-packages/)
+- [All 47 work package prompts](docs/project-plan/work-packages/)
 - [Consolidated original prompt pack](csango-llm-luna-prompts.md)
 
 ## Running a work package
 
-Open one WP file and paste the **entire file** into a new Luna chat. It contains the shared instructions and the single assignment. Replace the repository line with this URL:
+Open one WP file and paste the **entire file** into a new Luna chat. It contains the shared instructions and the single assignment. The repository URL is already included:
 
 `https://github.com/leweex95/CsangoLLM`
 
-Run only work whose prerequisites are ready; see the coordinator guide. Ask each chat for its WP handoff, then review and merge the resulting work through the repo's normal workflow.
+Run only work whose prerequisites are ready; see the coordinator guide. Limit execution to one coordinator plus at most three active implementation chats. Ask each chat for its WP handoff, then review and merge the resulting work through the repo's normal workflow.
 
 ## Scope and deadline
 
