@@ -1,0 +1,33 @@
+{
+  "id": "MOCK_ONLY",
+  "schema_version": "1.0.0",
+  "source_id": "MOCK_ONLY",
+  "source_locator": "MOCK_ONLY",
+  "lineage": [
+    "MOCK_ONLY"
+  ],
+  "rights_ref": "MOCK_ONLY",
+  "language": null,
+  "dialect": null,
+  "settlement": null,
+  "provenance_type": "synthetic",
+  "document_group": null,
+  "speaker_group": null,
+  "quality_status": "unreviewed",
+  "hu": "MOCK_ONLY",
+  "cs_raw": "MOCK_ONLY",
+  "cs_text": "MOCK_ONLY",
+  "target_origin": "synthetic",
+  "source_origin": "attested",
+  "split": "train",
+  "confidence": "low",
+  "normalization_version": "MOCK_ONLY",
+  "generation_method": "MOCK_ONLY",
+  "parent_ids": [
+    "MOCK_ONLY"
+  ],
+  "generator_version": "MOCK_ONLY",
+  "modern_concept_ids": [
+    "MOCK_ONLY"
+  ]
+}

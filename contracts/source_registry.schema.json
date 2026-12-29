@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:csango:v1:source_registry",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source_locator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rights": {
+      "type": "object",
+      "properties": {
+        "collect": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "store": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "train": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "evaluate": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "external_process": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "distribute_data": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "distribute_derivatives": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        },
+        "distribute_weights": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "allowed",
+                "blocked",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence",
+            "evidence_date"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "collect",
+        "store",
+        "train",
+        "evaluate",
+        "external_process",
+        "distribute_data",
+        "distribute_derivatives",
+        "distribute_weights"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "source_locator",
+    "rights"
+  ],
+  "additionalProperties": false
+}

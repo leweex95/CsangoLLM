@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "id": "MOCK_ONLY",
+  "run_id": "MOCK_ONLY",
+  "example_id": "MOCK_ONLY",
+  "latency_ms": 0,
+  "scores": [
+    {
+      "metric": "MOCK_ONLY",
+      "score": 0,
+      "denominator": 0
+    }
+  ]
+}

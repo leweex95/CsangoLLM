@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:csango:v1:synthetic_pair",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_locator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lineage": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rights_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dialect": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "settlement": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance_type": {
+      "enum": [
+        "attested",
+        "proposed",
+        "synthetic",
+        "unknown"
+      ]
+    },
+    "document_group": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "speaker_group": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quality_status": {
+      "enum": [
+        "unreviewed",
+        "accepted",
+        "rejected",
+        "uncertain"
+      ]
+    },
+    "hu": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cs_raw": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cs_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_origin": {
+      "enum": [
+        "attested",
+        "proposed",
+        "synthetic",
+        "unknown"
+      ]
+    },
+    "source_origin": {
+      "enum": [
+        "attested",
+        "proposed",
+        "synthetic",
+        "unknown"
+      ]
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "unknown"
+      ]
+    },
+    "normalization_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "generator_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modern_concept_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "source_id",
+    "source_locator",
+    "lineage",
+    "rights_ref",
+    "language",
+    "dialect",
+    "settlement",
+    "provenance_type",
+    "document_group",
+    "speaker_group",
+    "quality_status",
+    "hu",
+    "cs_raw",
+    "cs_text",
+    "target_origin",
+    "source_origin",
+    "split",
+    "confidence",
+    "normalization_version",
+    "generation_method",
+    "parent_ids",
+    "generator_version",
+    "modern_concept_ids"
+  ],
+  "additionalProperties": false
+}

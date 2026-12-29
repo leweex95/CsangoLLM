@@ -1,0 +1,27 @@
+{
+  "id": "MOCK_ONLY",
+  "schema_version": "1.0.0",
+  "source_id": "MOCK_ONLY",
+  "source_locator": "MOCK_ONLY",
+  "lineage": [
+    "MOCK_ONLY"
+  ],
+  "rights_ref": "MOCK_ONLY",
+  "language": null,
+  "dialect": null,
+  "settlement": null,
+  "provenance_type": "attested",
+  "document_group": null,
+  "speaker_group": null,
+  "quality_status": "unreviewed",
+  "raw": "MOCK_ONLY",
+  "readable": null,
+  "segments": [
+    {
+      "start": 0,
+      "end": 0,
+      "annotation": null,
+      "role": "speaker"
+    }
+  ]
+}
