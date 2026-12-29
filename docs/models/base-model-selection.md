@@ -45,9 +45,7 @@ E07 records a bounded synthetic QLoRA smoke on a free T4. Full-run memory and th
 
 For CPU inference, [llama.cpp](https://github.com/ggml-org/llama.cpp) supports
 GGUF quantization. Convert the selected pinned checkpoint and quantize to
-Q4_K_M in approved storage if CPU deployment is needed. The earlier local
-download attempts failed and their files were removed. CPU latency and RAM
-remain unmeasured.
+Q4_K_M in approved storage if CPU deployment is needed. F05 records local GGUF latency and memory measurements. Its exact E01 checkpoint lineage remains unverified.
 
 ## Handoff
 
