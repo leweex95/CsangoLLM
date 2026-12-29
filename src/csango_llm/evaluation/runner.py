@@ -26,7 +26,7 @@ class ModelConfig:
 
 
 class Model(Protocol):
-    def __call__(self, prompt: str, config: ModelConfig) -> str: ...
+    def __call__(self, prompt: str, config: ModelConfig, /) -> str: ...
 
 
 Reviewer = Callable[[str, str, str], tuple[int | None, list[str]]]
