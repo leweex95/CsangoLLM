@@ -1,0 +1,47 @@
+{
+  "id": "MOCK_ONLY",
+  "schema_version": "1.0.0",
+  "source_locator": "MOCK_ONLY",
+  "rights": {
+    "collect": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "store": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "train": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "evaluate": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "external_process": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "distribute_data": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "distribute_derivatives": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    },
+    "distribute_weights": {
+      "value": "unknown",
+      "evidence": null,
+      "evidence_date": null
+    }
+  }
+}

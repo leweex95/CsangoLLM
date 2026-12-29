@@ -1,0 +1,30 @@
+{
+  "id": "MOCK_ONLY",
+  "schema_version": "1.0.0",
+  "source_id": "MOCK_ONLY",
+  "source_locator": "MOCK_ONLY",
+  "lineage": [
+    "MOCK_ONLY"
+  ],
+  "rights_ref": "MOCK_ONLY",
+  "language": null,
+  "dialect": null,
+  "settlement": null,
+  "provenance_type": "attested",
+  "document_group": null,
+  "speaker_group": null,
+  "quality_status": "unreviewed",
+  "forms": [
+    {
+      "hu": "MOCK_ONLY",
+      "cs": "MOCK_ONLY"
+    }
+  ],
+  "lemma": "MOCK_ONLY",
+  "gloss": "MOCK_ONLY",
+  "evidence_ids": [
+    "MOCK_ONLY"
+  ],
+  "concept_id": "MOCK_ONLY",
+  "status": "proposed"
+}

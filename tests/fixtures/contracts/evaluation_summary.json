@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "MOCK_ONLY",
+  "dataset_version": "MOCK_ONLY",
+  "split": "train",
+  "model_config": "MOCK_ONLY",
+  "metrics": [
+    {
+      "metric": "MOCK_ONLY",
+      "score": 0,
+      "denominator": 0
+    }
+  ],
+  "latency_ms": 0,
+  "limitations": [
+    "MOCK_ONLY"
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:csango:v1:etymology",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_locator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lineage": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rights_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dialect": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "settlement": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance_type": {
+      "enum": [
+        "attested",
+        "proposed",
+        "synthetic",
+        "unknown"
+      ]
+    },
+    "document_group": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "speaker_group": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quality_status": {
+      "enum": [
+        "unreviewed",
+        "accepted",
+        "rejected",
+        "uncertain"
+      ]
+    },
+    "lemma": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date_lower": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date_upper": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date_type": {
+      "enum": [
+        "attestation",
+        "estimate",
+        "unknown"
+      ]
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "id",
+    "schema_version",
+    "source_id",
+    "source_locator",
+    "lineage",
+    "rights_ref",
+    "language",
+    "dialect",
+    "settlement",
+    "provenance_type",
+    "document_group",
+    "speaker_group",
+    "quality_status",
+    "lemma",
+    "date_lower",
+    "date_upper",
+    "date_type",
+    "uncertainty",
+    "evidence_ids"
+  ],
+  "additionalProperties": false
+}

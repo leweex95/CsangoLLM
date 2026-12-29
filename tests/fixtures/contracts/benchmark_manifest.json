@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_version": "MOCK_ONLY",
+  "split_policy": "MOCK_ONLY",
+  "lineage": [
+    "MOCK_ONLY"
+  ],
+  "files": [
+    {
+      "path": "MOCK_ONLY",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "count": 0
+    }
+  ],
+  "split": "train"
+}

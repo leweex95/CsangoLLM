@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "MOCK_ONLY",
+  "model_id": "MOCK_ONLY",
+  "model_version": "MOCK_ONLY",
+  "config": "MOCK_ONLY",
+  "dataset_version": "MOCK_ONLY",
+  "split": "train",
+  "limitations": [
+    "MOCK_ONLY"
+  ]
+}

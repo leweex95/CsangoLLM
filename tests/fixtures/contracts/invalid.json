@@ -1,0 +1,23 @@
+[
+  {
+    "schema": "translate_request",
+    "value": {
+      "text": "",
+      "model": null
+    }
+  },
+  {
+    "schema": "sentence_pair",
+    "value": {
+      "id": 4
+    }
+  },
+  {
+    "schema": "health",
+    "value": {
+      "status": "fake",
+      "model_id": null,
+      "model_version": null
+    }
+  }
+]
