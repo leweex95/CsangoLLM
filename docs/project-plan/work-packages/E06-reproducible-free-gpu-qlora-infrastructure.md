@@ -1,6 +1,6 @@
 # CsángóLLM — Luna assignment E06
 
-Repository: [use actual connected repo / URL]. Execute only the WP below.
+Repository: https://github.com/leweex95/CsangoLLM. Execute only the WP below.
 
 ## Shared master instructions
 
