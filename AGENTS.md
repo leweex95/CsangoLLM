@@ -16,6 +16,11 @@ CsángóLLM is a time-boxed proof of concept for standard Hungarian → Northern
 Do not commit restricted corpus text, speaker-identifying data, secrets, model weights or unapproved generated outputs. Public visibility does not grant training or redistribution rights. Keep provenance and attested/proposed/synthetic distinctions explicit. See [MASTER.md](docs/project-plan/MASTER.md).
 
 ## Delivery
+
+The owner authorizes autonomous squash-merging of existing work-package PRs when acceptance criteria are satisfied, or partial acceptance is explicitly permitted by the coordinator instructions. Verify all mandatory CI checks on the exact head, prerequisites, assigned scope, privacy and unchanged quality gates before merging. Use the expected head SHA and respect branch protection and runtime security controls.
+
+Verify master after each merge, update the execution ledger and continue eligible work. Escalate genuine permission restrictions, material scope changes, spending, licensing decisions and public releases. This authorization does not cover model/data releases, paid resources or private data transfers.
+
 Each WP reports status, branch/commit/PR if real, artifacts, prerequisites used, checks and results, blockers, and next ready WPs. Never claim a fixture run as real acquisition, training or deployment. Do not merge or publish model/data releases without owner authorization.
 
 ## Layout and ownership
