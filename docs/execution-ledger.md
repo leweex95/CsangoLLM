@@ -38,9 +38,9 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | D07 | B08, D06, available D03–D05 | Waiting on dependencies or implementation |
 | E01 | — | PARTIAL provisional #10/#27 squash; expanded evaluation 22/30, full gate failed |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
-| E03 | B08, E02 | PARTIAL #14 open; fixture only; B08 pending and E02 interface reconciliation required; head `f00ef55badecc5e449e80452efa1e52cce3ee6c8` |
+| E03 | B08, E02 | PARTIAL #14; reconciled E02 interface, exact-head CPU success; real B08 and evaluation rights pending |
 | E04 | E03, E02, approved provider and rights | Waiting on dependencies or implementation |
-| E05 | E01, E03, E02 | Waiting on dependencies or implementation |
+| E05 | E01, E03, E02 | PARTIAL #32; pinned provider fixture CI passes; real validation blocked |
 | E06 | A02, E01 provisional | PASS infrastructure #20 squash; GPU-tested runner |
 | E07 | E06, E01, free GPU | PASS synthetic T4 smoke evidence #26 squash; full training gated |
 | E08 | B08, E03, E06, E07, permitted GPU | Waiting on dependencies or implementation |
@@ -48,19 +48,19 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | E10 | E03, E05, E09 | Waiting on dependencies or implementation |
 | F01 | A02 | PASS #8 squash; exact-head CPU success |
 | F02 | A02 | PASS #28 squash; 5000-character bound aligned with F01 |
-| F03 | E01, F02 | Ready for implementation |
-| F04 | A02 | Waiting on dependencies or implementation |
+| F03 | E01, F02 | PASS infrastructure #34 squash; actual NF4 smoke blocked by GPU runtime |
+| F04 | A02 | PASS #33 squash; browser fixture and 390 px scrolling verified |
 | F05 | — | PASS local feasibility #13 squash; head `5585c46bb5a50e06cead25bb07ccdb6af19cef44` |
 | F06 | E10, F03, F05 | Waiting on dependencies or implementation |
 | F07 | F01, F02, F04, F05, F06, E10 | Waiting on dependencies or implementation |
-| G01 | B08, D07, source receipts | Waiting on dependencies or implementation |
+| G01 | B08, D07, source receipts | Incremental audit in progress; real release audit blocked |
 | G02 | E10, E03, training manifests | Waiting on dependencies or implementation |
-| G03 | A01; finish after E10/F07 | Waiting on dependencies or implementation |
+| G03 | A01; finish after E10/F07 | PARTIAL #35; evidence-backed draft, final results pending |
 | G04 | F07, G01, G02, G03 | Waiting on dependencies or implementation |
 
 ## Current queue
 
-Continue F02/F03 and F04, E05 provider preparation and eligible incremental G03 work. B08, E03, E05 real benchmark and training remain gated on reviewed pairs and action-specific rights. C01/C02 require fresh independent 95% field validation. No paid compute or public release is authorized.
+Continue permitted incremental G01/G03 and resolve C01 visual audit feasibility. B08, E03, E05 real benchmark and training remain gated on reviewed pairs and action-specific rights. C01/C02 require fresh independent 95% field validation. No paid compute or public release is authorized.
 
 ## Recent integration events
 
@@ -70,3 +70,8 @@ Continue F02/F03 and F04, E05 provider preparation and eligible incremental G03 
 - #24 B06 and #25 C01 have successful CPU checks and useful infrastructure. Real lexicon rights/review and fresh visual validation remain unmet.
 - #27 E01 squash `498fab2ff32800779f81634444e5b63a82a27f3d`: exact-head CPU passed; 30-case benchmark remains provisional.
 - #28 F02 squash `1563daf1a4c39b52a7efe2e4626972d528b6e888`: exact-head CPU passed after input-bound alignment.
+
+- #34 F03 squash `066a789ac2c9e1ce199561c905eb6ba53554cc44`: exact-head CPU success; fixture provider verified, real NF4 smoke unrun.
+- #33 F04 squash `00bab1d40d73bdba360b15827eb7a6496f0c679f`: exact-head CPU success and browser rendering verified at desktop and 390 × 844.
+- #14 E03 head `7db4edd1c8423980a9b0d2b6f9f65aecbb39a625` and #32 E05 head `31adf39c319f4c970425843b80919a2d5663df17` passed CPU CI; real benchmark remains blocked.
+- #35 G03 is an incremental draft; final claims await E10/F07.
