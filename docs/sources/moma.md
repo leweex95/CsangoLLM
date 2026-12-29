@@ -1,6 +1,36 @@
 # MoMa access and rights decision
 
-Checked 2026-12-29. **BLOCKED for acquisition and ML reuse.** Public search works; no permission for bulk collection, training, evaluation or derivative release was established. Do not start B02 live collection. Start B03 historical source research independently.
+Checked 2026-12-29. **Engineering permitted; rights unverified.** The coordinator
+authorized connector implementation and bounded public testing. No permission
+for retained collection, training, evaluation or derivative release was established.
+The earlier UI investigation below remains useful background.
+
+## Document-first route
+
+The public [navigation script](https://lejegyzes.moma.nytud.hu/kutatopontok.js)
+maps Jugán to `m4_71/index.html`, Kelgyest to `m4_68/index.html` and
+Szabófalva to `m4_69/index.html`. Each village index contains explicit
+`winOpen` links to interview pages. Discovery found 6, 3 and 4 links respectively.
+The first linked interview in each index returned HTTP 200 and parsed in memory.
+An earlier guessed Kelgyest `_01` path returned 404; use the actual links.
+The complete HTML contains the original annotation markup and audio links.
+The importer never requests audio. Paragraphs are a convenience view and do
+not establish speaker turns, dialect or translation alignment. A separate
+`index_simp.html` link was observed; it is not assumed to be normalized text.
+
+Run `python -m csango_llm.data.connectors.moma.collect` with `PYTHONPATH=src`
+to reproduce index discovery. For a private export, only after documented
+collection and storage permission, add
+`--output artifacts/moma-private --limit 3 --collection-authorized --storage-authorized --authorization-reference RECEIPT_ID`.
+The receipt reference must identify the applicable permission. Output includes
+identifying material potentially present in the source HTML and must remain
+restricted. These flags do not authorize training or evaluation. Requests use
+one-second spacing, a size limit and no redirects. Existing output directories
+are rejected. An interrupted export may leave a partial directory.
+
+The bounded test parsed three pages without retaining content. See the B01
+receipt for measured counts and timing. Full coverage, speaker grouping,
+language filtering and reuse rights remain unverified.
 
 ## Evidence and route
 
@@ -42,4 +72,7 @@ No license granting these uses was found in the reviewed project page, guide or 
 
 ## Next steps
 
-Send the unsent request in [B01 receipt](../work-packages/B01.md) to the published project contact. Prefer a sanctioned full document export with stable IDs, speaker roles, place, original and normalized layers, boundaries and annotation definitions. Confirm rights and rate limits in writing before B02. B04 may use schema planning only until permissions and a real export are available.
+Request documented collection and storage permission from the published project
+contact before retaining interviews. Prefer a sanctioned document export with
+stable IDs, speaker roles, place, original and normalized layers, boundaries and
+annotation definitions. Confirm rate limits and each downstream use separately.
