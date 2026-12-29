@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+import tempfile
 import time
 import unicodedata
 import urllib.error
@@ -264,6 +265,18 @@ def export(indexes: dict[str, list[str]], output: Path, limit: int, reference: s
     manifest = {"index_counts": {v: len(p) for v, p in indexes.items()},
                 "rights_status": "unverified", "training_authorization": "unverified",
                 "documents": len(records), "candidates": len(cleaned), "review": review,
+                "coverage": {
+                    village: {
+                        "documents": sum(r["settlement"] == village for r in records),
+                        "whitespace_tokens": sum(
+                            len(r["raw"].split()) for r in records if r["settlement"] == village
+                        ),
+                        "segments": sum(
+                            len(r["segments"]) for r in records if r["settlement"] == village
+                        ),
+                    }
+                    for village in indexes
+                },
                 "sha256": hashes, "layers": layers, "authorization_reference": reference}
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
                                           encoding="utf-8")
@@ -274,6 +287,8 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path)
     cli.add_argument("--authorization-reference")
+    cli.add_argument("--internal-research", action="store_true",
+                     help="Use the owner policy for private internal research only")
     cli.add_argument("--collection-authorized", action="store_true")
     cli.add_argument("--storage-authorized", action="store_true")
     cli.add_argument("--limit", type=int, default=3)
@@ -282,13 +297,16 @@ def main() -> None:
     args = cli.parse_args()
     if not 1 <= args.limit <= 18:
         cli.error("Limit must be 1–18")
-    if args.output and not (args.authorization_reference and args.collection_authorized
-                            and args.storage_authorized):
+    if args.output and not (args.internal_research or (
+        args.authorization_reference and args.collection_authorized and args.storage_authorized
+    )):
         cli.error("Documented collection and storage authorization required")
     output = args.output.resolve() if args.output else None
-    if output and (not output.is_relative_to(Path("artifacts").resolve())
+    private_temp = Path(tempfile.gettempdir()).resolve()
+    root = private_temp if args.internal_research else Path("artifacts").resolve()
+    if output and (not output.is_relative_to(root) or output == root
                    or output.exists() != args.resume):
-        cli.error("Use a new directory under artifacts/, or an existing one with --resume")
+        cli.error("Use a private directory under the permitted root, or --resume")
     if args.resume and not output:
         cli.error("--resume requires --output")
     indexes = discover()
@@ -327,8 +345,11 @@ def main() -> None:
                         probe_seconds=round(time.monotonic() - start, 3))
         # Aggregate probe results never include transcript text or record IDs.
     if output:
-        manifest = export(indexes, output, args.limit, args.authorization_reference, args.resume)
-    print(json.dumps(manifest, ensure_ascii=False, indent=2))
+        reference = ("owner-internal-research-policy@4f287733aa0c687675ab8af2899e5f0270ecd9ed"
+                     if args.internal_research else args.authorization_reference)
+        manifest = export(indexes, output, args.limit, reference, args.resume)
+    summary = {k: v for k, v in manifest.items() if k not in {"review", "sha256", "layers"}}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
