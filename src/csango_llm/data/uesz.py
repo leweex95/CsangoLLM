@@ -217,7 +217,7 @@ def main() -> None:
         scores = gate.get("metrics", {})
         if (gate.get("source_sha256") != digest or gate.get("validated_entries") != 50
                 or not set(FIELDS).issubset(scores)
-                or any(not isinstance(scores[f].get(k), (int, float))
+                or any(not isinstance(scores[f].get(k), int | float)
                        or not 0.95 <= scores[f][k] <= 1
                        for f in FIELDS for k in ("precision", "recall"))
                 or gate.get("pipeline_sha256") != sha256(Path(__file__))
