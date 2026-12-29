@@ -1,85 +1,64 @@
 import json
-from argparse import Namespace
+from pathlib import Path
 
 import pytest
-from csango_llm.training.data import check_isolation, encode, mix, read_release, sha256
-from csango_llm.training.qlora import prepare
+
+from csango_llm.training.build_notebook import ROOT, notebook
+from csango_llm.training.qlora import Config, encode_pair, load_splits, make_fixture, sha256
+
+SCHEMA = ROOT / "contracts/sentence_pair.schema.json"
 
 
-def pair(split):
-    return {
-        "id": split + "-1", "schema_version": "1.0.0", "source_id": "fixture",
-        "source_locator": "self-authored", "lineage": [], "rights_ref": "fixture",
-        "language": "hu", "dialect": "fixture", "settlement": None,
-        "provenance_type": "attested", "document_group": split + "-doc",
-        "speaker_group": split + "-speaker", "quality_status": "accepted",
-        "hu": split + " source", "cs_raw": split + " target",
-        "cs_text": split + " target", "target_origin": "attested",
-        "source_origin": "attested", "split": split, "confidence": "high",
-        "normalization_version": "fixture-v1",
-    }
-
-
-def release(root, split, rows):
-    folder = root / split
-    folder.mkdir()
-    payload = "".join(json.dumps(r) + "\n" for r in rows).encode()
-    (folder / "pairs.jsonl").write_bytes(payload)
-    doc = {"schema_version": "1.0.0", "dataset_version": "fixture",
-           "split_policy": "fixture", "lineage": [], "split": split,
-           "files": [{"path": split + "/pairs.jsonl", "sha256": sha256(payload),
-                      "count": len(rows)}]}
-    manifest = root / (split + ".json")
-    raw = json.dumps(doc).encode()
-    manifest.write_bytes(raw)
-    return manifest, sha256(raw)
-
-
-def test_release_and_rights(tmp_path):
-    train, th = release(tmp_path, "train", [pair("train")])
-    val, vh = release(tmp_path, "validation", [pair("validation")])
-    rights = tmp_path / "rights.json"
-    args = Namespace(train=train, train_sha=th, validation=val, validation_sha=vh,
-                     rights=rights, synthetic=None, synthetic_sha=None,
-                     synthetic_fraction=0.0, seed=42)
-    rights.write_text("{}")
-    with pytest.raises(ValueError, match="authorization"):
-        prepare(args)
-    rights.write_text(json.dumps({
-        "train": {"allowed": True, "evidence": "fixture", "manifest_sha256": th},
-        "validation": {"allowed": True, "evidence": "fixture", "manifest_sha256": vh},
-    }))
-    train_rows, val_rows = prepare(args)
-    assert len(train_rows) == len(val_rows) == 1
-    (tmp_path / "train" / "pairs.jsonl").write_text("changed")
+def test_fixture_and_hashes(tmp_path):
+    manifest = make_fixture(tmp_path)
+    train, validation, info = load_splits(manifest, SCHEMA, "fixture", Config())
+    assert len(train) == 4 and len(validation) == 2
+    assert info["split_sha256"]["train"] == sha256(tmp_path / "train.jsonl")
+    (tmp_path / "train.jsonl").write_text("changed", encoding="utf-8")
     with pytest.raises(ValueError, match="checksum"):
-        read_release(train, th, "train")
-    with pytest.raises(ValueError, match="only train"):
-        read_release(val, vh, "test")
+        load_splits(manifest, SCHEMA, "fixture", Config())
 
 
-def test_isolation_and_mixing():
-    train, val = pair("train"), pair("validation")
-    val["document_group"] = train["document_group"]
-    with pytest.raises(ValueError, match="document_group"):
-        check_isolation([train], [val])
-    assert mix([train], [], 0, 42) == [train]
-    with pytest.raises(ValueError):
-        mix([train], [], 0.5, 42)
-    assert mix([train], [{"id": "synthetic"}], 0.5, 42) == mix(
-        [train], [{"id": "synthetic"}], 0.5, 42
-    )
+def test_leakage_and_test_paths_rejected(tmp_path):
+    manifest = make_fixture(tmp_path)
+    content = json.loads(manifest.read_text("utf-8"))
+    valid = tmp_path / "validation.jsonl"
+    rows = [json.loads(line) for line in valid.read_text("utf-8").splitlines()]
+    rows[0]["document_group"] = "self-authored-train-0"
+    valid.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    content["files"]["validation"]["sha256"] = sha256(valid)
+    manifest.write_text(json.dumps(content), encoding="utf-8")
+    with pytest.raises(ValueError, match="leakage"):
+        load_splits(manifest, SCHEMA, "fixture", Config())
+    content["files"]["test"] = {"path": "test.jsonl", "sha256": "unused"}
+    manifest.write_text(json.dumps(content), encoding="utf-8")
+    with pytest.raises(ValueError, match="Only train"):
+        load_splits(manifest, SCHEMA, "fixture", Config())
+
+
+def test_mode_and_revision_guards(tmp_path):
+    manifest = make_fixture(tmp_path)
+    with pytest.raises(ValueError, match="purpose"):
+        load_splits(manifest, SCHEMA, "authentic", Config())
+    with pytest.raises(ValueError, match="revision"):
+        Config(revision="main").validate()
+    with pytest.raises(ValueError, match="fraction"):
+        Config(synthetic_fraction=1).validate()
 
 
 class Tokenizer:
-    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt):
-        assert tokenize
-        prefix = [1, 2, 3]
-        return prefix if add_generation_prompt else prefix + [4, 5]
+    def apply_chat_template(self, messages, add_generation_prompt, **kwargs):
+        return [1, 2, 3] if add_generation_prompt else [1, 2, 3, 4, 5]
 
 
 def test_target_mask_and_length():
-    encoded = encode(pair("train"), Tokenizer(), 5)
+    row = {"hu": "Szia", "cs_text": "Helló"}
+    encoded = encode_pair(Tokenizer(), row, 5)
+    assert encoded is not None
     assert encoded["labels"] == [-100, -100, -100, 4, 5]
-    with pytest.raises(ValueError, match="max_length"):
-        encode(pair("train"), Tokenizer(), 4)
+    assert encode_pair(Tokenizer(), row, 4) is None
+
+
+def test_notebook_matches_runner_and_schema():
+    stored = json.loads((Path(ROOT) / "notebooks/qlora_kaggle.ipynb").read_text("utf-8"))
+    assert stored == notebook()
