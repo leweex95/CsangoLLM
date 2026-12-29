@@ -15,8 +15,8 @@ production enabled, and calls `api.server.create_server`.
 
 The translation response includes `model_id: mock-fixture` and a mock notice.
 Clients may supply the active model ID in the optional `model` field.
-Requests use the A02 contract and are limited to 2,000 Unicode characters and
-32 KiB of JSON. Text must be NFC. Configure browser origins explicitly.
+Requests use the A02 contract and are limited to 5,000 Unicode characters and
+64 KiB of JSON. Text must be NFC. Configure browser origins explicitly.
 Provider errors return structured JSON. A timed out request retains its
 concurrency slot until the provider finishes, which prevents unbounded work.
 Request text is excluded from default HTTP logs.
