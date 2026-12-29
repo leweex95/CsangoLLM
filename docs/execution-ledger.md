@@ -34,11 +34,11 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | D03 | D01, D02, B06, D06 | Waiting on dependencies or implementation |
 | D04 | D01, D02, C08, D06 | Waiting on dependencies or implementation |
 | D05 | D01, B08 train, C08 | Waiting on dependencies or implementation |
-| D06 | A02; B07 interface when available | Waiting on dependencies or implementation |
+| D06 | A02; B07 interface when available | #23 fixture infrastructure; CI correction underway |
 | D07 | B08, D06, available D03–D05 | Waiting on dependencies or implementation |
 | E01 | — | PARTIAL provisional #10 squash; full smoke gate failed; head `03ba828dc1ed11b84c918aedb3c8141e74a22f85` |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
-| E03 | B08, E02 | PARTIAL #14 open; fixture only; B08/E02 pending; head `f00ef55badecc5e449e80452efa1e52cce3ee6c8` |
+| E03 | B08, E02 | PARTIAL #14 open; fixture only; B08 pending and E02 interface reconciliation required; head `f00ef55badecc5e449e80452efa1e52cce3ee6c8` |
 | E04 | E03, E02, approved provider and rights | Waiting on dependencies or implementation |
 | E05 | E01, E03, E02 | Waiting on dependencies or implementation |
 | E06 | A02, E01 provisional | Waiting on dependencies or implementation |
@@ -60,7 +60,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 
 ## Next queue
 
-Start A03, C04, D06, E02, E06, F01, F02 and F04 as capacity permits, with at most three active implementation chats and non-overlapping ownership. E06 is infrastructure only. E05 is the open-weight benchmark in the canonical definitions and waits on E03/E02. B05/B06 require action-specific rights and linguistic review before release. C01 remains gated at 95%; C04–C08 do not depend on it. Track actual runtime and cost in each receipt. No paid compute or public release is authorized.
+Continue C05, D01, E06, F01, F02 and F04 as capacity permits, with at most three active implementation chats and non-overlapping ownership. E06 is infrastructure only. E05 is the open-weight benchmark in the canonical definitions and waits on E03/E02. B05/B06 require action-specific rights and linguistic review before release. C01 remains gated at 95%; C04–C08 do not depend on it. Track actual runtime and cost in each receipt. No paid compute or public release is authorized.
 
 ## Integration events
 
@@ -69,7 +69,7 @@ Start A03, C04, D06, E02, E06, F01, F02 and F04 as capacity permits, with at mos
 - #19 E02 fixture runner and metrics under review; local 4 tests and Ruff pass. E03 remains gated on B08.
 - #19 squash `d7f419688072f577195afc676f6dce0b35347fde`: exact-head CPU checks passed after a positional callback typing correction.
 - #16 contains overlapping E06/E07/E05 work and measured synthetic GPU smoke evidence. Split integration is being prepared on #20; #16 remains unmerged.
-- #17 B05 remains partial pending rights and independent linguistic review. #21 C04 is being corrected for pinned Ruff import ordering.
+- #17 B05 remains partial pending rights and independent linguistic review. #21 C04 subsequently passed after import ordering correction.
 
 
 - #21 C04 squash `c316dfcafeee8be6425a84ffda3418cadde83d27`: exact-head CPU checks passed after import ordering correction. C05 is eligible.
