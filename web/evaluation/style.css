@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0; }
+main { max-width: 90rem; padding: 1rem; margin: auto; }
+header { border-bottom: 1px solid #888; padding-bottom: 1rem; }
+h1, h2 { line-height: 1.2; }
+.badge { font-weight: 650; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { padding: .55rem; border-bottom: 1px solid #888; text-align: left; vertical-align: top; }
+th { font-weight: 650; }
+section { margin-block: 1.5rem; }
+@media (max-width: 40rem) {
+  main { padding: .75rem; }
+  th, td { padding: .4rem; }
+  table { min-width: 48rem; }
+}
