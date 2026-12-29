@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "work_package": "E01",
+  "status": "provisional",
+  "verified_date": "2026-12-29",
+  "primary": {
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "license_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/cdbee75f17c01a7cc42f958dc650907174af0554/LICENSE",
+    "gated": false,
+    "context_tokens": 262144,
+    "mode": "non-thinking",
+    "tokenizer": "same checkpoint, apply_chat_template"
+  },
+  "fallback": {
+    "model_id": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3-1.7B",
+    "license_url": "https://huggingface.co/Qwen/Qwen3-1.7B/blob/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/LICENSE",
+    "gated": false,
+    "context_tokens": 40960,
+    "mode": "non-thinking via enable_thinking=false",
+    "tokenizer": "same checkpoint, apply_chat_template"
+  },
+  "smoke": {
+    "status": "run_gate_failed",
+    "backend": "Kaggle Tesla T4, NF4/float16",
+    "report": "docs/models/hu-benchmark-results.md",
+    "reason": "Both models failed the full Hungarian smoke gate. Primary remains provisional."
+  },
+  "redistribution": "Apache-2.0 subject to license and notice obligations; adapter and data rights require separate review."
+}
