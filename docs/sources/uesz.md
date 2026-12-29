@@ -1,5 +1,75 @@
 # C01 — ÚESz access and permission
 
+## Version 4 visual audit and decision
+
+**PARTIAL — 95% gate failed.** Full extraction was not run. The accessible H PDF
+is a pilot volume, not the entire dictionary. Raw PDFs, checkpoints, review cards,
+judgments and extracted records remain in ignored local `artifacts/`.
+
+The original 12 earliest-year disagreements were checked against the PDF.
+The following are original v2 candidate ordinals, not dictionary identifiers.
+Seven reference-only entries (846, 95, 271, 768, 259, 440, 666) were incorrectly
+matched to the following entry by the comparison script. Three repeated-heading
+cases (474, 696, 740) matched the wrong occurrence in the reference check.
+One embedded subheading (481) mixed evidence across boundaries. One qualified
+date annotation (246) was interpreted as an earlier attestation by the parser.
+The first ten are reference-matcher defects, the last two expose boundary and
+date-association problems. A qualified annotation cannot establish a date without
+linguistic interpretation.
+
+Version 4 requires entry markers after candidate headings, associates dates
+with the start of attestation items, separates numbered senses, recognizes
+qualified donor labels and spaced arrows, and quarantines ambiguous date
+annotations. Raw evidence and tentative normalized classifications remain
+separate. Cross-references, complex attestations and semantic development
+still need work. Unreviewed records are not training-ready.
+
+The repeated 30-entry PDF-text diagnostic found 14 agreements among 21
+comparable entries; 9 could not be compared by its conservative matcher.
+This is a diagnostic, not visual accuracy. The fresh sample used seed 903112,
+page stratification and excluded earlier pilot and visual-review candidates.
+All 50 review cards were checked against rendered PDF pages. Scoring uses
+exact field-group agreement, including the complete attestation and sense
+groups. A wrong nonempty group counts as both a false positive and a false
+negative. These are single-reviewer judgments, with linguistic ambiguity
+remaining possible. Completeness below is output presence, not correctness.
+
+| Field | TP / FP / FN | Precision | Recall | Completeness |
+| --- | --- | --- | --- | --- |
+| Headword | 49 / 1 / 1 | 98.0% | 98.0% | 100% |
+| Earliest year | 31 / 5 / 5 | 86.1% | 86.1% | 72% |
+| Attestations | 24 / 18 / 18 | 57.1% | 57.1% | 84% |
+| Origin class | 20 / 5 / 11 | 80.0% | 64.5% | 50% |
+| Borrowing language | 3 / 0 / 4 | 100% | 42.9% | 6% |
+| Senses | 22 / 20 / 20 | 52.4% | 52.4% | 84% |
+| Semantic development | 0 / 0 / 8 | N/A | 0% | 0% |
+| Cross-references | 8 / 24 / 31 | 25.0% | 20.5% | 64% |
+
+The 100-entry run indexed 858 candidate headings in the 177-page H PDF.
+It produced 81 unreviewed records and 19 quarantined records, with zero
+invalid-heading rejections. Presence counts were 100 headwords, 80 attestation
+groups, 58 origin evidence groups, 81 sense evidence groups and 61 earliest
+years. Runtime was 0.890 seconds with cached page checkpoints. No GPU, paid API
+or model calls were used. Candidate count is not verified dictionary coverage.
+
+The full-mode gate requires 50 manually reviewed entries and at least 95%
+precision and recall for every field, tied to the PDF and extractor hashes.
+Missing metrics fail the gate. Do not reuse the fresh sample for tuning and
+then call it independent. Keep the next holdout separate. Full extraction,
+training and publication remain on hold.
+
+To reproduce the sample, use the command below with `PYTHONPATH=src` and
+PyMuPDF installed locally. The local visual audit generator, manifest,
+judgments and diagnostic are under `artifacts/uesz-scale/`. Score the
+locally reviewed judgments with `python -m csango_llm.data.uesz_audit
+artifacts/uesz-scale/visual-v4/manifest.json
+artifacts/uesz-scale/visual-v4/labels.json --pipeline
+src/csango_llm/data/uesz.py --output artifacts/uesz-scale/visual-v4/metrics.json`
+as one command. The score is reproducible from the judgments and does not
+replace direct PDF review. No raw content or labels are included in Git.
+
+## Historical pilot results
+
 ## Scalable extraction handoff
 
 **PARTIAL**. The 100-entry pilot ran on the authorized local H PDF. Full extraction remains gated. The earlier three-entry pilot and source evidence below are preserved.
@@ -119,3 +189,4 @@ Evidence checked 2026-12-29. Coverage is estimated potential scope, with no meas
 Start with Wiktionary/Kaikki as the candidate for origin classes, donor languages and sense information. Preserve source revision, license and per-entry uncertainty. Use verified public-domain historical scans to check dated forms and semantic development where available. Neither establishes Northern Csángó attestation or modern native acceptance.
 
 For C04–C08, this route can support a bounded etymology pilot independently of ÚESz permission, subject to owner approval of license handling and a measured sample. No coverage percentage or training readiness is established yet. Compare a predeclared small vocabulary sample against both sources, record matched and missing fields, and retain conflicting explanations. Keep unknown earliest dates null. Exclude incompatible quotations and unverified editions. If training or redistribution rights remain unresolved, restrict to approved research use and escalate the gap before training. Track separate rights for collection, storage, derivation, training, evaluation and release.
+
