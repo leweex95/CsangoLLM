@@ -36,7 +36,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | D05 | D01, B08 train, C08 | Waiting on dependencies or implementation |
 | D06 | A02; B07 interface when available | PASS fixture infrastructure #23 squash |
 | D07 | B08, D06, available D03–D05 | Waiting on dependencies or implementation |
-| E01 | — | PARTIAL provisional #10; #27 expanded evaluation 22/30, full gate failed |
+| E01 | — | PARTIAL provisional #10/#27 squash; expanded evaluation 22/30, full gate failed |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
 | E03 | B08, E02 | PARTIAL #14 open; fixture only; B08 pending and E02 interface reconciliation required; head `f00ef55badecc5e449e80452efa1e52cce3ee6c8` |
 | E04 | E03, E02, approved provider and rights | Waiting on dependencies or implementation |
@@ -47,8 +47,8 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | E09 | D07, B08, E03, E06, E07, permitted GPU | Waiting on dependencies or implementation |
 | E10 | E03, E05, E09 | Waiting on dependencies or implementation |
 | F01 | A02 | PASS #8 squash; exact-head CPU success |
-| F02 | A02 | #28 review; aligning input limit with F01 |
-| F03 | E01, F02 | Waiting on dependencies or implementation |
+| F02 | A02 | PASS #28 squash; 5000-character bound aligned with F01 |
+| F03 | E01, F02 | Ready for implementation |
 | F04 | A02 | Waiting on dependencies or implementation |
 | F05 | — | PASS local feasibility #13 squash; head `5585c46bb5a50e06cead25bb07ccdb6af19cef44` |
 | F06 | E10, F03, F05 | Waiting on dependencies or implementation |
@@ -68,3 +68,5 @@ Continue F02/F03 and F04, E05 provider preparation and eligible incremental G03 
 - #20 E06 squash `abb644bb99e90db459d82b1262ac9c0f2fe249bc`, #23 D06 squash `8ed4f49d82dadde4c0b7e69a4c3613110d902a15`, #26 E07 squash `b44598831e7cd09c1bf81c1bc5e0ea45a96b11fb`, and #29 D01 squash `7b7cd12b06a6a81b5b74d710a8afb3ca9e8a1bbc` were verified on master after exact-head CPU success.
 - #16 overlaps E06/E07 and E05. E06 and E07 are now integrated; E05 real benchmark remains gated. #17 B05 remains partial pending rights and independent linguistic review.
 - #24 B06 and #25 C01 have successful CPU checks and useful infrastructure. Real lexicon rights/review and fresh visual validation remain unmet.
+- #27 E01 squash `498fab2ff32800779f81634444e5b63a82a27f3d`: exact-head CPU passed; 30-case benchmark remains provisional.
+- #28 F02 squash `1563daf1a4c39b52a7efe2e4626972d528b6e888`: exact-head CPU passed after input-bound alignment.
