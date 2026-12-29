@@ -9,7 +9,7 @@ Read [the project plan guide](docs/project-plan/README.md). It explains exactly 
 - [Shared Luna instructions](docs/project-plan/MASTER.md)
 - [Coordinator guide and launch order](docs/project-plan/work-packages/00-COORDINATOR.md)
 - [All 47 work package prompts](docs/project-plan/work-packages/)
-- [Consolidated original prompt pack](csango-llm-luna-prompts.md)
+- [Prompt index](csango-llm-luna-prompts.md)
 
 ## Running a work package
 
