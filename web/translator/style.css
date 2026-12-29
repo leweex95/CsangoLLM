@@ -1,0 +1,25 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #23332f; background: #f3f1e9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1080px; margin: 0 auto; padding: 38px 24px; }
+header, .row, .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header { justify-content: space-between; border-bottom: 1px solid #c9cbbd; padding-bottom: 18px; }
+.brand { font-weight: 750; letter-spacing: .04em; font-size: 1.25rem; }
+.tag, small { color: #4d6257; font-size: .82rem; }
+.tag, .mode { background: #e0e8d8; border-radius: 6px; padding: 5px 10px; }
+h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.1; margin: 32px 0 8px; }
+.intro, .notice { color: #4d6257; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+section { min-width: 0; background: #fffdf7; border: 1px solid #c9cbbd; border-radius: 12px; padding: 20px; }
+label, h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 1.15rem; font-weight: 650; margin: 0 0 12px; }
+textarea, .output { width: 100%; min-height: 210px; padding: 12px; border: 1px solid #aeb8ab; border-radius: 7px; background: white; font: inherit; line-height: 1.5; }
+textarea { resize: vertical; }
+.output { white-space: pre-wrap; overflow-wrap: anywhere; color: #34483e; }
+.row { justify-content: space-between; margin-top: 12px; font-size: .85rem; }
+button { font: inherit; cursor: pointer; border: 1px solid #275b48; border-radius: 7px; padding: 9px 16px; background: #275b48; color: white; }
+button.secondary { background: transparent; color: #275b48; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #a05c19; outline-offset: 3px; }
+.actions { margin-top: 18px; }
+.notice { border-left: 3px solid #8a9e80; padding-left: 12px; font-size: .9rem; margin-top: 28px; }
+@media (max-width: 650px) { main { padding: 20px 14px; } .panels { grid-template-columns: 1fr; } section { padding: 14px; } textarea, .output { min-height: 140px; } }
