@@ -14,7 +14,7 @@ from typing import Any
 
 from csango_llm.data.uesz_audit import FIELDS
 
-VERSION = 4
+VERSION = 5
 LANGUAGES = {
     "szláv": "Slavic", "szlovák": "Slovak", "szerbhorvát": "Serbo-Croatian",
     "román": "Romanian", "német": "German", "latin": "Latin", "török": "Turkic",
@@ -96,8 +96,45 @@ def index_pdf(pdf: Path, work: Path) -> tuple[list[dict[str, Any]], str]:
     return entries, digest
 
 
+def _items(text: str) -> list[str]:
+    """Split attestation items only outside parentheses and brackets."""
+    result = []
+    depth = 0
+    start = 0
+    for pos, char in enumerate(text):
+        if char in "([":
+            depth += 1
+        elif char in ")]":
+            depth = max(0, depth - 1)
+        elif char == ";" and depth == 0:
+            result.append(text[start:pos].strip())
+            start = pos + 1
+    if text[start:].strip():
+        result.append(text[start:].strip())
+    return result
+
+
+def _attestation(part: str) -> dict[str, Any] | None:
+    match = re.match(r"\s*(?:[\[?†]\s*)?(\d{3,4})(?!\d)"
+                     r"(\s*(?:[eku]\.|[/]|[–-]\d{2,4}/?|\?)*)", part)
+    if not match or not 1000 <= int(match.group(1)) <= 2099:
+        return None
+    remainder = part[match.end():].strip()
+    # Parenthetical dates and ranges may qualify the first date. Preserve the
+    # raw evidence and withhold a single earliest year when interpretation is uncertain.
+    ambiguous = bool(re.search(r"\?|†\s*\d|\[\s*\d|[–-]\d", part))
+    citation = re.search(r"\(([^()]*)\)\s*[#↑?]*\s*$", remainder)
+    form = remainder[:citation.start()].strip() if citation else None
+    return {
+        "year": int(match.group(1)), "qualifier_raw": match.group(2).strip(),
+        "ambiguous": ambiguous, "form_raw": form or None,
+        "source_ref_raw": citation.group(1) if citation else None,
+        "evidence_raw": part,
+    }
+
+
 def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, Any]:
-    """Keep verbatim evidence separate from tentative normalized classifications."""
+    """Extract evidence with field confidence; uncertain dates never establish a year."""
     text = " ".join(entry["parts"])
     markers = list(re.finditer(r"(?<!\w)(A|J|Sz):|([■⌂])", text))
     sections: dict[str, list[str]] = defaultdict(list)
@@ -108,24 +145,15 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
     senses = " ".join(sections.get("J", []))
     origin = " ".join(sections.get("■", []))
     attestations = []
-    ambiguous_dates = False
-    for part in historical.split(";"):
-        # A date belongs to an attestation only at the start of its item.
-        # Parenthetical dates can describe a manuscript or source instead.
-        match = re.match(r"\s*(?:[\[?†]\s*)?(\d{3,4})(?!\d)"
-                         r"(\s*(?:[eku]\.|[/]|[–-]\d{2,4}/?|\?)*)", part)
-        if match and 1000 <= int(match.group(1)) <= 2099:
-            ambiguous = bool(re.search(r"\?|†\s*\d|\[\s*\d", part))
-            ambiguous_dates |= ambiguous
-            remainder = part[match.end():].strip()
-            citation = re.search(r"\(([^()]*)\)\s*[#↑?]*\s*$", remainder)
-            attestations.append({
-                "year": int(match.group(1)), "qualifier_raw": match.group(2).strip(),
-                "ambiguous": ambiguous,
-                "form_raw": remainder[:citation.start()].strip() if citation else None,
-                "source_ref_raw": citation.group(1) if citation else None,
-                "evidence_raw": part.strip(),
-            })
+    unparsed = []
+    for part in _items(historical):
+        item = _attestation(part)
+        if item is None:
+            unparsed.append(part)
+        else:
+            attestations.append(item)
+    ambiguous = any(item["ambiguous"] for item in attestations)
+    uncertain_date = ambiguous or bool(unparsed) or len(sections.get("A", [])) > 1
     years = [item["year"] for item in attestations]
     donor = re.search(r"^\s*(\w+)(?:\s*\([^)]{1,40}\))?\s+jövevényszó",
                       origin, re.IGNORECASE)
@@ -135,19 +163,21 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
             ("jövevényszó", "borrowing"), ("örökség", "inherited"),
             ("származékszó", "derivation"), ("összetett szó", "compound"),
             ("onomatopoetikus", "onomatopoeia"),
-        ) if phrase in origin.lower().split("|", 1)[0]),
-        None,
+        ) if phrase in origin.lower().split("|", 1)[0]), None,
     )
     heading = entry["heading"]
     homonym = re.search(r"([\d¹²³⁴⁵⁶⁷⁸⁹]+)$", heading)
-    crossref = not historical and bool(re.search(r"[→×]", text))
     semantic = [
         sentence.strip() for sentence in re.split(r"(?<=\.)\s+", origin)
         if re.search(r"jelentésváltoz|jelentésfejlőd|metoními|metafor|"
                      r"jelentést (?:kap|nyer)|jelentése.*(?:lett|vált)", sentence, re.IGNORECASE)
     ]
     sense_markers = []
-    for marker in re.finditer(r"(?<!\w)([1-9])\.\s+(?=\d{3,4}|[’‘‹〈])", senses):
+    for marker in re.finditer(r"(?<!\w)([1-9]\d*)\.\s+(?=\d{3,4}|[’‘‹〈])", senses):
+        # Ignore numbering inside citations or parenthetical source notes.
+        before = senses[:marker.start()]
+        if before.count("(") != before.count(")"):
+            continue
         if int(marker.group(1)) == len(sense_markers) + 1:
             sense_markers.append(marker)
     parsed_senses = []
@@ -158,25 +188,49 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
                                   "evidence_raw": senses[marker.end():end].strip()})
     elif senses:
         parsed_senses.append({"number": None, "evidence_raw": senses})
+    refs = re.findall(r"→\s*([\w¹²³⁴⁵⁶⁷⁸⁹-]+)", text)
+    confidence = {
+        "headword": "high" if heading.strip() else "low",
+        "attestations": "low" if uncertain_date else (
+            "high" if attestations and all(a["source_ref_raw"] and a["form_raw"]
+                                          for a in attestations) else
+            "medium" if attestations else "low"
+        ),
+        "senses": "high" if sense_markers and len(sections.get("J", [])) == 1 else (
+            "medium" if senses else "low"
+        ),
+        "origin_class": "medium" if origin_class else "low",
+        "borrowing_language": "medium" if donor_label in LANGUAGES else "low",
+        "semantic_development": "medium" if semantic else "low",
+        "cross_references": "medium" if refs else "low",
+    }
+    reasons = []
+    if ambiguous:
+        reasons.append("ambiguous_date_annotation")
+    if unparsed:
+        reasons.append("unparsed_attestation")
+    if len(sections.get("A", [])) > 1:
+        reasons.append("repeated_attestation_section")
     return {
         "id": f"{digest}:{entry['ordinal']}",
         "headword_raw": heading, "homonym_raw": homonym.group(1) if homonym else None,
         "source_url": source, "source_sha256": digest,
         "page_start": entry["start_page"], "page_end": entry["end_page"],
-        "attestations": attestations,
-        "earliest_reported_year": min(years) if years and not ambiguous_dates else None,
+        "attestations": attestations, "unparsed_attestation_evidence": unparsed,
+        "earliest_reported_year": min(years) if years and not uncertain_date else None,
         "senses": parsed_senses,
         "origin_evidence_raw": origin or None, "sense_evidence_raw": senses or None,
         "semantic_development_evidence": semantic,
-        "cross_references_raw": re.findall(r"→\s*([\w¹²³⁴⁵⁶⁷⁸⁹-]+)", text),
-        "cross_reference": crossref,
+        "cross_references_raw": refs,
+        "cross_reference": not historical and bool(re.search(r"[→×]", text)),
         "inferred": {
             "origin_class": origin_class,
             "donor_language": LANGUAGES.get(donor_label) if donor_label else None,
             "donor_label_raw": donor_label,
         },
-        "status": "quarantined" if ambiguous_dates else "extracted_unreviewed",
-        "quarantine_reasons": ["ambiguous_date_annotation"] if ambiguous_dates else [],
+        "field_confidence": confidence,
+        "status": "quarantined" if reasons else "extracted_unreviewed",
+        "quarantine_reasons": reasons,
     }
 
 
@@ -198,6 +252,29 @@ def stratified(entries: list[dict[str, Any]], count: int, seed: int) -> list[dic
     return selected
 
 
+def validate_gate(gate: dict[str, Any], digest: str, pipeline_hash: str) -> bool:
+    """Require a hash-bound, fresh visual review and 95% on every field."""
+    scores = gate.get("metrics", {})
+    if not isinstance(scores, dict) or not set(FIELDS).issubset(scores):
+        return False
+    if not all(
+        isinstance(scores[field], dict)
+        and all(type(scores[field].get(key)) in (int, float)
+                and 0.95 <= scores[field][key] <= 1 for key in ("precision", "recall"))
+        for field in FIELDS
+    ):
+        return False
+    return (
+        gate.get("source_sha256") == digest
+        and gate.get("pipeline_sha256") == pipeline_hash
+        and gate.get("pipeline_version") == VERSION
+        and gate.get("validated_entries") == 50
+        and gate.get("manual_visual_review") is True
+        and gate.get("fresh_holdout_verified") is True
+        and bool(re.fullmatch(r"[a-f0-9]{64}", str(gate.get("sample_sha256", ""))))
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pdf", type=Path)
@@ -214,15 +291,7 @@ def main() -> None:
         if args.gate is None:
             parser.error("--full requires --gate")
         gate = json.loads(args.gate.read_text(encoding="utf-8"))
-        scores = gate.get("metrics", {})
-        if (gate.get("source_sha256") != digest or gate.get("validated_entries") != 50
-                or not set(FIELDS).issubset(scores)
-                or any(not isinstance(scores[f].get(k), int | float)
-                       or not 0.95 <= scores[f][k] <= 1
-                       for f in FIELDS for k in ("precision", "recall"))
-                or gate.get("pipeline_sha256") != sha256(Path(__file__))
-                or gate.get("pipeline_version") != VERSION
-                or not gate.get("manual_visual_review")):
+        if not validate_gate(gate, digest, sha256(Path(__file__))):
             parser.error("Validation gate not satisfied")
         selected = entries
     else:
