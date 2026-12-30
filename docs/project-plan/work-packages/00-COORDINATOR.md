@@ -49,7 +49,7 @@ Use validation for development and reserve the sealed test for final evaluation.
 Private MoMa content stays local under the reported personal research permission.
 
 ## Launch and sequencing
-These 47 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coordinator and at most 3 implementation chats. Start only independent, ready tasks; roll workers to the next ready WP after acceptance. Never leave a chat waiting on optional inputs. Compatible sequential WPs may share a chat, but retain each WP's acceptance gate. A01/A02 coordinate file boundaries; the WP's stated dependencies take precedence.
+These 54 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coordinator and at most 3 implementation chats. Start only independent, ready tasks; roll workers to the next ready WP after acceptance. Never leave a chat waiting on optional inputs. Compatible sequential WPs may share a chat, but retain each WP's acceptance gate. A01/A02 coordinate file boundaries; the WP's stated dependencies take precedence.
 
 | Wave | Ready WPs | Gate |
 |---|---|---|
@@ -62,6 +62,18 @@ These 47 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coo
 | 6 | F07, G01–G04 | Real artifacts; G01/G03 may start earlier incrementally |
 
 Waves are guidance, not barriers; launch no more than 3 workers at once. C01/C02 are optional. A03 must inform D01's accepted generation design; other method-specific work may use fixtures meanwhile. Priority path: B01 → B02/B03 → B05/B07 → B08 → D07 → E09 → E10 → F06/F07 → G04. Parallelize C04/C05, D01/D06, E02/E06 and F01/F02/F04/F05 early. C01/C02 must not block C04–C08/D04/D05. E08/E09 may share infra, but serialize on a single free GPU.
+
+## Continuous improvement queue
+
+Schedule H01 → H02 → H03 → H04 → H05 → H06 → H07 as their inputs become
+available. Infrastructure may use synthetic fixtures without claiming a real
+GPU run. H01 can consume the private V1 research import independently of formal
+B08 acceptance. Keep existing frozen assignments and test quarantine intact.
+H03 uses a trusted private execution boundary and bounded free GPU capacity.
+H04 selects on the same paired validation cohort and keeps the champion on
+inconclusive results. H05 verifies health and rolls back on failure. H06 renders
+approved aggregate release evidence. H07 verifies the complete local loop.
+Existing WPs remain tracked separately. Reconcile open PRs before scheduling.
 
 ## Deadline gates (Budapest local dates)
 - **Dec 30:** If permitted MoMa collection is unavailable, switch to historical-source fallback; keep only a minimal connector/permission request and stop reverse-engineering.

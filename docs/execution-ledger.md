@@ -421,3 +421,14 @@ No adapter, text, private receipt or private metric has been published.
 Next obtain independently authored validation translations when feasible,
 compare stronger models with the same protocol and retain the sealed test for
 final evaluation. QLoRA on free GPU and public deployment remain unverified.
+
+## Continuous improvement extension
+
+The owner requested a versioned data → drift → training → evaluation →
+promotion → deployment → release-reporting loop. H01–H07 define the new work.
+The original 47 WP statuses remain historical until their own receipts change.
+H01 is ready using the private V1 import. H02 depends on H01. H03 requires H01,
+H02 and the existing QLoRA infrastructure. H04–H07 follow in dependency order.
+Existing CPU LoRA and local monitoring are working. GPU QLoRA, automatic
+promotion and public model release remain unverified. No new spend or private
+external transfer is authorized.
