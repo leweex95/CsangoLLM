@@ -185,7 +185,7 @@ def audit(
     checks["comparison_notes_reviewed"] = evidence.get("comparison_notes_reviewed") is True
     paired_delta = (
         float(delta)
-        if isinstance(delta, (int, float)) and not isinstance(delta, bool) and math.isfinite(delta)
+        if isinstance(delta, float | int) and not isinstance(delta, bool) and math.isfinite(delta)
         else None
     )
     return {
