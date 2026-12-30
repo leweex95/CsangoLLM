@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import sys
 import threading
 import uuid
 from pathlib import Path
@@ -65,9 +66,24 @@ def main() -> None:
         atomic(path, request)
         print("Request queued", path.name.split(".")[0])
         return
-    lock = root / "server.lock"
-    fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    os.close(fd)
+    # An OS lock is released on process exit, including an unexpected shutdown.
+    lock = (root / "server.lock").open("a+b")
+    if lock.tell() == 0:
+        lock.write(b"0")
+        lock.flush()
+    lock.seek(0)
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.close()
+        raise RuntimeError("local serving process already running") from None
     stop = threading.Event()
     try:
         champion = Champion(root)
@@ -90,7 +106,7 @@ def main() -> None:
             server.server_close()
             service.close()
     finally:
-        lock.unlink()
+        lock.close()
 
 
 if __name__ == "__main__":

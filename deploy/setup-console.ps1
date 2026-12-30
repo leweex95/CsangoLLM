@@ -45,4 +45,5 @@ if ($AtLogon) {
     $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
     Register-ScheduledTask -TaskName 'CsangoLLM Console' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
     Start-ScheduledTask -TaskName 'CsangoLLM Console'
+    & (Join-Path $PSScriptRoot 'setup-serving.ps1') -Python $pythonPath -Config $config
 }
