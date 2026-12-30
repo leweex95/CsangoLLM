@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-30T12:00:00Z",
+  "dataset_version": "v1.1.0",
+  "decision": "retain_champion",
+  "champion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "selected": null,
+  "validation_count": 40,
+  "validation_groups": 4,
+  "chrf_delta": null,
+  "latency_delta_ms": null,
+  "retrain": true,
+  "health": "active",
+  "release": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rollback": null,
+  "reference_origin": "weak"
+}
