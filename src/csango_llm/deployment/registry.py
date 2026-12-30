@@ -26,18 +26,7 @@ def sync(root: Path, release: str, uri: str, *, champion: bool = False) -> dict:
         path = (run / "adapter" / name).resolve()
         if not path.is_relative_to(run / "adapter") or sha(path) != expected:
             raise ValueError("adapter checksum differs")
-    import mlflow  # pyright: ignore[reportMissingImports]
-    from mlflow import (  # pyright: ignore[reportMissingImports]
-        MlflowClient,  # pyright: ignore[reportMissingImports]
-        log_artifact,
-        log_artifacts,
-        log_params,
-        set_tags,
-        start_run,
-    )
-
-    mlflow.set_tracking_uri(uri)
-    mlflow.set_registry_uri(uri)
+    from mlflow import MlflowClient  # pyright: ignore[reportMissingImports]
     client = MlflowClient(tracking_uri=uri, registry_uri=uri)
     try:
         client.get_registered_model(MODEL_NAME)
@@ -48,16 +37,24 @@ def sync(root: Path, release: str, uri: str, *, champion: bool = False) -> dict:
     versions = client.search_model_versions(f"name = '{MODEL_NAME}'")
     version = next((v for v in versions if v.tags.get("release_sha256") == release), None)
     if version is None:
-        with start_run(run_name=release[:12]) as active:
-            log_params({"base_model": info["base_model"], "base_revision": info["base_revision"]})
-            set_tags({"release_sha256": release})
-            log_artifacts(str(run / "adapter"), artifact_path="adapter")
-            log_artifact(str(root / "releases" / release / "manifest.json"))
-            log_artifact(str(run / "training_report.json"))
-            run_id = active.info.run_id
+        active = client.create_run(
+            "0", tags={"mlflow.runName": release[:12], "release_sha256": release}
+        )
+        run_id = active.info.run_id
+        try:
+            client.log_param(run_id, "base_model", info["base_model"])
+            client.log_param(run_id, "base_revision", info["base_revision"])
+            client.log_artifacts(run_id, str(run / "adapter"), artifact_path="adapter")
+            client.log_artifact(run_id, str(root / "releases" / release / "manifest.json"))
+            client.log_artifact(run_id, str(run / "training_report.json"))
+            client.set_terminated(run_id, status="FINISHED")
+        except Exception:
+            client.set_terminated(run_id, status="FAILED")
+            raise
+        source = client.get_run(run_id).info.artifact_uri.rstrip("/") + "/adapter"
         version = client.create_model_version(
             MODEL_NAME,
-            f"runs:/{run_id}/adapter",
+            source,
             run_id=run_id,
             tags={"release_sha256": release},
         )
