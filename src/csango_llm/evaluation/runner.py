@@ -12,6 +12,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+from csango_llm.data.processing.normalize import model_text
+
 from .metrics import _words, assessment, chrf_pp, normalize, ter
 
 
@@ -38,7 +40,7 @@ def prompt_for(template: str, source: str) -> str:
     fields = [field for _, field, _, _ in Formatter().parse(template) if field is not None]
     if fields != ["source"] or "{source}" not in template:
         raise ValueError("prompt requires one plain source field")
-    return template.format(source=source)
+    return template.format(source=model_text(source))
 
 
 def scores(hyp: list[str], refs: list[str]) -> dict[str, float]:
@@ -78,6 +80,10 @@ def load_validation(directory: Path, manifest: Mapping[str, Any]) -> list[dict[s
             raise ValueError("invalid validation record")
         if row["id"] in ids:
             raise ValueError("duplicate example ID")
+        # Reject unresolved editorial markup before any model or reviewer sees
+        # the record. The original bytes and any raw evidence remain untouched.
+        row["hu"] = model_text(row["hu"])
+        row["cs_text"] = model_text(row["cs_text"])
         ids.add(row["id"])
     if not rows or len(rows) != entry["count"]:
         raise ValueError("validation count mismatch")
@@ -107,6 +113,8 @@ def evaluate(
                 raise TypeError("model output must be text")
             if not normalize(output):
                 error = "refusal"
+            else:
+                output = model_text(output)
         except TimeoutError:
             output, error = "", "timeout"
         except Exception:

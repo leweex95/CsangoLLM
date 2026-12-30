@@ -26,10 +26,20 @@
     "tokenizer": "same checkpoint, apply_chat_template"
   },
   "smoke": {
-    "status": "run_gate_failed",
+    "status": "expanded_run_gate_failed",
     "backend": "Kaggle Tesla T4, NF4/float16",
     "report": "docs/models/hu-benchmark-results.md",
-    "reason": "Both models failed the full Hungarian smoke gate. Primary remains provisional."
+    "review": "docs/models/hu-review.json",
+    "reviewed_passes": {"primary": 22, "fallback": 7, "total": 30},
+    "reason": "Neither recommended model passed the full Hungarian gate. Selection remains provisional."
+  },
+  "evaluated_alternative": {
+    "model_id": "emese-tech/csermely",
+    "revision": "3442b971dfc3c3153c8cca4835a0ca9fdaa7a406",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/emese-tech/csermely",
+    "status": "rejected_for_this_pilot",
+    "reviewed_passes": 0
   },
   "redistribution": "Apache-2.0 subject to license and notice obligations; adapter and data rights require separate review."
 }

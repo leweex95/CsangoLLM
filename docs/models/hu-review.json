@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "run": "Kaggle private Csango E01 Hungarian Smoke version 6",
+  "review": "Manual binary review of the 30 cases in hu_eval.py, numbered from 1",
+  "passing_case_ids": {
+    "Qwen/Qwen3-4B-Instruct-2507": [2, 4, 5, 6, 7, 8, 9, 11, 12, 15, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 30],
+    "Qwen/Qwen3-1.7B": [12, 15, 20, 22, 23, 24, 27],
+    "emese-tech/csermely": []
+  }
+}
