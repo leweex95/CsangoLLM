@@ -48,7 +48,8 @@ def verify_private(root: Path) -> None:
             raise ValueError("Kaggle notebook is not verified private")
 
 
-def execute(snapshot: Path, root: Path, models: str) -> Path:
+def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = None,
+            champion_envelope: Path | None = None) -> Path:
     selected = ",".join(c["name"] for c in configurations("models:" + models))
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
     snapshot, root = snapshot.resolve(), root.resolve()
@@ -57,6 +58,31 @@ def execute(snapshot: Path, root: Path, models: str) -> Path:
     _, _, receipt = load(snapshot / "manifest.json")
     if not receipt["validation_count"]:
         raise ValueError("paired validation required")
+    if policy and not policy.resolve().is_relative_to(private):
+        raise ValueError("private policy required")
+    if champion_envelope and not champion_envelope.resolve().is_relative_to(private):
+        raise ValueError("private champion envelope required")
+    selection = None
+    champion = None
+    if policy:
+        from csango_llm.selection.kaggle_promotion import PROTOCOL
+        from csango_llm.selection.promotion import compare, digest
+
+        policy_data = json.loads(policy.read_bytes())
+        if (root / "champion.json").exists():
+            from csango_llm.deployment.local import manifest
+
+            if not champion_envelope:
+                raise ValueError("comparable champion envelope required")
+            champion = json.loads(champion_envelope.read_bytes())
+            current = manifest(root, json.loads((root / "champion.json").read_bytes())["release"])
+            if (champion.get("model_identity") != current["model_identity"]
+                    or champion.get("protocol") != PROTOCOL):
+                raise ValueError("champion envelope differs")
+            compare(snapshot, champion, [], policy_data)
+        selection = {"schema_version": 1, "models": selected.split(","),
+                     "manifest_sha256": receipt["manifest_sha256"],
+                     "policy_sha256": digest(policy_data), "protocol": PROTOCOL}
     root.mkdir(parents=True, exist_ok=True)
     lock = root / "kaggle-training.lock"
     fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -68,6 +94,8 @@ def execute(snapshot: Path, root: Path, models: str) -> Path:
             raise RuntimeError("private Kaggle kernel is busy or unavailable")
         job = root / ("kaggle-" + uuid.uuid4().hex)
         job.mkdir()
+        if selection:
+            (job / "selection-config.json").write_text(json.dumps(selection), encoding="utf-8")
         stage = runpy.run_path(str(PROJECT / "deploy/prepare-kaggle-paired.py"))["stage"]
         stage(snapshot, job / "dataset")
         hashes = {
@@ -94,6 +122,7 @@ def execute(snapshot: Path, root: Path, models: str) -> Path:
                 selected,
                 "--hashes",
                 str(job / "hashes.json"),
+                *(["--selection"] if selection else []),
             ],
             check=True,
             timeout=60,
@@ -138,6 +167,10 @@ def execute(snapshot: Path, root: Path, models: str) -> Path:
                     check=True,
                     timeout=600,
                 )
+                if policy:
+                    from csango_llm.selection.kaggle_promotion import promote
+
+                    promote(snapshot, job, root, policy_data, champion)
                 return job
             if "ERROR" in status or "CANCEL" in status:
                 raise RuntimeError("Kaggle training failed")
@@ -152,8 +185,11 @@ def main() -> None:
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--models", required=True)
+    parser.add_argument("--policy", type=Path, help="Predeclared private promotion policy")
+    parser.add_argument("--champion-envelope", type=Path, help="Comparable champion validation")
     args = parser.parse_args()
-    job = execute(args.snapshot, args.root, args.models)
+    job = execute(args.snapshot, args.root, args.models, policy=args.policy,
+                  champion_envelope=args.champion_envelope)
     print(json.dumps({"status": "diagnostics_registered", "job": job.name}), flush=True)
 
 

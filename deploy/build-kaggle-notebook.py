@@ -8,6 +8,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("destination", type=Path)
 parser.add_argument("--models", default="qwen17,qwen4")
 parser.add_argument("--hashes", type=Path)
+parser.add_argument("--selection", action="store_true")
 args = parser.parse_args()
 requested = args.models.split(",")
 if any(name not in ("qwen17", "qwen4") for name in requested):
@@ -20,6 +21,7 @@ source = (Path(__file__).resolve().parents[1] / "notebooks/kaggle_paired_baselin
 )
 source = source.replace('SELECTED_MODELS = ("qwen17", "qwen4")', f"SELECTED_MODELS = {models!r}")
 source = source.replace("EXPECTED_SHA256 = {}", f"EXPECTED_SHA256 = {hashes!r}")
+source = source.replace("SELECTION_ENABLED = False", f"SELECTION_ENABLED = {args.selection!r}")
 notebook = {
     "nbformat": 4,
     "nbformat_minor": 5,
