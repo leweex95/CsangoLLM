@@ -10,6 +10,29 @@ const [title, description] = descriptions[view] || descriptions.models;
 document.querySelector('#title').textContent = title;
 document.querySelector('#description').textContent = description;
 function element(tag, text) { const e=document.createElement(tag); e.textContent=text; return e; }
+function splitChart(parent, title, counts) {
+  parent.append(element('h2',title));
+  if(!counts) { parent.append(element('p','Unavailable')); return; }
+  const chart=element('section','');
+  chart.className='cards';
+  const max=Math.max(1,...Object.values(counts));
+  const detail=element('p','Select a split to inspect its coverage.');
+  detail.setAttribute('aria-live','polite');
+  for(const [split,count] of Object.entries(counts)) {
+    const card=element('article','');
+    const button=element('button',split+' · '+count);
+    button.type='button';
+    const bar=document.createElement('progress');
+    bar.max=max; bar.value=count; bar.setAttribute('aria-label',split+' count');
+    button.onclick=()=>{
+      for(const b of chart.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button));
+      detail.textContent=split+' · '+count+' records'+(split==='test'?' · held out from training and selection.':'.');
+    };
+    button.setAttribute('aria-pressed','false');
+    card.append(button,bar); chart.append(card);
+  }
+  parent.append(chart,detail);
+}
 async function post(path, body) {
   const session = await (await fetch('/api/session')).json();
   const response = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',
@@ -20,8 +43,27 @@ async function post(path, body) {
 async function render() {
   root.replaceChildren();
   if (!local) {
-    root.append(element('p','Live operations are available in the private local console.'));
-    if (view === 'training') root.append(element('p','Default model: qwen17. Optional: qwen4.'));
+    try {
+      const response=await fetch('public-status.json');
+      if(!response.ok) throw Error('Unavailable');
+      const s=await response.json();
+      root.append(element('p','Public aggregate snapshot · '+s.verified));
+      if(view==='data') {
+        splitChart(root,'Paired snapshot · '+s.snapshot_version,s.snapshot_counts);
+        root.append(element('p',s.current_official ? 'Official release verified.' : 'No matching official release receipt.'));
+        splitChart(root,'Frozen source allocation',s.frozen_source_allocation);
+        root.append(element('p','Source allocation includes records without paired labels.'));
+        root.append(element('h2','Official releases'));
+        if(!s.official_versions.length) root.append(element('p','No official release receipts recorded.'));
+        for(const release of s.official_versions) splitChart(root,release.version,release.counts);
+      } else if(view==='training') {
+        root.append(element('p','Default model: qwen17. Optional: qwen4.'));
+        root.append(element('h2','Synthetic GPU smoke runs'));
+        for(const m of s.gpu_smoke) root.append(element('p',m.model+' · '+m.seconds+' s · similarity '+m.similarity));
+        root.append(element('p','Synthetic Hungarian paraphrases. These scores do not measure Csángó translation.'));
+      } else root.append(element('p','The private local console connects to the MLflow registry.'));
+      root.append(element('p','Live operations are available in the private local console.'));
+    } catch { root.append(element('p','Public aggregate snapshot unavailable.')); }
     return;
   }
   try {
@@ -33,17 +75,12 @@ async function render() {
       if(s.mlflow) { const a=element('a','Open local MLflow registry'); a.href='http://127.0.0.1:5000'; a.target='_blank'; a.rel='noopener'; root.append(a); }
       root.append(element('p',s.champion ? 'Champion release · '+s.champion : 'No local champion registered.'));
       root.append(element('p','Registry mirror · '+s.automation.registry));
+      root.append(element('p','Local serving · '+s.serving));
     } else if(view==='data') {
-      for (const [label, counts] of [['Current paired snapshot',s.snapshot_counts]]) {
-        root.append(element('h2',label));
-        root.append(element('p',counts ? Object.entries(counts).map(([k,v])=>k+' '+v).join(' · ') : 'Unavailable'));
-      }
+      splitChart(root,'Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts);
       root.append(element('p',s.current_official ? 'Current snapshot is an official local release.'
         : 'Current snapshot has no matching official release receipt.'));
-      root.append(element('h2','Frozen source allocation'));
-      root.append(element('p',s.frozen_source_allocation
-        ? Object.entries(s.frozen_source_allocation).map(([k,v])=>k+' '+v).join(' · ')
-        : 'Unavailable'));
+      splitChart(root,'Frozen source allocation',s.frozen_source_allocation);
       root.append(element('p','Source allocation counts include unpaired records. '
         +'Training uses the paired snapshot shown above.'));
       root.append(element('p','Drift · '+s.automation.drift));

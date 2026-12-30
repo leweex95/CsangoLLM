@@ -1,0 +1,12 @@
+{
+  "verified": "2026-12-30",
+  "snapshot_version": "v1.0.0",
+  "snapshot_counts": {"train": 271, "validation": 0, "test": 0},
+  "frozen_source_allocation": {"train": 608, "validation": 50, "test": 109},
+  "current_official": false,
+  "official_versions": [],
+  "gpu_smoke": [
+    {"model": "Qwen3-1.7B", "seconds": 49.45, "similarity": 0.2232},
+    {"model": "Qwen3-4B-Instruct-2507", "seconds": 51.50, "similarity": 0.6321}
+  ]
+}

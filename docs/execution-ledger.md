@@ -456,3 +456,12 @@ Use authorized local resources to obtain and version paired validation reference
 ### Central console and GPU smoke evidence
 
 See [central console evidence](central-console-evidence.md) and [operator guide](central-console.md). Two synthetic Kaggle GPU baselines completed. The paired V1 snapshot still has no validation pairs, so real model selection, local champion activation and release acceptance remain open. The console distinguishes frozen source allocation from paired data and requires all three labeled splits for new official local releases.
+
+| PR | Integration disposition | Evidence |
+|---|---|---|
+| [#100](https://github.com/leweex95/CsangoLLM/pull/100) | Squash merged | Exact-head CPU and Pages checks passed. Master checks passed. |
+| [Pages #2](https://github.com/leweex95/CsangoLLM-pages/pull/2) | Squash merged | Exact-head console checks passed. Pages deployment passed. |
+| [#101](https://github.com/leweex95/CsangoLLM/pull/101) | Squash merged | Exact-head and master checks passed. Live synthetic MLflow registration and alias verified. |
+| [#102](https://github.com/leweex95/CsangoLLM/pull/102) | Split coverage and restart-safe serving integration | Exact-head checks and merge disposition are recorded on the PR. |
+
+Real paired validation, a selected local champion, actual translation serving and an official three-split release remain outstanding. The Kaggle results are synthetic GPU smoke evidence. They do not complete E10 or H04–H07.
