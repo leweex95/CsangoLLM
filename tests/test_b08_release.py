@@ -81,11 +81,19 @@ def test_missing_source_quality_requires_hash_bound_review():
     assert not rows
     assert report["excluded"] == {"source_quality_unresolved": 1}
     review = {"status": "accepted", "review_ref": "fixture-review",
-              "source_sha256": source_hash(candidate), "language": "fixture",
-              "dialect": "Northern Csángó"}
+              "source_sha256": source_hash(candidate), "language": "Hungarian",
+              "dialect": "Northern Csángó", "review_type": "owner_local",
+              "independently_validated": False,
+              "checks": dict.fromkeys(("language", "dialect", "role", "boundary"), True)}
     rows, _ = audit(inputs, pins, source_reviews={"candidate": review})
     assert len(rows) == 1
     rows, _ = audit(inputs, pins, source_reviews={"candidate": review | {"source_sha256": "bad"}})
+    assert not rows
+    rows, _ = audit(inputs, pins, source_reviews={"candidate": review | {"checks": {}}})
+    assert not rows
+    rows, _ = audit(inputs, pins, source_reviews={
+        "candidate": review | {"independently_validated": True},
+    })
     assert not rows
 
 
