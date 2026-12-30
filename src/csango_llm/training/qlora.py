@@ -383,7 +383,9 @@ def main() -> None:
     parser.add_argument("--schema", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--config", type=Path)
-    parser.add_argument("--mode", choices=("fixture", "authentic", "mixed", "research"), default="fixture")
+    parser.add_argument(
+        "--mode", choices=("fixture", "authentic", "mixed", "research"), default="fixture"
+    )
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
