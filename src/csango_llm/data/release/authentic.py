@@ -15,6 +15,7 @@ from csango_llm.data.processing.owner_pairs import assemble
 INPUTS = ("pairs", "drafts", "reviews", "manifest", "candidates", "assignments",
           "quarantine", "registry")
 NORTHERN = {"Northern Csángó", "Northern Csango"}
+SOURCE_CHECKS = ("language", "dialect", "role", "boundary")
 
 
 def sha(data: bytes) -> str:
@@ -119,13 +120,20 @@ def audit(
         if (candidate.get("flags") or candidate.get("quality_status") != "accepted"
                 or not candidate.get("language")
                 or candidate.get("dialect") not in NORTHERN):
+            checks = review.get("checks")
             if (review.get("status") != "accepted" or not review.get("review_ref")
                     or review.get("source_sha256") != source_hash(candidate)
-                    or not review.get("language") or review.get("dialect") not in NORTHERN):
+                    or review.get("language") != "Hungarian"
+                    or review.get("dialect") not in NORTHERN
+                    or review.get("review_type") != "owner_local"
+                    or review.get("independently_validated") is not False
+                    or not isinstance(checks, dict) or set(checks) != set(SOURCE_CHECKS)
+                    or any(checks[k] is not True for k in SOURCE_CHECKS)):
                 reasons["source_quality_unresolved"] += 1
                 continue
             quality_review = {key: review[key] for key in
-                              ("status", "review_ref", "source_sha256", "language", "dialect")}
+                              ("status", "review_ref", "source_sha256", "language", "dialect",
+                               "review_type", "independently_validated", "checks")}
         try:
             cs = model_text(
                 candidate["cs_text"],
