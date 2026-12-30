@@ -52,15 +52,15 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | F04 | A02 | PASS #33 squash; browser fixture and 390 px scrolling verified |
 | F05 | — | PASS local feasibility #13 squash; head `5585c46bb5a50e06cead25bb07ccdb6af19cef44` |
 | F06 | E10, F03, F05 | Waiting on dependencies or implementation |
-| F07 | F01, F02, F04, F05, F06, E10 | Waiting on dependencies or implementation |
+| F07 | F01, F02, F04, F05, F06, E10 | PARTIAL. Aggregate monitoring and local dashboards integrated in #74, #88–#89 and #97. Final release evidence awaits E10/F06. |
 | G01 | B08, D07, source receipts | PARTIAL #37 merged audit tooling; actual release audit pending |
-| G02 | E10, E03, training manifests | Waiting on dependencies or implementation |
+| G02 | E10, E03, training manifests | PARTIAL. Audit helper and aggregate history integrated in #76–#77. Final real evaluation evidence remains pending. |
 | G03 | A01; finish after E10/F07 | PARTIAL #35 merged incremental documentation; final results await E10/F07 |
 | G04 | F07, G01, G02, G03 | Waiting on dependencies or implementation |
 
 ## Current queue
 
-Resolve authentic-pair review and rights, C01 failed field gate, and E01 proficiency gate. G01/G03 await real release and evaluation evidence. B08, E03, E05 real benchmark and training remain gated on reviewed pairs and action-specific rights. C01/C02 require fresh independent 95% field validation. No paid compute or public release is authorized.
+Use the continuous improvement guide for the new private research loop. Paired validation and authorized free GPU capacity remain the immediate dependencies for real candidate selection. B05/B06/B08 and C01/C02 retain their formal acceptance criteria. E10 and final release documentation require actual evaluation evidence. No paid compute or public model release is authorized.
 
 ## Recent integration events
 
@@ -422,13 +422,33 @@ Next obtain independently authored validation translations when feasible,
 compare stronger models with the same protocol and retain the sealed test for
 final evaluation. QLoRA on free GPU and public deployment remain unverified.
 
-## Continuous improvement extension
+## Continuous improvement extension, 2026-12-30
 
-The owner requested a versioned data → drift → training → evaluation →
-promotion → deployment → release-reporting loop. H01–H07 define the new work.
-The original 47 WP statuses remain historical until their own receipts change.
-H01 is ready using the private V1 import. H02 depends on H01. H03 requires H01,
-H02 and the existing QLoRA infrastructure. H04–H07 follow in dependency order.
-Existing CPU LoRA and local monitoring are working. GPU QLoRA, automatic
-promotion and public model release remain unverified. No new spend or private
-external transfer is authorized.
+| PR | Disposition | Reviewed head | Exact-head CPU | Squash | Master CPU |
+|---|---|---|---|---|---|
+| [#91](https://github.com/leweex95/CsangoLLM/pull/91) | H01–H07 definitions and coordinator extension | `d58d594095a012604fc396bc625e7324dd4403b5` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52791663874) | `d202e5c91d25a4bb83ccd32567551d4d68ea3d9b` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52791863624) |
+| [#92](https://github.com/leweex95/CsangoLLM/pull/92) | H01 paired snapshots, partial | `80ad07c6121065d211c991e7b932364f6189f711` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52793056021) | `790534d5ab6fc37b0ba9405d0008d74b00d2009d` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52793205633) |
+| [#93](https://github.com/leweex95/CsangoLLM/pull/93) | H02 drift decisions, pass | `24baded63e861ef17488271afa950fab18de3416` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52794166453) | `233fa4508ad84c12812f6ff3f5930a23a14c9ea3` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52794322507) |
+| [#94](https://github.com/leweex95/CsangoLLM/pull/94) | H03 local GPU orchestration, partial | `9c1dfb0e1929a314bcfa06576e68b0cc0374c73b` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52796587851) | `ad150c846d45a7fa06fb1cb928e73e1d031997e2` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52796763891) |
+| [#95](https://github.com/leweex95/CsangoLLM/pull/95) | H04 paired selection, partial | `8e81fd98ff10c7e52db1ea225fbce684c75bdee4` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52797870726) | `779ef6df6661775f93e9a17fb6feed418da98b99` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52798020834) |
+| [#96](https://github.com/leweex95/CsangoLLM/pull/96) | H05 local deployment and rollback, partial | `898ffdd64df9d81db5cc64cf6795f1f1a6b6077e` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52798925691) | `9015dbdcf9367fc7f182d5e5a9d4b692f2571bcf` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52799152429) |
+| [#97](https://github.com/leweex95/CsangoLLM/pull/97) | H06 stakeholder dashboard, partial | `dfee125a001c4ee1c944134a33d169f9b8d8bd03` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52800727194) | `2ab1f4609610636172494329695b43c0e62d37d4` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52800909283) |
+| [#98](https://github.com/leweex95/CsangoLLM/pull/98) | H07 integrated fixture acceptance, partial | `f444d4d58b01c34874a518d9d90896a5cc1b6ba5` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52802094890) | `b14f411366d5732035d58d8346d39e557ebac108` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52802291506) |
+
+All listed PRs passed exact-head CPU and Pages checks. Master push checks passed after each squash. No open PRs remained at reconciliation. No private text or weights were committed.
+
+| WP | Dependencies | State and next action |
+|---|---|---|
+| H01 | B07, private V1 | PARTIAL. Versioned private snapshots implemented and exercised locally. Paired validation remains unavailable in V1. |
+| H02 | H01 | PASS engineering. Synthetic drift tests and a private same-snapshot comparison passed. |
+| H03 | H01, H02, E06, E07, authorized GPU | PARTIAL. Trusted local watcher, workflow dispatch and bounded CUDA candidate runner integrated. Real GPU run awaits available free authorized hardware. |
+| H04 | H01, H03, E02, E03, E10 | PARTIAL. Paired collection and grouped selection verified with fixtures. Real paired validation and model comparison pending. |
+| H05 | H04, F03, F06 | PARTIAL. Local supervisor, immutable release metadata and rollback verified with fixtures. Real GPU deployment pending. |
+| H06 | H02, H04, H05, G02, F04 | PARTIAL. Aggregate stakeholder view and summary generator verified in tests and local browser. Real release receipt pending. |
+| H07 | H01–H06 | PARTIAL. Synthetic end-to-end loop and pipeline queue pass. Real GPU execution and measured runtime remain pending. |
+
+See [operator guide](continuous-improvement.md). The watcher accepts an optional private pipeline configuration. It can queue a local promotion after paired validation. It cannot publish models or private data. The current private V1 snapshot has no paired validation references, so automatic selection stops before training. The earlier CPU LoRA and proxy evaluation remain exploratory.
+
+### Next eligible actions
+
+Use authorized local resources to obtain and version paired validation references without opening the test split. Run the pipeline on a free authorized GPU with pinned models cached locally. Record actual runtime, hardware and cost. Review selection and health receipts, then complete E08/E09/E10 and F06/F07 when their own acceptance criteria are met. G01/G02/G03/G04 require the relevant real evidence and any separately authorized release. B05/B06/B08 and C01/C02 remain subject to their existing provenance and quality criteria. No test payload was opened for this extension.
