@@ -31,3 +31,19 @@ test('rejects arbitrary text fields and unsafe identifiers', () => {
   extra.source_text = 'private';
   assert.throws(() => validatePartitions(extra, 'fixture'));
 });
+
+
+test('source-only receipts distinguish candidates and unavailable dimensions', () => {
+  const receipt = {
+    schema_version: '1.1.0', kind: 'real', basis: 'source_candidates', dataset_version: 'b07-source-v2',
+    manifest_sha256: 'a'.repeat(64), generated_at: '2026-12-30T12:00:00Z',
+    isolation: 'verified', source_count: 12, quarantined: 2,
+    splits: Object.fromEntries([['train', 6], ['validation', 2], ['test', 2]]
+      .map(([k, count]) => [k, { count, lengths: null, origins: null }]))
+  };
+  assert.match(renderPartitions(receipt, 'real', 'test'), /unavailable/);
+  assert.match(renderPartitions(receipt, 'real'), /do not represent translated training pairs/);
+  assert.match(renderPartitions(receipt, 'real', 'test'), /aggregate statistics only/);
+  receipt.splits.test.count++;
+  assert.throws(() => validatePartitions(receipt, 'real'));
+});
