@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -40,6 +41,7 @@ MODELS = {
 }
 SELECTED_MODELS = ("qwen17", "qwen4")
 EXPECTED_SHA256 = {}
+SELECTION_ENABLED = False
 OUT = Path("/kaggle/working/csango-paired-baselines")
 
 
@@ -47,6 +49,42 @@ def read_pairs(path):
     return [
         json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
+
+
+def predict(model, tok, rows, *, base=False):
+    """Produce ordered private validation predictions for local paired selection."""
+    records = []
+    with torch.inference_mode(), model.disable_adapter() if base else nullcontext():
+        for row in rows:
+            started = time.perf_counter()
+            output, failed = "", False
+            try:
+                messages = [
+                    {
+                        "role": "system",
+                        "content": "Translate standard Hungarian into Northern Csángó. "
+                        "Return only the translation.",
+                    },
+                    {"role": "user", "content": row["hu"]},
+                ]
+                prefix = tok.apply_chat_template(
+                    messages, tokenize=True, add_generation_prompt=True, enable_thinking=False
+                )
+                ids = torch.tensor([prefix], device="cuda:0")
+                generated = model.generate(
+                    ids, max_new_tokens=128, do_sample=False, pad_token_id=tok.pad_token_id
+                )
+                output = tok.decode(
+                    generated[0, len(prefix) :], skip_special_tokens=True
+                ).strip()
+                failed = not bool(output)
+            except (ValueError, RuntimeError):
+                failed = True
+            records.append({
+                "output": output, "failed": failed,
+                "latency_ms": (time.perf_counter() - started) * 1000,
+            })
+    return records
 
 
 def run():
@@ -66,6 +104,8 @@ def run():
     valid = read_pairs(data / "validation.jsonl") if (data / "validation.jsonl").exists() else []
     if not train or any(not r.get("hu") or not r.get("cs_text") for r in train + valid):
         raise ValueError("Paired Hungarian and Csángó text required")
+    if SELECTION_ENABLED and (not valid or set(EXPECTED_SHA256) != {"train", "validation"}):
+        raise ValueError("Selection requires pinned paired validation")
     OUT.mkdir(parents=True, exist_ok=True)
     for key in SELECTED_MODELS:
         model_id, revision = MODELS[key]
@@ -115,6 +155,10 @@ def run():
             labels[:, : len(prefix)] = -100
             return ids, labels
 
+        baseline = None
+        if SELECTION_ENABLED and key == "qwen17":
+            model.eval()
+            baseline = predict(model, tok, valid, base=True)
         model.train()
         optimizer.zero_grad()
         losses, skipped, steps = [], 0, 0
@@ -179,7 +223,28 @@ def run():
             "seconds": time.monotonic() - started,
             "gpu": torch.cuda.get_device_name(0),
         }
-        (target / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        report_path = target / "report.json"
+        report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        if SELECTION_ENABLED:
+            records = predict(model, tok, valid)
+            inventory = {
+                p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in (target / "adapter").iterdir() if p.is_file()
+            }
+            selection = {
+                "schema_version": 1,
+                "model": model_id,
+                "revision": revision,
+                "train_sha256": EXPECTED_SHA256["train"],
+                "validation_sha256": EXPECTED_SHA256["validation"],
+                "report_sha256": hashlib.sha256(report_path.read_bytes()).hexdigest(),
+                "adapter_files": inventory,
+                "records": records,
+                "baseline_records": baseline,
+            }
+            (target / "selection.json").write_text(
+                json.dumps(selection, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+            )
         del model, optimizer, tok
         gc.collect()
         torch.cuda.empty_cache()
