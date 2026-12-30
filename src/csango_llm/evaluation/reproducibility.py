@@ -183,13 +183,18 @@ def audit(
         ("evaluation_rights_reviewed", "model_license_reviewed", "f06_identity_verified")
     )
     checks["comparison_notes_reviewed"] = evidence.get("comparison_notes_reviewed") is True
+    paired_delta = (
+        float(delta)
+        if isinstance(delta, (int, float)) and not isinstance(delta, bool) and math.isfinite(delta)
+        else None
+    )
     return {
         "schema_version": "1.0.0",
         "status": "checks_passed" if all(checks.values()) else "blocked",
         "checks": checks,
         "blockers": [name for name, passed in checks.items() if not passed],
-        "paired_chrf_delta": delta if _finite(delta) else None,
-        "non_improvement": delta <= 0 if _finite(delta) else None,
+        "paired_chrf_delta": paired_delta,
+        "non_improvement": paired_delta <= 0 if paired_delta is not None else None,
         "limitations": [
             "Evidence attestations require independent custodian review.",
             "Stored aggregate scores are reconciled, not recomputed from private predictions.",
