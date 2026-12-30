@@ -309,6 +309,16 @@ def main():
                         mlflow = response.status == 200
                 except OSError:
                     mlflow = False
+                port = int(config.get("inference_port", 18001))
+                serving = "unavailable"
+                if port in (18000, 18001):
+                    try:
+                        with urllib.request.urlopen(
+                            f"http://127.0.0.1:{port}/health", timeout=1
+                        ) as response:
+                            serving = json.load(response).get("status", "unavailable")
+                    except (OSError, ValueError):
+                        pass
                 self.reply(
                     200,
                     {
@@ -321,6 +331,7 @@ def main():
                         "official_versions": official,
                         "current_official": current_official,
                         "mlflow": mlflow,
+                        "serving": serving,
                         "automation": automation.status,
                         "champion": champion,
                         "configured": bool(

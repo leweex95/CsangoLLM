@@ -75,6 +75,7 @@ async function render() {
       if(s.mlflow) { const a=element('a','Open local MLflow registry'); a.href='http://127.0.0.1:5000'; a.target='_blank'; a.rel='noopener'; root.append(a); }
       root.append(element('p',s.champion ? 'Champion release · '+s.champion : 'No local champion registered.'));
       root.append(element('p','Registry mirror · '+s.automation.registry));
+      root.append(element('p','Local serving · '+s.serving));
     } else if(view==='data') {
       splitChart(root,'Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts);
       root.append(element('p',s.current_official ? 'Current snapshot is an official local release.'
