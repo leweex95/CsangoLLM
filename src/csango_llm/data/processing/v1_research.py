@@ -27,7 +27,12 @@ def model_text(text: str) -> str:
     text = re.sub(r"\[[^\[\]]*\]", " ", text)
     if "[" in text or "]" in text or not clean(text):
         raise ValueError("ambiguous brackets")
-    return clean(text)
+    text = text.replace("|", " ")
+    text = re.sub(r"(?<![\w\u0300-\u036f])ə(?![\w\u0300-\u036f])", " ", text)
+    text = re.sub(r"\s+([,.;:!?])", r"\1", clean(text))
+    if not any(c.isalpha() for c in text):
+        raise ValueError("empty model text")
+    return text
 
 
 def anchor(text: str) -> str:
@@ -39,13 +44,15 @@ def jsonl(data: bytes) -> list[dict]:
     return [json.loads(line) for line in data.decode("utf-8-sig").splitlines() if line.strip()]
 
 
-def prepare(studio: dict, candidates: list[dict], assignments: list[dict],
-            quarantine: dict, registry: dict) -> tuple[list[dict], dict]:
+def prepare(
+    studio: dict, candidates: list[dict], assignments: list[dict], quarantine: dict, registry: dict
+) -> tuple[list[dict], dict]:
     """Use only frozen training candidates. Never read validation or test text."""
     if registry.get("id") != "moma" or any(
         registry.get("rights", {}).get(k, {}).get("value") != "allowed"
         or not registry["rights"][k].get("evidence")
-        or not registry["rights"][k].get("evidence_date") for k in ("store", "train")
+        or not registry["rights"][k].get("evidence_date")
+        for k in ("store", "train")
     ):
         raise ValueError("local MoMa research rights required")
     by_id = {r["id"]: r for r in candidates}
@@ -76,15 +83,29 @@ def prepare(studio: dict, candidates: list[dict], assignments: list[dict],
             reasons["not_training_candidate"] += 1
             continue
         assignment = by_assignment.get(row["record_id"])
-        if (not assignment or assignment["split"] != "train"
-                or any(assignment.get(k) != row.get(k) for k in
-                       ("group_id", "document_group", "speaker_group", "source_id",
-                        "source_locator", "rights_ref"))):
+        if (
+            not assignment
+            or assignment["split"] != "train"
+            or any(
+                assignment.get(k) != row.get(k)
+                for k in (
+                    "group_id",
+                    "document_group",
+                    "speaker_group",
+                    "source_id",
+                    "source_locator",
+                    "rights_ref",
+                )
+            )
+        ):
             raise ValueError("frozen assignment mismatch")
         if row["source_id"] != "moma" or row["rights_ref"] != "moma":
             raise ValueError("unexpected source")
-        if any(ref == q or ref.startswith(q + ":")
-               for ref in [ident, row["record_id"], *row["lineage"]] for q in excluded):
+        if any(
+            ref == q or ref.startswith(q + ":")
+            for ref in [ident, row["record_id"], *row["lineage"]]
+            for q in excluded
+        ):
             reasons["quarantined"] += 1
             continue
         if anchor(item["source"]) != anchor(row["cs_text"]):
@@ -108,13 +129,26 @@ def prepare(studio: dict, candidates: list[dict], assignments: list[dict],
             reasons["duplicate_text"] += 1
             continue
         seen_text.add(cs.casefold())
-        results.append({"id": ident, "group_id": row["group_id"], "split": "train",
-                        "hu": hu, "cs_text": cs, "source_origin": "synthetic",
-                        "target_origin": "attested", "label_strength": "weak",
-                        "model_uncertain": bool(review.get("model_uncertain")),
-                        "review_basis": review.get("review_basis", "unknown")})
-    return results, {"count": len(results), "excluded": dict(reasons),
-                     "independent_validation": False, "held_out_payloads_accessed": False}
+        results.append(
+            {
+                "id": ident,
+                "group_id": row["group_id"],
+                "split": "train",
+                "hu": hu,
+                "cs_text": cs,
+                "source_origin": "synthetic",
+                "target_origin": "attested",
+                "label_strength": "weak",
+                "model_uncertain": bool(review.get("model_uncertain")),
+                "review_basis": review.get("review_basis", "unknown"),
+            }
+        )
+    return results, {
+        "count": len(results),
+        "excluded": dict(reasons),
+        "independent_validation": False,
+        "held_out_payloads_accessed": False,
+    }
 
 
 def main() -> None:
@@ -126,23 +160,38 @@ def main() -> None:
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
     if not args.output.resolve().is_relative_to(private):
         parser.error("output must be under private research storage")
-    data = {k: getattr(args, k).read_bytes() for k in
-            ("studio", "candidates", "manifest", "assignments", "quarantine", "registry")}
+    data = {
+        k: getattr(args, k).read_bytes()
+        for k in ("studio", "candidates", "manifest", "assignments", "quarantine", "registry")
+    }
+
     def decode(k):
         return json.loads(data[k].decode("utf-8-sig"))
 
     manifest, quarantine = decode("manifest"), decode("quarantine")
-    if (manifest["mode"] != "research"
-            or manifest["sha256"]["train/candidates.jsonl"] != sha(data["candidates"])
-            or quarantine["assignment_sha256"] != sha(data["assignments"])):
+    if (
+        manifest["mode"] != "research"
+        or manifest["sha256"]["train/candidates.jsonl"] != sha(data["candidates"])
+        or quarantine["assignment_sha256"] != sha(data["assignments"])
+    ):
         raise ValueError("frozen input checksum mismatch")
-    rows, report = prepare(decode("studio"), jsonl(data["candidates"]),
-                           jsonl(data["assignments"]), quarantine, decode("registry"))
+    rows, report = prepare(
+        decode("studio"),
+        jsonl(data["candidates"]),
+        jsonl(data["assignments"]),
+        quarantine,
+        decode("registry"),
+    )
     if not rows:
         raise ValueError("no eligible rows")
     output = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode()
-    report.update({"kind": "private_weak_research", "sha256": {k: sha(v) for k, v in data.items()},
-                   "train_sha256": sha(output)})
+    report.update(
+        {
+            "kind": "private_weak_research",
+            "sha256": {k: sha(v) for k, v in data.items()},
+            "train_sha256": sha(output),
+        }
+    )
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "train.jsonl").write_bytes(output)
     (args.output / "manifest.json").write_text(
@@ -153,4 +202,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
