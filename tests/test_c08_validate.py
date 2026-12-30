@@ -32,7 +32,7 @@ def test_default_blocks_and_preserves_proposals():
     args = fixture()
     result = screen(*args)
     assert result["manifest"]["status"] == "blocked"
-    assert result["manifest"]["reasons"] == {"linguistic_review_required": 1, "unresolved": 1}
+    assert result["manifest"]["reasons"] == {"plausibility_screen_required": 1, "unresolved": 1}
     assert result["manifest"]["eligible"] == 0
     assert len(result["sample_audit"]) == 2
     assert not result["accepted"]
@@ -45,13 +45,16 @@ def test_review_must_bind_exact_form_evidence_and_rights():
     review = {"concept_id": row["concept_id"], "digest": fingerprint(row, side),
               "form": row["forms"][0]["cs"], "reviewer_kind": "linguist",
               "decision": "plausible", "review_reference": "synthetic-review",
+              "semantic_check": "aligned", "spelling_check": "checked",
               "reviewed_on": "2026-01-01", "synthetic_use": "allowed",
               "rights_reference": "synthetic-rights", "rights_date": "2026-01-01"}
     for field, value, reason in [
         ("digest", "stale", "review_mismatch"),
         ("form", "unlisted", "review_mismatch"),
-        ("reviewer_kind", "assistant_screen", "linguistic_review_required"),
-        ("reviewed_on", "invalid", "linguistic_review_required"),
+        ("reviewer_kind", "unknown", "plausibility_screen_required"),
+        ("reviewed_on", "invalid", "plausibility_screen_required"),
+        ("semantic_check", "mismatch", "plausibility_screen_required"),
+        ("spelling_check", "unchecked", "plausibility_screen_required"),
         ("synthetic_use", "unknown", "synthetic_rights_required"),
     ]:
         result = screen(*args, reviews=[{**review, field: value}])
@@ -62,6 +65,13 @@ def test_review_must_bind_exact_form_evidence_and_rights():
     assert len(result["accepted"][0]["forms"]) == 1
     assert result["provenance"][0]["gate_review"] == review
     assert not result["manifest"]["training_clearance"]
+    automatic = {**review, "reviewer_kind": "assistant_screen"}
+    result = screen(*args, reviews=[automatic])
+    assert result["manifest"]["screening_modes"] == {"automatically_screened": 1}
+    note = {"concept_id": row["concept_id"], "reviewer_kind": "assistant_screen",
+            "assessment": "ambiguous", "note": "Synthetic ambiguity"}
+    result = screen(*args, reviews=[automatic], sample_notes=[note])
+    assert result["manifest"]["reasons"]["unresolved_screen_disagreement"] == 1
 
 
 def test_tampering_and_duplicate_ids_fail_closed():

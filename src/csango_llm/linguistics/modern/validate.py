@@ -69,8 +69,8 @@ def screen(concepts: Sequence[dict[str, Any]], references: Sequence[dict[str, An
            sample_notes: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     """Rebuild C07 evidence and allow only specifically reviewed proposed forms.
 
-    A review is an external steward assertion, not a linguistic judgment made
-    by this program. Training and public distribution are never authorized.
+    Screening and review are external assertions, not judgments made by this
+    program. Training and public distribution are never authorized.
     """
     expected, expected_prov, _ = generate(concepts, references)
     exp = _index(expected, "concept_id")
@@ -87,6 +87,7 @@ def screen(concepts: Sequence[dict[str, Any]], references: Sequence[dict[str, An
         raise ValueError("note outside deterministic sample")
     accepted, accepted_prov, rejected = [], [], []
     eligible_by_domain: Counter[str] = Counter()
+    screening_modes: Counter[str] = Counter()
     reasons: Counter[str] = Counter()
     for ident in sorted(exp):
         row, side = actual.get(ident), prov.get(ident)
@@ -106,25 +107,36 @@ def screen(concepts: Sequence[dict[str, Any]], references: Sequence[dict[str, An
                 reason = "missing_source_rights"
             review = decisions.get(ident)
             if reason is None and not review:
-                reason = "linguistic_review_required"
+                reason = "plausibility_screen_required"
             elif reason is None and review:
                 forms = {f["cs"] for f in row["forms"]}
                 if (review.get("digest") != fingerprint(row, side)
                         or review.get("form") not in forms):
                     reason = "review_mismatch"
-                elif (review.get("reviewer_kind") != "linguist"
+                elif (review.get("reviewer_kind") not in {"linguist", "assistant_screen"}
                       or review.get("decision") != "plausible"
+                      or review.get("semantic_check") != "aligned"
+                      or review.get("spelling_check") != "checked"
                       or not review.get("review_reference")
                       or not _dated(review.get("reviewed_on"))):
-                    reason = "linguistic_review_required"
+                    reason = "plausibility_screen_required"
+                elif (review["reviewer_kind"] == "assistant_screen"
+                      and notes.get(ident, {}).get("assessment") in {"ambiguous", "unresolved"}):
+                    reason = "unresolved_screen_disagreement"
                 elif (review.get("synthetic_use") != "allowed"
                       or not review.get("rights_reference")
                       or not _dated(review.get("rights_date"))):
                     reason = "synthetic_rights_required"
                 else:
                     selected = [f for f in row["forms"] if f["cs"] == review["form"]]
+                    origin = next(a["origin"] for a in side["alternatives"]
+                                  if a["form"] == review["form"])
                     accepted.append({**row, "forms": selected})
-                    accepted_prov.append({**side, "gate_review": dict(review)})
+                    mode = ("human_reviewed" if review["reviewer_kind"] == "linguist"
+                            else "automatically_screened")
+                    accepted_prov.append({**side, "gate_review": dict(review), "screening": mode,
+                                          "selected_origin": origin})
+                    screening_modes[mode] += 1
                     eligible_by_domain[ci[ident]["domain"]] += 1
         if reason:
             reasons[reason] += 1
@@ -151,6 +163,7 @@ def screen(concepts: Sequence[dict[str, Any]], references: Sequence[dict[str, An
                 "concepts": len(exp), "eligible": len(accepted), "rejected": len(rejected),
                 "reasons": dict(sorted(reasons.items())), "sample_count": len(sample_audit),
                 "sample_assessed": len(notes), "native_review": False,
+                "screening_modes": dict(sorted(screening_modes.items())),
                 "sample_assessments": dict(sorted(Counter(
                     n["assessment"] for n in notes.values()).items())),
                 "source_terms": [{"source_id": s, "license_url": license_url, "attribution": a}
