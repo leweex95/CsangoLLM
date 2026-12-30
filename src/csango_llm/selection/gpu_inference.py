@@ -1,0 +1,78 @@
+"""Offline inference for checksum-verified H03 adapter exports."""
+
+import json
+import os
+from pathlib import Path
+
+from csango_llm.training.research_qlora import messages, sha256
+
+
+class GpuInference:
+    def __init__(self, run: Path):
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+        report = json.loads((run / "training_report.json").read_bytes())
+        config = report["identity"]["config"]
+        inventory = report["export_sha256"]
+        if (
+            not inventory
+            or not {"adapter_config.json", "adapter_model.safetensors"} <= inventory.keys()
+        ):
+            raise ValueError("adapter inventory required")
+        for name, expected in inventory.items():
+            path = (run / "adapter" / name).resolve()
+            if not path.is_relative_to((run / "adapter").resolve()) or sha256(path) != expected:
+                raise ValueError("adapter checksum differs")
+        import torch  # pyright: ignore[reportMissingImports]
+        from peft import PeftModel  # pyright: ignore[reportMissingImports]
+        from transformers import (  # pyright: ignore[reportMissingImports]
+            AutoModelForCausalLM,
+            AutoTokenizer,
+            BitsAndBytesConfig,
+        )
+
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA required")
+        self.torch = torch
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            config["model_id"],
+            revision=config["revision"],
+            local_files_only=True,
+            trust_remote_code=False,
+        )
+        quant = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.float16,
+        )
+        base = AutoModelForCausalLM.from_pretrained(
+            config["model_id"],
+            revision=config["revision"],
+            local_files_only=True,
+            quantization_config=quant,
+            device_map={"": 0},
+            torch_dtype=torch.float16,
+            trust_remote_code=False,
+        )
+        self.model = PeftModel.from_pretrained(base, run / "adapter", local_files_only=True).eval()
+        self.identity = sha256(run / "training_report.json")
+
+    def __call__(self, prompt: str, decoding: dict) -> str:
+        if set(decoding) != {"max_new_tokens", "do_sample"} or decoding["do_sample"] is not False:
+            raise ValueError("deterministic decoding settings required")
+        if not 1 <= int(decoding["max_new_tokens"]) <= 512:
+            raise ValueError("invalid generation length")
+        inputs = self.tokenizer.apply_chat_template(
+            messages(prompt),
+            tokenize=True,
+            add_generation_prompt=True,
+            enable_thinking=False,
+            return_tensors="pt",
+        ).to("cuda:0")
+        with self.torch.inference_mode():
+            output = self.model.generate(inputs, **decoding)
+        return self.tokenizer.decode(
+            output[0, inputs.shape[-1] :], skip_special_tokens=True
+        ).strip()
