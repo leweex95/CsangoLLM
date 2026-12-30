@@ -33,6 +33,7 @@ def test_manual_kaggle_receipt_without_drift(tmp_path, selected):
         result.update(request="c" * 32 + ".request.json", release="d" * 64)
     write(job / "pipeline-result.json", result)
     receipt = console.continuous_receipt({"root": str(tmp_path)})
+    assert receipt is not None
     assert receipt["trigger"] == "manual"
     assert receipt["retrain"] is None
     assert receipt["selected"] == chosen
