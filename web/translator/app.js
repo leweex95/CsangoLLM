@@ -2,7 +2,8 @@ import { createClient, MAX_LENGTH } from './client.js';
 
 const params = new URLSearchParams(location.search);
 const mock = params.get('provider') === 'mock';
-const translate = createClient({ baseUrl: params.get('api') || '', mock });
+const available = mock || params.has('api') || ['localhost', '127.0.0.1'].includes(location.hostname);
+const translate = createClient({ baseUrl: params.get('api') || '', mock, timeoutMs: 120000 });
 const el = id => document.getElementById(id);
 let busy = false;
 let result = '';
@@ -11,7 +12,8 @@ el('mode').hidden = !mock;
 function update() {
   const length = el('source').value.length;
   el('count').textContent = length + ' / ' + MAX_LENGTH;
-  el('submit').disabled = busy || !el('source').value.trim() || length > MAX_LENGTH;
+  el('submit').disabled = !available || busy || !el('source').value.trim() || length > MAX_LENGTH;
+  if (!available) el('status').textContent = 'Translation requires the local model service.';
 }
 function clearResult() {
   result = '';

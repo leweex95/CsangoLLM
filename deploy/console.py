@@ -1,0 +1,438 @@
+"""Loopback-only research console and private dataset release control."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import secrets
+import subprocess
+import sys
+import threading
+import urllib.error
+import urllib.request
+import uuid
+from collections import Counter
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+from csango_llm.data.releases.official import release_dataset
+from csango_llm.deployment.local import atomic
+from csango_llm.deployment.release_summary import summary
+from csango_llm.drift.decision import decide
+from csango_llm.orchestration.runner import configurations, plan
+
+
+def private_config(path: Path | None) -> dict:
+    if path is None:
+        return {}
+    root = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
+    if not path.resolve().is_relative_to(root):
+        raise ValueError("configuration must be private")
+    config = json.loads(path.read_bytes())
+    for key in ("snapshot", "root", "assignments", "quarantine", "protocol", "policy", "releases"):
+        if key in config and not Path(config[key]).resolve().is_relative_to(root):
+            raise ValueError("configuration paths must be private")
+    return config
+
+
+class Jobs:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.process = None
+        self.ident = None
+
+    def status(self):
+        with self.lock:
+            return {
+                "id": self.ident,
+                "running": self.process is not None and self.process.poll() is None,
+                "exit_code": self.process.poll() if self.process else None,
+            }
+
+    def start(self, config: dict, models: str, project: Path, snapshot=None, drift=None):
+        configurations("models:" + models)
+        for key in ("snapshot", "root", "protocol", "policy"):
+            if key not in config:
+                raise ValueError("private pipeline configuration missing")
+        selected = Path(snapshot or config["snapshot"])
+        if not (Path(config["root"]) / "champion.json").exists():
+            raise ValueError("local champion must be bootstrapped")
+        if not plan(selected, "models:" + models)["dataset"]["validation_count"]:
+            raise ValueError("paired validation required")
+        with self.lock:
+            if self.process and self.process.poll() is None:
+                raise ValueError("training already running")
+            ident = uuid.uuid4().hex
+            root = Path(config["root"])
+            root.mkdir(parents=True, exist_ok=True)
+            command = [
+                sys.executable,
+                "-m",
+                "csango_llm.orchestration.pipeline",
+                "--snapshot",
+                str(snapshot or config["snapshot"]),
+                "--output",
+                str(root / ("ui-" + ident)),
+                "--root",
+                str(root),
+                "--protocol",
+                config["protocol"],
+                "--policy",
+                config["policy"],
+                "--models",
+                models,
+                "--devices",
+                str(config.get("devices", "0")),
+            ]
+            if drift:
+                command.extend(["--drift", str(drift)])
+            with (root / ("ui-" + ident + ".log")).open("xb") as log:
+                self.process = subprocess.Popen(command, cwd=project, stdout=log, stderr=log)
+            self.ident = ident
+            return {"id": ident, "running": True}
+
+
+def latest_snapshot(config: dict) -> Path:
+    initial = Path(config["snapshot"])
+    if "releases" not in config:
+        return initial
+    directory = Path(config["releases"])
+    versions = [p.name.removesuffix(".receipt.json") for p in directory.glob("v*.receipt.json")]
+    versions = [v for v in versions if re.fullmatch(r"v\d+\.\d+\.\d+", v)]
+    if not versions:
+        return initial
+    return directory / max(versions, key=lambda v: tuple(map(int, v[1:].split("."))))
+
+
+def snapshot_bytes(path: Path) -> tuple[bytes, bytes]:
+    return (path / "manifest.json").read_bytes(), (path / "train.jsonl").read_bytes()
+
+
+def allocation(config: dict) -> dict | None:
+    if "assignments" not in config:
+        return None
+    counts = Counter()
+    with Path(config["assignments"]).open(encoding="utf-8") as stream:
+        for line in stream:
+            if line.strip():
+                counts[json.loads(line)["split"]] += 1
+    return {split: counts[split] for split in ("train", "validation", "test")}
+
+
+def continuous_receipt(config: dict) -> dict | None:
+    if "root" not in config:
+        return None
+    root = Path(config["root"])
+    results = sorted(root.glob("*/pipeline-result.json"), key=lambda p: p.stat().st_mtime)
+    if not results:
+        return None
+    result_path = results[-1]
+    result = json.loads(result_path.read_bytes())
+    directory = result_path.parent
+    deployment = None
+    request = result.get("request", "")
+    if re.fullmatch(r"[a-f0-9]{32}\.request\.json", request):
+        response = root / "requests" / request.replace(".request.json", ".result.json")
+        if response.exists():
+            deployment = json.loads(response.read_bytes())
+    return summary(
+        json.loads((directory / "selection.json").read_bytes()),
+        json.loads((directory / "drift.json").read_bytes()),
+        deployment,
+    )
+
+
+class Automation:
+    """Local-only drift scheduling and MLflow mirroring."""
+
+    def __init__(self, config: dict, jobs: Jobs, project: Path):
+        self.config, self.jobs, self.project = config, jobs, project
+        self.status = {"drift": "not configured", "registry": "not configured"}
+        self.stop = threading.Event()
+
+    def tick(self):
+        config = self.config
+        if not all(k in config for k in ("snapshot", "root", "protocol", "policy")):
+            return
+        root = Path(config["root"])
+        root.mkdir(parents=True, exist_ok=True)
+        current = latest_snapshot(config)
+        state_path = root / "console-automation.json"
+        state = json.loads(state_path.read_bytes()) if state_path.exists() else {}
+        job = self.jobs.status()
+        if state.get("running_job") and not job["id"]:
+            # A previous console process exited before observing the job result.
+            state.pop("running_job", None)
+            atomic(state_path, state)
+        if job["id"] and not job["running"] and job["exit_code"] == 0:
+            if state.get("running_job") == job["id"]:
+                state["baseline"] = state.pop("attempted")
+                state.pop("running_job", None)
+                atomic(state_path, state)
+        if "baseline" not in state:
+            state["baseline"] = str(Path(config["snapshot"]).resolve())
+            atomic(state_path, state)
+        previous = Path(state["baseline"])
+        receipt = decide(snapshot_bytes(previous), snapshot_bytes(current))
+        self.status["drift"] = "retrain recommended" if receipt["retrain"] else "stable"
+        if (
+            receipt["retrain"]
+            and not job["running"]
+            and not state.get("running_job")
+            and state.get("attempted") != str(current.resolve())
+            and (root / "champion.json").exists()
+        ):
+            decision = root / ("drift-" + uuid.uuid4().hex + ".json")
+            atomic(decision, receipt)
+            started = self.jobs.start(
+                config, config.get("models", "qwen17,qwen4"), self.project, current, decision
+            )
+            state.update(attempted=str(current.resolve()), running_job=started["id"])
+            atomic(state_path, state)
+        # A failed job is not retried automatically. Manual training remains available.
+        if job["id"] and not job["running"] and job["exit_code"] != 0:
+            if state.get("running_job") == job["id"]:
+                state.pop("running_job", None)
+                atomic(state_path, state)
+        pointer = root / "champion.json"
+        if pointer.exists():
+            release = json.loads(pointer.read_bytes())["release"]
+            python = Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/mlflow/venv/Scripts/python.exe"
+            if state.get("registry_release") != release and python.exists():
+                env = os.environ.copy()
+                env["PYTHONPATH"] = str(self.project / "src")
+                result = subprocess.run(
+                    [str(python), "-m", "csango_llm.deployment.registry", "--root", str(root)],
+                    cwd=self.project,
+                    env=env,
+                    capture_output=True,
+                    timeout=180,
+                    check=False,
+                )
+                self.status["registry"] = "synced" if result.returncode == 0 else "sync failed"
+                if result.returncode == 0:
+                    state["registry_release"] = release
+                    atomic(state_path, state)
+            elif state.get("registry_release") == release:
+                self.status["registry"] = "synced"
+
+    def run(self):
+        while not self.stop.is_set():
+            try:
+                self.tick()
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+                self.status["drift"] = "local configuration or service unavailable"
+            self.stop.wait(300)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, required=True)
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--port", type=int, default=18770)
+    args = parser.parse_args()
+    config = private_config(args.config)
+    project = Path(__file__).resolve().parents[1]
+    token = secrets.token_urlsafe(32)
+    jobs = Jobs()
+    automation = Automation(config, jobs, project)
+    thread = threading.Thread(target=automation.run, daemon=True)
+    thread.start()
+
+    class Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, directory=str(args.site.resolve()), **kw)
+
+        def log_message(self, *a):
+            pass
+
+        def reply(self, status, data):
+            raw = json.dumps(data, allow_nan=False).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def trusted(self):
+            return self.headers.get("Host") in (f"127.0.0.1:{args.port}", f"localhost:{args.port}")
+
+        def do_GET(self):
+            if not self.trusted():
+                self.reply(403, {"error": "host"})
+                return
+            path = urlparse(self.path).path
+            if path == "/api/session":
+                self.reply(200, {"token": token})
+            elif path == "/lab/monitor/continuous.json":
+                try:
+                    self.reply(200, continuous_receipt(config))
+                except (ValueError, KeyError, OSError):
+                    self.reply(200, None)
+            elif path == "/api/status":
+                counts, official, champion, current_official = None, [], None, False
+                if "snapshot" in config:
+                    manifest = json.loads((latest_snapshot(config) / "manifest.json").read_bytes())
+                    counts = manifest.get("counts")
+                    current_official = any(
+                        p.get("version") == manifest.get("version")
+                        for p in (
+                            json.loads(f.read_bytes())
+                            for f in Path(config.get("releases", "__missing__")).glob(
+                                "v*.receipt.json"
+                            )
+                        )
+                    )
+                if "releases" in config:
+                    official = [
+                        json.loads(p.read_bytes())
+                        for p in Path(config["releases"]).glob("v*.receipt.json")
+                    ]
+                if "root" in config and (Path(config["root"]) / "champion.json").exists():
+                    champion = json.loads((Path(config["root"]) / "champion.json").read_bytes())[
+                        "release"
+                    ][:12]
+                try:
+                    with urllib.request.urlopen(
+                        "http://127.0.0.1:5000/health", timeout=1
+                    ) as response:
+                        mlflow = response.status == 200
+                except OSError:
+                    mlflow = False
+                self.reply(
+                    200,
+                    {
+                        "models": [c["name"] for c in configurations("comparison")],
+                        "defaults": ["qwen17"],
+                        "job": jobs.status(),
+                        "snapshot_counts": counts,
+                        "frozen_source_allocation": allocation(config),
+                        "official_versions": official,
+                        "current_official": current_official,
+                        "mlflow": mlflow,
+                        "automation": automation.status,
+                        "champion": champion,
+                        "configured": bool(
+                            counts
+                            and counts.get("validation", 0) > 0
+                            and champion
+                            and config.get("protocol")
+                            and config.get("policy")
+                        ),
+                        "release_enabled": all(
+                            k in config for k in ("assignments", "quarantine", "releases")
+                        ),
+                    },
+                )
+            else:
+                super().do_GET()
+
+        def do_POST(self):
+            same_origin = self.headers.get("Origin") == "http://" + self.headers.get("Host", "")
+            if self.path == "/translate" and self.trusted() and same_origin:
+                try:
+                    size = int(self.headers.get("Content-Length", "0"))
+                    if (
+                        self.headers.get_content_type() != "application/json"
+                        or not 0 < size <= 25000
+                    ):
+                        raise ValueError("invalid input")
+                    text = json.loads(self.rfile.read(size))["text"]
+                    if not isinstance(text, str) or not text.strip() or len(text) > 5000:
+                        raise ValueError("invalid input")
+                    port = int(config.get("inference_port", 18001))
+                    if port not in (18000, 18001):
+                        raise ValueError("invalid local inference port")
+                    request = urllib.request.Request(
+                        f"http://127.0.0.1:{port}/translate",
+                        data=json.dumps({"text": text}).encode(),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    with urllib.request.urlopen(request, timeout=120) as response:
+                        self.reply(200, json.load(response))
+                except (ValueError, KeyError, OSError):
+                    self.reply(
+                        503,
+                        {
+                            "code": "unavailable",
+                            "message": "Local model unavailable.",
+                            "retryable": True,
+                        },
+                    )
+                return
+            if (
+                not self.trusted()
+                or not same_origin
+                or not secrets.compare_digest(self.headers.get("X-Console-Token", ""), token)
+                or self.headers.get_content_type() != "application/json"
+            ):
+                self.reply(403, {"error": "forbidden"})
+                return
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 32 * 1024 * 1024:
+                    raise ValueError("invalid request size")
+                body = json.loads(self.rfile.read(size))
+                if self.path == "/api/train":
+                    result = jobs.start(config, body["models"], project, latest_snapshot(config))
+                elif self.path == "/api/datasets/assignments":
+                    ids = body["ids"]
+                    if (
+                        not isinstance(ids, list)
+                        or len(ids) > 10000
+                        or any(not isinstance(i, str) for i in ids)
+                    ):
+                        raise ValueError("invalid identifiers")
+                    wanted = set(ids)
+                    result = {}
+                    for line in (
+                        Path(config["assignments"]).read_text(encoding="utf-8").splitlines()
+                    ):
+                        if line.strip():
+                            row = json.loads(line)
+                            if row["id"] in wanted:
+                                result[row["id"]] = row["split"]
+                elif self.path == "/api/datasets/release":
+                    assignment_bytes = Path(config["assignments"]).read_bytes()
+                    assignments = [
+                        json.loads(line)
+                        for line in assignment_bytes.decode("utf-8").splitlines()
+                        if line.strip()
+                    ]
+                    frozen = {r["id"]: r for r in assignments}
+                    quarantine = json.loads(Path(config["quarantine"]).read_bytes())
+                    if (
+                        len(frozen) != len(assignments)
+                        or quarantine.get("assignment_sha256")
+                        != hashlib.sha256(assignment_bytes).hexdigest()
+                    ):
+                        raise ValueError("quarantine does not match frozen assignments")
+                    result = release_dataset(
+                        body, frozen, set(quarantine["excluded_ids"]), Path(config["releases"])
+                    )
+                else:
+                    self.reply(404, {"error": "unknown route"})
+                    return
+                self.reply(200, result)
+            except (ValueError, KeyError, OSError, TypeError):
+                self.reply(
+                    400,
+                    {"error": "Check local configuration, frozen splits and version."},
+                )
+
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    print(f"Console listening on http://127.0.0.1:{args.port}", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        automation.stop.set()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
