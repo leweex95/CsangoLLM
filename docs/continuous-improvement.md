@@ -27,7 +27,7 @@ Run the watcher from a clean checkout at the approved master commit.
 python -m csango_llm.orchestration.watch --snapshots <private-snapshot-root> --runs <private-runs-root> --state <private-state-file> --approved-head <full-sha> --actor <github-login> --preset comparison --devices 0 --pipeline-config <private-config>
 ```
 
-The first poll establishes a baseline. Subsequent significant changes or an authorized manual workflow dispatch trigger training. Candidate evaluation runs sequentially on the first specified GPU. The supervisor receives a local activation request only when selection passes. A changed champion invalidates a stale promotion. Failed attempts are recorded in the private watcher state and require inspection before retry.
+The runs directory must be inside the configured deployment root. The first poll establishes a baseline. Subsequent significant changes or an authorized manual workflow dispatch trigger training. Candidate evaluation runs sequentially on the first specified GPU. The supervisor receives a local activation request only when selection passes. A changed champion invalidates a stale promotion. Failed attempts are recorded in the private watcher state and require inspection before retry.
 
 For a manual run use `python -m csango_llm.orchestration.pipeline --snapshot <snapshot> --output <new-run-directory> --root <deployment-root> --protocol <protocol-json> --policy <policy-json> --preset comparison --devices 0`. The output directory must be under the deployment root. Review the selection and stakeholder summary in the private run directory. The supervisor writes activation results under its requests directory.
 
