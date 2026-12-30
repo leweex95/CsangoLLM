@@ -16,12 +16,24 @@ MODELS = {
     "qwen17": ("Qwen/Qwen3-1.7B", "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"),
     "qwen4": ("Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
 }
-PRESETS = {"small": ("qwen17",), "standard": ("qwen4",), "comparison": ("qwen17", "qwen4")}
+DEFAULT_MODELS = ("qwen17",)
+PRESETS = {
+    "small": DEFAULT_MODELS,
+    "standard": ("qwen17", "qwen4"),
+    "comparison": ("qwen17", "qwen4"),
+}
 WORKFLOW = ".github/workflows/continuous-training-request.yml"
 
 
 def configurations(preset: str) -> list[dict]:
-    if preset not in PRESETS:
+    if preset.startswith("models:"):
+        requested = preset.removeprefix("models:").split(",")
+        if not requested or any(m not in MODELS for m in requested):
+            raise ValueError("unknown model")
+        names = tuple(dict.fromkeys((*DEFAULT_MODELS, *requested)))
+    elif preset in PRESETS:
+        names = PRESETS[preset]
+    else:
         raise ValueError("unknown preset")
     return [
         {
@@ -33,7 +45,7 @@ def configurations(preset: str) -> list[dict]:
                 "save_steps": 25,
             },
         }
-        for name in PRESETS[preset]
+        for name in names
     ]
 
 
@@ -58,6 +70,11 @@ def github_request(run: dict, approved_head: str, actor: str) -> str:
         or run.get("path", "").split("@")[0] != WORKFLOW
     ):
         raise ValueError("untrusted workflow request")
+    custom = re.fullmatch(r"csango-training-models-([a-z0-9,]+)", run.get("display_title", ""))
+    if custom:
+        preset = "models:" + custom[1]
+        configurations(preset)
+        return preset
     match = re.fullmatch(
         r"csango-training-request-(small|standard|comparison)", run.get("display_title", "")
     )
@@ -143,6 +160,7 @@ def execute(snapshot: Path, output: Path, planned: dict, devices: list[int]) -> 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preset", choices=PRESETS, default="small")
+    parser.add_argument("--models", help="Comma-separated model keys; defaults are always included")
     parser.add_argument("--preview", action="store_true", help="show public configuration only")
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--decision", type=Path)
@@ -153,8 +171,9 @@ def main() -> None:
     parser.add_argument("--approved-head")
     parser.add_argument("--actor")
     args = parser.parse_args()
+    chosen = "models:" + args.models if args.models else args.preset
     if args.preview:
-        print(json.dumps(configurations(args.preset)))
+        print(json.dumps(configurations(chosen)))
         return
     if not args.snapshot or not args.output:
         parser.error("--snapshot and --output required")
@@ -163,7 +182,7 @@ def main() -> None:
         root
     ):
         parser.error("snapshot and output must be under private research storage")
-    preset = args.preset
+    preset = chosen
     if args.github_run:
         if (
             not args.approved_head

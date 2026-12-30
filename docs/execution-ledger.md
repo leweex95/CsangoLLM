@@ -452,3 +452,7 @@ See [operator guide](continuous-improvement.md). The watcher accepts an optional
 ### Next eligible actions
 
 Use authorized local resources to obtain and version paired validation references without opening the test split. Run the pipeline on a free authorized GPU with pinned models cached locally. Record actual runtime, hardware and cost. Review selection and health receipts, then complete E08/E09/E10 and F06/F07 when their own acceptance criteria are met. G01/G02/G03/G04 require the relevant real evidence and any separately authorized release. B05/B06/B08 and C01/C02 remain subject to their existing provenance and quality criteria. No test payload was opened for this extension.
+
+### Central console and GPU smoke evidence
+
+See [central console evidence](central-console-evidence.md) and [operator guide](central-console.md). Two synthetic Kaggle GPU baselines completed. The paired V1 snapshot still has no validation pairs, so real model selection, local champion activation and release acceptance remain open. The console distinguishes frozen source allocation from paired data and requires all three labeled splits for new official local releases.
