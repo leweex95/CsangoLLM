@@ -31,7 +31,8 @@ def summarize(snapshot: Path, run: Path, proxy: Path) -> dict:
     return {"schema_version": "1.0.0", "kind": "real",
             "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "train_available": len(rows), "train_consumed": steps,
-            "validation_evaluated": counts.pop(), "validation_components": evaluation["validation_groups"],
+            "validation_evaluated": counts.pop(),
+            "validation_components": evaluation["validation_groups"],
             "test_evaluated": 0, "test_accessed": False, "labels": "weak",
             "evaluation": "synthetic_source_proxy"}
 
