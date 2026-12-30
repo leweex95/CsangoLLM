@@ -78,7 +78,7 @@ def _prepare(
             reasons["quarantined"] += 1
             continue
         tags = label.get("tags")
-        if (not isinstance(tags, list) or tags
+        if (not isinstance(tags, list) or any(tag != "auto_labeled" for tag in tags)
                 or label.get("status") not in ("pending", "proposed", "reviewed")
                 or label.get("qc_decision") in EXCLUDED_QC):
             reasons["excluded_qc"] += 1
