@@ -5,6 +5,7 @@ Without validation, adapters are diagnostic and cannot be promoted.
 """
 
 import gc
+import hashlib
 import json
 import os
 import subprocess
@@ -51,6 +52,11 @@ def read_pairs(path):
     ]
 
 
+def file_sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def predict(model, tok, rows, *, base=False):
     """Produce ordered private validation predictions for local paired selection."""
     records = []
@@ -95,8 +101,6 @@ def run():
     if len(matches) != 1:
         raise RuntimeError("Expected exactly one mounted private paired dataset")
     data = matches[0].parent
-    import hashlib
-
     for split, expected in EXPECTED_SHA256.items():
         if hashlib.sha256((data / (split + ".jsonl")).read_bytes()).hexdigest() != expected:
             raise RuntimeError("Mounted private dataset checksum differs")
@@ -228,7 +232,7 @@ def run():
         if SELECTION_ENABLED:
             records = predict(model, tok, valid)
             inventory = {
-                p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                p.name: file_sha(p)
                 for p in (target / "adapter").iterdir() if p.is_file()
             }
             selection = {
