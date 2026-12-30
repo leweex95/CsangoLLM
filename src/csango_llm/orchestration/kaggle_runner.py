@@ -76,7 +76,8 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
                 raise ValueError("comparable champion envelope required")
             champion = json.loads(champion_envelope.read_bytes())
             current = manifest(root, json.loads((root / "champion.json").read_bytes())["release"])
-            if champion.get("model_identity") != current["model_identity"] or champion.get("protocol") != PROTOCOL:
+            if (champion.get("model_identity") != current["model_identity"]
+                    or champion.get("protocol") != PROTOCOL):
                 raise ValueError("champion envelope differs")
             compare(snapshot, champion, [], policy_data)
         selection = {"schema_version": 1, "models": selected.split(","),
