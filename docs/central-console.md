@@ -6,7 +6,9 @@ The shared console brings annotation, data, models, training, evaluation, releas
 
 Install the tracking server with `powershell -File deploy/setup-mlflow.ps1`. The current user's logon task starts MLflow on `127.0.0.1:5000`. Its SQLite database and artifacts live under `%LOCALAPPDATA%/CsangoLLM/mlflow`. Logs are in the same directory. Check `/health` and the scheduled task state after startup.
 
-Build and start the console with `deploy/start-console.ps1 -Studio <pages-checkout>`. The Pages checkout supplies the annotation studio. The private configuration is created once with `deploy/setup-console.ps1`, passing the snapshot directory, frozen assignment JSONL, quarantine receipt and Pages checkout. The optional `-AtLogon` switch installs the console startup task. Supply `-Python` pointing to the project GPU environment when using a GPU host. The console listens on `127.0.0.1:18770`.
+Build and start the console with `deploy/start-console.ps1 -Studio <pages-checkout>`. The Pages checkout supplies the annotation studio. The private configuration is created once with `deploy/setup-console.ps1`, passing the snapshot directory, frozen assignment JSONL, quarantine receipt and Pages checkout. The optional `-AtLogon` switch installs a per-user Windows Startup shortcut. Supply `-Python` pointing to the project GPU environment when using a GPU host. The console listens on `127.0.0.1:18770`.
+
+For an existing configuration, run `deploy/install-console-startup.ps1 -Studio <pages-checkout> -Config <private-config> -Python <python.exe>`. The shortcut launches the console hidden at user logon. A local checkout outside a synchronized folder is recommended for the runtime. Check the console endpoint and `%LOCALAPPDATA%/CsangoLLM/console-python.log` after logon.
 
 The console reuses its built site until either checkout changes revision. Use `-Rebuild` after editing uncommitted sources. Startup output is recorded in `%LOCALAPPDATA%/CsangoLLM/console.log`.
 

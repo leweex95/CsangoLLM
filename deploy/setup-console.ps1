@@ -38,16 +38,7 @@ if (!(Test-Path -LiteralPath $policy)) {
     github_actor = $GitHubActor
 } | ConvertTo-Json | Set-Content -LiteralPath $config -Encoding UTF8
 if ($AtLogon) {
-    $launcher = Join-Path $PSScriptRoot 'launch_console.py'
     $pythonPath = (Get-Command $Python).Source
-    $windowless = Join-Path (Split-Path $pythonPath) 'pythonw.exe'
-    $taskPython = if (Test-Path -LiteralPath $windowless) { $windowless } else { $pythonPath }
-    $studioPath = (Resolve-Path -LiteralPath $Studio).Path
-    $arguments = "-I -S `"$launcher`" --studio `"$studioPath`" --config `"$config`""
-    $action = New-ScheduledTaskAction -Execute $taskPython -Argument $arguments
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User ([Security.Principal.WindowsIdentity]::GetCurrent().Name)
-    $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
-    Register-ScheduledTask -TaskName 'CsangoLLM Console' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
-    Start-ScheduledTask -TaskName 'CsangoLLM Console'
+    & (Join-Path $PSScriptRoot 'install-console-startup.ps1') -Python $pythonPath -Studio $Studio -Config $config
     & (Join-Path $PSScriptRoot 'setup-serving.ps1') -Python $pythonPath -Config $config
 }
