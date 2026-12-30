@@ -204,3 +204,24 @@ training or publication clearance.
 
 Master push CI passed after [#61](https://github.com/leweex95/CsangoLLM/actions/runs/52719662162)
 and [#60](https://github.com/leweex95/CsangoLLM/actions/runs/52719821973).
+
+
+## Reconciliation after #62
+
+The open PR inventory was reviewed before scheduling B03 and C08. Both
+documentation PRs were independent of existing master code and of each other.
+They record new bounded evidence without claiming full acceptance.
+
+| PR | Disposition | Reviewed head | Exact-head CI | Squash | Remaining gate |
+|---|---|---|---|---|---|
+| [#62](https://github.com/leweex95/CsangoLLM/pull/62) | Ledger, merged | `bb9187e1a8325e76b134aad73822639af0a25a27` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52720010542) | `0701ba768d77d306139919a7f6d5b6eca54745f0` | [Master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52720128853) passed |
+| [#63](https://github.com/leweex95/CsangoLLM/pull/63) | C08 screen, merged | `2add81aec0700d1b67557c82ebaa90b5e54a1c4b` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52720905831) | `79015eacd3877dd8d79c9527d024eda80189e55e` | 57 forms across 27 concepts screened by assistant; all Northern acceptance and synthetic-use rights unresolved. [Master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52721077064) passed |
+| [#64](https://github.com/leweex95/CsangoLLM/pull/64) | B03 access review, merged | `1606442a3e1839584ac558fac3a1467465d87c6d` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52720985124) | `7bf9c4138c0b861e1577f4e5c0650bf4266a5359` | No verified reusable Northern continuous text. [Master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52721143080) passed |
+
+The B05 private offline review page for the second batch exposes 16
+reviewable items. Four source texts with ambiguous editorial brackets
+were excluded. A synthetic navigation, correction and export check
+passed, and the private page's JavaScript syntax was checked locally.
+The page has a download and copy fallback. No external processing or
+independent validation occurred. The original source and provenance
+remain unchanged. No private text or review decisions are committed.
