@@ -597,3 +597,42 @@ aggregate counts and scores only. D02–D05 and D07 have tested infrastructure.
 Actual synthetic production still needs approved linguistic inputs and collision
 evidence. The local CPU serving fallback is fixture-tested and requires sufficient
 free memory and cached base weights. It has not been activated on a champion.
+
+## Overnight integration and remaining acceptance
+
+The private v1.1.0 release contains 271 training and 42 validation pairs. Its
+97 test records remain sealed. The labels were owner-accepted in bulk as weak
+research labels and have not undergone independent linguistic validation.
+Validation has one connected group. It cannot provide a grouped uncertainty
+interval for promotion. Additional independently grouped validation data is
+needed before the existing selection gate can promote a candidate.
+
+| Work | Current disposition and next action |
+|---|---|
+| B05/B08 | Private weak release is usable for exploratory research. Formal reviewed-pair acceptance remains separate. Obtain reviewed evidence for the original gates. |
+| B06 | #130 adds checksum-bound import of explicit lexical alignments. No reviewed alignment artifact was found in the private inventory. Supply or create reviewed alignments before real extraction. |
+| C01–C03 | Parser infrastructure exists. The fresh eight-field audit failed 95% precision/recall and independent validation remains unestablished. C02 and C03 depend on acceptance and rights. |
+| C05–C08 | Candidate and plausibility tooling exists. Attested, rights-cleared evidence remains necessary for lexical acceptance and synthetic generation. |
+| D02–D05/D07 | Generation infrastructure is integrated. Real outputs await approved training templates, lexical evidence and collision checks. |
+| E01/E03–E05 | Paired exploratory evaluation ran on the private release. Expanded comparable benchmark and formal acceptance remain pending. E04 live provider access remains unverified. |
+| E08–E10 | Two free GPU exploratory runs completed. Formal training and comparison remain gated by accepted data and benchmark evidence. |
+| F03/F06/F07 | Cached CPU serving is implemented and fixture-tested. Real champion activation and serving evidence remain pending. This PC lacks the required cached weights and available RAM. |
+| G01/G02–G04 | Release audit tooling and aggregate reporting exist. Final audit, model evaluation and release documentation await the applicable real evidence. |
+| H01–H07 | Versioning, drift, training, selection, local serving and reporting infrastructure are integrated. The real selection retained the unadapted baseline. No champion release was activated. #131 adds bounded offline incumbent validation for future runs. |
+
+The paired exploratory comparison is not a formal acceptance of every upstream
+work package. The public dashboard exposes aggregate metrics only. No test
+payload is used for model selection and no paid compute is authorized.
+
+| PR | Integration disposition | Exact-head CI |
+|---|---|---|
+| [#130](https://github.com/leweex95/CsangoLLM/pull/130) | Merged, B06 reviewed alignment import | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52859035682), [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52859035765) passed |
+| [#131](https://github.com/leweex95/CsangoLLM/pull/131) | Merged, bounded offline incumbent collection | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52859067210), [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52859067161) passed |
+| [#132](https://github.com/leweex95/CsangoLLM/pull/132) | Merged, paired-run handoff and console dispatch | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52859036110), [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52859036113) passed |
+| [#133](https://github.com/leweex95/CsangoLLM/pull/133) | Aggregate-only private weak-release audit | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52859696390), [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52859696391) passed |
+
+The G01 weak-release audit passed for training and validation. It checked the
+sealed test receipt and reference bindings without opening or hashing the test
+payload. There were no cross-split exact or near overlaps in 5,118 comparisons.
+The audit does not establish independent linguistic validation or distribution
+rights. The test checksum was not independently verified.
