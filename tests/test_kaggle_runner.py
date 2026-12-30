@@ -101,6 +101,8 @@ def test_kaggle_runner_stages_selected_models_and_registers(tmp_path, monkeypatc
 
     def run(command, **kwargs):
         if command[0] == str(mlflow):
+            assert kwargs["env"]["PYTHONUTF8"] == "1"
+            assert kwargs["env"]["PYTHONIOENCODING"] == "utf-8"
             calls.append(("register", "diagnostics"))
             return subprocess.CompletedProcess(command, 0)
         return real_run(command, **kwargs)
