@@ -7,7 +7,8 @@ import pytest
 
 from csango_llm.evaluation.runner import ModelConfig, evaluate, load_validation, prompt_for
 from csango_llm.training.build_notebook import ROOT
-from csango_llm.training.qlora import Config, load_splits, make_fixture, messages, sha256
+from csango_llm.training.guarded_qlora import load_guarded_splits
+from csango_llm.training.qlora import Config, make_fixture, sha256
 
 
 @pytest.mark.parametrize("field", ["hu", "cs_text"])
@@ -21,9 +22,18 @@ def test_training_rejects_unresolved_brackets(tmp_path, field):
     info["files"]["train"]["sha256"] = sha256(path)
     manifest.write_text(json.dumps(info), encoding="utf-8")
     with pytest.raises(ValueError, match="unverified_brackets"):
-        load_splits(manifest, ROOT / "contracts/sentence_pair.schema.json", "fixture", Config())
-    with pytest.raises(ValueError, match="unverified_brackets"):
-        messages("source", "target [note]")
+        load_guarded_splits(manifest, ROOT / "contracts/sentence_pair.schema.json",
+                            "fixture", Config())
+
+
+def test_guarded_loader_keeps_evidence_and_records_policy(tmp_path):
+    manifest = make_fixture(tmp_path)
+    train, validation, info = load_guarded_splits(
+        manifest, ROOT / "contracts/sentence_pair.schema.json", "fixture", Config()
+    )
+    assert train and validation
+    assert info["model_view_policy"] == "reject-unresolved-brackets-v1"
+    assert len(info["model_view_guard_sha256"]) == 64
 
 
 @pytest.mark.parametrize("field", ["hu", "cs_text"])

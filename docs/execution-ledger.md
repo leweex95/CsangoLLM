@@ -17,7 +17,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | B02 | A02, B01 rights for live | Engineering PASS; linguistic verification pending |
 | B03 | A02 | PARTIAL; scan/rights pending |
 | B04 | A02 | PASS fixture infrastructure; #11 squash; head `3b20671253bb9b7d12c030c27b1b408c8ee304c6` |
-| B05 | A02, B04, approved B02/B03, B07 | PARTIAL #17; 25 model-screened drafts from 50, linguistic review and train/eval rights pending |
+| B05 | A02, B04, approved B02/B03, B07 | PARTIAL #43; 15 owner decisions imported locally, 12 provisional pairs, 3 ambiguous bracket exclusions; no independent validation |
 | B06 | A02, B07 and B02 or permitted B03 | PARTIAL #24; fixture extractor passes CI; rights and linguistic review pending |
 | B07 | A02, B02/B03 inventory | PARTIAL source freeze; #12 squash; 11 quarantined; head `0b04ff5f7a45542062b541514338bf33ad102bd9` |
 | B08 | A02, B05 real pairs, B07 | Blocked on reviewed pairs and rights |
@@ -112,3 +112,17 @@ A new private mapping retains the decisions and marks independent validation
 false. Ten of 25 screened drafts remain unreviewed. No private text or IDs are
 included here. #41 adds conservative editorial-bracket handling. B05 integration
 and independent validation remain open.
+
+## Local B05 execution
+
+The owner-attested personal noncommercial MoMa rights record passed the A02
+source-registry schema. Third-party processing remains unconfirmed and public
+release is blocked. #43's checksum-bound importer processed 15 owner decisions.
+The provisional assembler produced 12 pairs and excluded three ambiguous
+bracket cases. No pair is independently validated or release approved. Files
+remain in private local storage. No corpus text was transferred.
+
+#42's guarded prompt boundary and #45's synthetic dry run passed fixture CI.
+The installed textgenhub browser implementation can log prompts and close other
+tabs; live use remains disabled. #46 adds train/evaluation bracket guards.
+Mistral CPU comparison is being prepared using public self-authored prompts.
