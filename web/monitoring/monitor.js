@@ -2,6 +2,7 @@
 const fields = ['schema_version', 'generated_at', 'run_id', 'run_kind', 'model_id',
   'dataset_version', 'split', 'manifest_sha256', 'model_config_sha256', 'sample_count', 'failures', 'latency_ms', 'metrics', 'deltas', 'alerts'];
 const metricNames = ['chrF++', 'TER', 'lexical_f1', 'exact_match'];
+const operationalNames = ['failure_rate', 'latency_ms'];
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const exact = (v, keys) => object(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
 const id = v => typeof v === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/.test(v);
@@ -13,15 +14,16 @@ const metricMap = v => object(v) && Object.keys(v).every(k => metricNames.includ
 export function validateReceipt(r, kind) {
   if (!exact(r, fields) || r.schema_version !== '1.0.0' || r.run_kind !== kind
       || !['fixture', 'real'].includes(kind) || !id(r.run_id) || !id(r.model_id)
-      || !id(r.dataset_version) || !sha(r.manifest_sha256) || !sha(r.model_config_sha256) || !['validation', 'test'].includes(r.split)
+      || !id(r.dataset_version) || !sha(r.manifest_sha256) || !sha(r.model_config_sha256) || r.split !== 'validation'
       || typeof r.generated_at !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(r.generated_at)
       || !Number.isFinite(Date.parse(r.generated_at)) || new Date(r.generated_at).toISOString().replace('.000Z', 'Z') !== r.generated_at || !count(r.sample_count) || !r.sample_count
       || !count(r.failures) || r.failures > r.sample_count || !finite(r.latency_ms) || r.latency_ms < 0
-      || !metricMap(r.metrics) || !Object.keys(r.metrics).length || !metricMap(r.deltas)
+      || !metricMap(r.metrics) || !Object.keys(r.metrics).length
+      || !object(r.deltas) || !Object.entries(r.deltas).every(([k, v]) => [...metricNames, ...operationalNames].includes(k) && finite(v))
       || !Object.entries(r.metrics).every(([k, v]) => v >= 0 && (k === 'TER' || v <= (k === 'chrF++' ? 100 : 1)))
-      || !Object.keys(r.deltas).every(k => Object.hasOwn(r.metrics, k)) || !Array.isArray(r.alerts)
+      || !Object.keys(r.deltas).every(k => operationalNames.includes(k) || Object.hasOwn(r.metrics, k)) || !Array.isArray(r.alerts)
       || !r.alerts.every(a => exact(a, ['metric', 'severity', 'code'])
-        && metricNames.includes(a.metric) && ['warning', 'critical'].includes(a.severity)
+        && [...metricNames, ...operationalNames].includes(a.metric) && a.severity === 'warning'
         && a.code === 'regression')) throw new Error('Invalid aggregate receipt');
   return r;
 }
@@ -56,7 +58,7 @@ export function trend(history, metric = 'chrF++') {
 }
 
 function cohort(r) {
-  return JSON.stringify([r.model_id, r.dataset_version, r.split, r.manifest_sha256, r.model_config_sha256, r.sample_count]);
+  return JSON.stringify([r.model_id, r.dataset_version, r.split, r.manifest_sha256, r.model_config_sha256, r.sample_count, Object.keys(r.metrics).sort()]);
 }
 export function groups(history) {
   return [...new Set(history.map(cohort))];

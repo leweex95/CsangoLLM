@@ -28,3 +28,15 @@ test('empty history and flat trend are safe', () => {
   assert.match(render([], 'real'), /No aggregate runs/);
   assert.match(trend([fixture[0], fixture[0]]), /<svg/);
 });
+test('rejects sealed test receipts and renders operational regressions', () => {
+  const copy = structuredClone(fixture);
+  copy[2].split = 'test';
+  assert.throws(() => validateHistory(copy, 'fixture'));
+  copy[2].split = 'validation';
+  copy[2].deltas.failure_rate = 0.1;
+  copy[2].deltas.latency_ms = 120;
+  copy[2].alerts.push({ metric: 'failure_rate', severity: 'warning', code: 'regression' });
+  copy[2].alerts.push({ metric: 'latency_ms', severity: 'warning', code: 'regression' });
+  assert.match(render(copy, 'fixture'), /failure_rate/);
+  assert.match(render(copy, 'fixture'), /latency_ms/);
+});
