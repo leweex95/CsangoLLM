@@ -1,0 +1,11 @@
+.stack { display: flex; height: 1rem; border-radius: 1rem; overflow: hidden; background: #29374a; margin: 1rem 0; }
+.segment.train, .track i { background: #72dfc4; }
+.segment.validation { background: #80aaff; }
+.segment.test { background: #d7a5ff; }
+.partition-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.partition-tabs button { font: inherit; color: #b7c5d8; background: #182437; border: 1px solid #40516a; border-radius: .55rem; padding: .45rem .8rem; cursor: pointer; }
+.partition-tabs button[aria-pressed=true] { color: #7de3ca; border-color: #72dfc4; background: #203d3b; }
+.partition-row { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(3rem, 5fr) minmax(2rem, auto); align-items: center; gap: .75rem; margin: .65rem 0; font-variant-numeric: tabular-nums; }
+.track { height: .65rem; border-radius: 1rem; background: #29374a; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; }
+code { overflow-wrap: anywhere; }

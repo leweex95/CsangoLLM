@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CsángóLLM · Dataset explorer</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./partitions.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">CsángóLLM / Data</p>
+      <h1>Dataset explorer</h1>
+      <p>Inspect partition composition without opening held-out examples.</p>
+    </header>
+    <nav><a href="./index.html">Evaluation monitor</a><a href="?">Recorded dataset</a><a href="?fixture=1">Synthetic example</a></nav>
+    <p id="mode" class="badge"></p>
+    <div id="partition-results" aria-live="polite">Loading aggregate receipt…</div>
+    <footer>Test examples remain sealed. Partition summaries do not establish translation quality.</footer>
+  </main>
+  <script type="module" src="./partitions-app.js"></script>
+</body>
+</html>
