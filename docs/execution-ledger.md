@@ -565,3 +565,35 @@ quality. Additional independent validation groups are needed to estimate uncerta
 | [#120](https://github.com/leweex95/CsangoLLM/pull/120) | Merged, C06 evidence audit | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52853575217) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52853575183) passed |
 | [#121](https://github.com/leweex95/CsangoLLM/pull/121) | Merged, E01 multi-base comparison | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52853147065) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52853147055) passed |
 | [#122](https://github.com/leweex95/CsangoLLM/pull/122) | Merged, D03 bounded substitution | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52853540585) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52853540684) passed |
+
+## Paired run and dashboard handoff
+
+The private Tesla T4 run used 271 training and 42 validation pairs for both
+models. Qwen3-1.7B took 241.62 seconds and Qwen3-4B-Instruct-2507 took
+303.09 seconds, including their validation inference. Both skipped zero training
+examples. The model runs were sequential. No test pairs were uploaded. Free Kaggle
+GPU was used and no paid service was requested. Actual billing was not measured.
+
+The local dashboard records the manual selection and the absence of a champion.
+The initial MLflow registration failed on Windows Unicode output. UTF-8 recovery
+registered the downloaded adapters and evaluated them without another GPU run.
+The selected baseline remains unadapted because the validation data has only one
+connected group. There is no uncertainty interval and no model was activated.
+
+| PR | Disposition | Exact-head evidence |
+|---|---|---|
+| [#123](https://github.com/leweex95/CsangoLLM/pull/123) | Merged, bounded cached CPU serving | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52856672683) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52856672702) passed |
+| [#124](https://github.com/leweex95/CsangoLLM/pull/124) | Merged, UTF-8 fix and ledger | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52856760289) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52856760213) passed |
+| [#125](https://github.com/leweex95/CsangoLLM/pull/125) | Merged, D04 infrastructure | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52857181917) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52857181992) passed |
+| [#126](https://github.com/leweex95/CsangoLLM/pull/126) | Merged, D07 infrastructure | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52857736648) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52857736627) passed |
+| [#127](https://github.com/leweex95/CsangoLLM/pull/127) | Merged, public aggregate dashboard | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52857558183) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52857558194) passed |
+| [#128](https://github.com/leweex95/CsangoLLM/pull/128) | Merged, D05 infrastructure | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52857588348) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52857588272) passed |
+| [#129](https://github.com/leweex95/CsangoLLM/pull/129) | Merged, H06/H07 Kaggle reporting | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52857776593) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52857776539) passed |
+
+Master [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52857997094) and
+[Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52857996877) passed at
+`c316f19f0e951bb6fc8de99c66c7c82aa954e38a`. The public dashboard contains
+aggregate counts and scores only. D02–D05 and D07 have tested infrastructure.
+Actual synthetic production still needs approved linguistic inputs and collision
+evidence. The local CPU serving fallback is fixture-tested and requires sufficient
+free memory and cached base weights. It has not been activated on a champion.

@@ -19,7 +19,10 @@ def test_kaggle_console_uses_selection_policy(tmp_path, monkeypatch):
     console.Jobs().start(config, "qwen17", tmp_path, backend="kaggle")
     assert commands[0][-2:] == ["--policy", config["policy"]]
     (tmp_path / "operations/champion.json").write_text('{}')
-    with pytest.raises(ValueError, match="champion validation envelope"):
+    console.Jobs().start(config, "qwen17", tmp_path, backend="kaggle")
+    assert "--champion-envelope" not in commands[1]
+    config["champion_envelope"] = str(tmp_path / "missing.json")
+    with pytest.raises(ValueError, match="configured champion validation envelope"):
         console.Jobs().start(config, "qwen17", tmp_path, backend="kaggle")
 
 
