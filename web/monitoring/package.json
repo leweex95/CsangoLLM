@@ -1,1 +1,1 @@
-{"private":true,"type":"module","scripts":{"test":"node --test monitor.test.js partitions.test.js","build":"node build.mjs"}}
+{"private":true,"type":"module","scripts":{"test":"node --test monitor.test.js partitions.test.js runtime.test.js","build":"node build.mjs"}}
