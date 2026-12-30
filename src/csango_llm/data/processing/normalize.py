@@ -23,6 +23,34 @@ def clean(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).split())
 
 
+def model_text(text: str, *, editorial_brackets: bool = False) -> str:
+    """Prepare model-facing text without changing the stored evidence.
+
+    Remove standalone bracketed editorial additions only for sources whose
+    transcription convention has been verified. Unknown, nested, unbalanced,
+    escaped and word-internal brackets require review instead of guessing.
+    """
+    text = clean(text)
+    if not text:
+        raise ValueError("empty_model_text")
+    if "[" not in text and "]" not in text:
+        return text
+    if not editorial_brackets:
+        raise ValueError("unverified_brackets")
+    if re.search(r"\\[\[\]]|[\w\u0300-\u036f]\[|\][\w\u0300-\u036f]", text):
+        raise ValueError("ambiguous_brackets")
+    pattern = re.compile(r"\[[^\[\]]*\]")
+    remainder = pattern.sub("", text)
+    if "[" in remainder or "]" in remainder:
+        raise ValueError("ambiguous_brackets")
+    # Avoid leaving a space before punctuation when an insertion is removed.
+    text = re.sub(r"\s*\[[^\[\]]*\](?=[,.;:!?])", "", text)
+    result = clean(pattern.sub(" ", text))
+    if not result:
+        raise ValueError("empty_model_text")
+    return result
+
+
 def candidates(record: dict) -> tuple[list[dict], list[dict]]:
     """Return traceable candidates and rejections; never infer a translation."""
     errors = check("raw_transcript", record)
