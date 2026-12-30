@@ -1,0 +1,38 @@
+{
+  "scope": "Normalized local MoMa utterance layer",
+  "verified": "2026-12-30",
+  "utterances": 781,
+  "words": 6632,
+  "median_words": 4,
+  "settlements": [
+    {
+      "name": "Jugán",
+      "utterances": 331,
+      "words": 2481
+    },
+    {
+      "name": "Kelgyest",
+      "utterances": 171,
+      "words": 1196
+    },
+    {
+      "name": "Szabófalva",
+      "utterances": 279,
+      "words": 2955
+    }
+  ],
+  "annotation": {
+    "total": 280,
+    "training_queue": 271,
+    "reviewed": 280,
+    "last_revised": "2026-12-30T14:32:48.098Z",
+    "tags": {
+      "auto_labeled": 280,
+      "low_value": 0,
+      "non_original": 0,
+      "romanian": 8,
+      "unintelligible": 0
+    }
+  },
+  "word_method": "Unicode word tokens after removing bracketed editorial additions and pipes"
+}

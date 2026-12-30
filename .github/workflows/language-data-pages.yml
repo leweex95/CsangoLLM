@@ -1,8 +1,10 @@
-name: Language data Pages
+name: Research console Pages
 on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +28,13 @@ jobs:
       - run: python web/language-data/build_test.py
       - run: node --test web/language-data/dashboard.test.mjs
       - run: python web/language-data/build.py dist
+      - uses: actions/checkout@v4
+        with:
+          repository: leweex95/CsangoLLM-pages
+          ref: master
+          path: studio-source
+      - name: Build unified research console
+        run: python deploy/build-console.py --studio studio-source --output dist
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
       - uses: actions/upload-pages-artifact@v3
