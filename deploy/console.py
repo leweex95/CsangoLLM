@@ -21,7 +21,7 @@ from csango_llm.data.releases.official import release_dataset
 from csango_llm.deployment.local import atomic
 from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
-from csango_llm.orchestration.runner import configurations, plan
+from csango_llm.orchestration.runner import configurations, fetch_runs, github_request, plan
 
 
 def private_config(path: Path | None) -> dict:
@@ -121,6 +121,32 @@ def allocation(config: dict) -> dict | None:
     return {split: counts[split] for split in ("train", "validation", "test")}
 
 
+def approved_head(project: Path) -> str:
+    def git(*args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-C", str(project), *args], text=True, timeout=15
+        ).strip()
+
+    if git("symbolic-ref", "--short", "HEAD") != "master":
+        raise ValueError("the scheduler requires the master checkout")
+    head = git("rev-parse", "HEAD")
+    if head != git("rev-parse", "origin/master"):
+        raise ValueError("the scheduler requires the approved master revision")
+    return head
+
+
+def pending_dispatch(runs: list[dict], seen: set[int], head: str, actor: str) -> tuple | None:
+    for run in sorted(runs, key=lambda r: r["id"]):
+        if run["id"] in seen:
+            continue
+        try:
+            choice = github_request(run, head, actor)
+        except ValueError:
+            continue
+        return run["id"], choice
+    return None
+
+
 def continuous_receipt(config: dict) -> dict | None:
     if "root" not in config:
         return None
@@ -149,7 +175,11 @@ class Automation:
 
     def __init__(self, config: dict, jobs: Jobs, project: Path):
         self.config, self.jobs, self.project = config, jobs, project
-        self.status = {"drift": "not configured", "registry": "not configured"}
+        self.status = {
+            "drift": "not configured",
+            "registry": "not configured",
+            "workflow": "not configured",
+        }
         self.stop = threading.Event()
 
     def tick(self):
@@ -196,6 +226,34 @@ class Automation:
             if state.get("running_job") == job["id"]:
                 state.pop("running_job", None)
                 atomic(state_path, state)
+        actor = config.get("github_actor")
+        if actor:
+            try:
+                head = approved_head(self.project)
+                runs = fetch_runs()
+                if "workflow_seen" not in state:
+                    state["workflow_seen"] = [r["id"] for r in runs]
+                    atomic(state_path, state)
+                pending = pending_dispatch(runs, set(state["workflow_seen"]), head, actor)
+                self.status["workflow"] = "listening"
+                if pending:
+                    ident, choice = pending
+                    if self.jobs.status()["running"] or state.get("running_job"):
+                        self.status["workflow"] = "waiting for current job"
+                    elif (
+                        not (root / "champion.json").exists()
+                        or not plan(current, choice)["dataset"]["validation_count"]
+                    ):
+                        self.status["workflow"] = "waiting for paired validation and champion"
+                    else:
+                        models = ",".join(c["name"] for c in configurations(choice))
+                        started = self.jobs.start(config, models, self.project, current)
+                        state["workflow_seen"].append(ident)
+                        state.update(running_job=started["id"], attempted=str(current.resolve()))
+                        atomic(state_path, state)
+                        self.status["workflow"] = "training queued"
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+                self.status["workflow"] = "unavailable"
         pointer = root / "champion.json"
         if pointer.exists():
             release = json.loads(pointer.read_bytes())["release"]

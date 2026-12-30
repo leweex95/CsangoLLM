@@ -18,7 +18,7 @@ The public Data tab reads a dated aggregate snapshot from `web/console/public-st
 
 ## Training and selection
 
-The mandatory default is `qwen17`; `qwen4` is optional. The Training tab and the GitHub Actions **Request local training** workflow accept the same allowlisted keys. GitHub Actions validates a request only. A trusted local watcher consumes approved dispatches from the approved master SHA. Configure the watcher as described in [continuous improvement](continuous-improvement.md). Avoid running two training schedulers against the same deployment root.
+The mandatory default is `qwen17`; `qwen4` is optional. The Training tab and the GitHub Actions **Request local training** workflow accept the same allowlisted keys. GitHub Actions validates a request. The console consumes new successful dispatches from the configured `github_actor` and the checked-out, synchronized master SHA. Set the actor with `-GitHubActor <owner-login>` during setup. Existing dispatches are recorded on the first poll without replay. The console waits for paired validation and a champion before starting a request. Avoid running the separate H05 watcher against the same deployment root.
 
 The local console checks new official releases every five minutes. It compares training data only, using added or changed pairs and distribution shifts. A significant change schedules one attempt when a champion and paired validation exist. Failed attempts require inspection and a manual retry. Cache the pinned models locally and install the GPU dependencies on the trusted host. The pipeline trains sequentially on one GPU by default.
 
