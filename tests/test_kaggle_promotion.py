@@ -24,7 +24,8 @@ class KagglePromotionTest(unittest.TestCase):
             {"id": "b", "group_id": "gb", "hu": "fixture b", "cs_text": "target beta"},
         ]
         self.train = [{"hu": "fixture train", "cs_text": "target train"}]
-        self.data = {"manifest_sha256": "a" * 64}
+        self.data = {"manifest_sha256": "a" * 64, "version": "v1.0.0",
+                     "split_sha256": {"train": "b" * 64}}
         self.policy = {"minimum_gain": 1, "bootstrap": 100, "seed": 42}
         for name, rows in (("train", self.train), ("validation", self.rows)):
             (self.job / "dataset" / (name + ".jsonl")).write_text(
@@ -65,12 +66,12 @@ class KagglePromotionTest(unittest.TestCase):
     def write(path, value):
         path.write_text(json.dumps(value), encoding="utf-8")
 
-    def invoke(self):
+    def invoke(self, drift=None):
         loaded = (self.train, self.rows, self.data)
         with patch("csango_llm.selection.kaggle_promotion.load", return_value=loaded), patch(
             "csango_llm.selection.promotion.load", return_value=loaded
         ):
-            return promote(self.root / "snapshot", self.job, self.root, self.policy)
+            return promote(self.root / "snapshot", self.job, self.root, self.policy, drift=drift)
 
     def test_selected_candidate_uses_existing_package_and_queue(self):
         result = self.invoke()
@@ -78,6 +79,36 @@ class KagglePromotionTest(unittest.TestCase):
         self.assertTrue((self.root / "releases" / result["release"] / "manifest.json").is_file())
         self.assertTrue((self.root / "requests" / result["request"]).is_file())
         self.assertFalse((self.root / "champion.json").exists())
+        receipt = json.loads((self.job / "pipeline-result.json").read_bytes())
+        self.assertEqual(receipt["trigger"], "manual")
+        self.assertFalse((self.job / "drift.json").exists())
+        summary = json.loads((self.job / "stakeholder-summary.json").read_bytes())
+        self.assertIsNone(summary["retrain"])
+        self.assertEqual(summary["baseline_kind"], "unadapted_default")
+
+    def test_retained_and_drift_receipts(self):
+        path = self.job / "outputs" / "qwen17" / "selection.json"
+        receipt = json.loads(path.read_bytes())
+        receipt["baseline_records"] = receipt["records"]
+        self.write(path, receipt)
+        drift = {"new_train_sha256": "b" * 64, "new_version": "v1.0.0",
+                 "retrain": True, "test_accessed": False}
+        config_path = self.job / "selection-config.json"
+        config = json.loads(config_path.read_bytes())
+        config.update(trigger="drift", drift_sha256=digest(drift))
+        self.write(config_path, config)
+        result = self.invoke(drift)
+        self.assertEqual(result["decision"], "retain_champion")
+        self.assertNotIn("request", result)
+        self.assertEqual(json.loads((self.job / "drift.json").read_bytes()), drift)
+        summary = json.loads((self.job / "stakeholder-summary.json").read_bytes())
+        self.assertEqual(summary["trigger"], "drift")
+        self.assertTrue(summary["retrain"])
+        self.assertIsNone(summary["selected"])
+
+    def test_drift_mismatch_rejected(self):
+        with self.assertRaises(ValueError):
+            self.invoke({"new_train_sha256": "wrong"})
 
     def test_tampered_staging_rejected(self):
         (self.job / "dataset" / "validation.jsonl").write_text("{}", encoding="utf-8")

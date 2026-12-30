@@ -9,6 +9,7 @@ import uuid
 from pathlib import Path
 
 from csango_llm.deployment.local import atomic, manifest, package, sha
+from csango_llm.deployment.release_summary import summary
 from csango_llm.orchestration.runner import MODELS
 from csango_llm.selection.promotion import compare, digest
 from csango_llm.training.research_data import load
@@ -29,7 +30,7 @@ def _records(rows: list[dict], predictions: list[dict]) -> list[dict]:
 
 
 def promote(snapshot: Path, job: Path, root: Path, policy: dict,
-            champion_envelope: dict | None = None) -> dict:
+            champion_envelope: dict | None = None, drift: dict | None = None) -> dict:
     """Compare locally, package only a selected candidate, and enqueue guarded activation."""
     root, job = root.resolve(), job.resolve()
     if not job.is_relative_to(root):
@@ -46,10 +47,19 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
     stage_hashes = {s: sha(job / "dataset" / (s + ".jsonl")) for s in ("train", "validation")}
     if json.loads((job / "hashes.json").read_bytes()) != stage_hashes:
         raise ValueError("staging checksum differs")
+    trigger = "drift" if drift is not None else "manual"
+    if drift is not None and (
+        drift.get("new_train_sha256") != data["split_sha256"]["train"]
+        or drift.get("new_version") != data["version"]
+        or drift.get("retrain") is not True or drift.get("test_accessed") is not False
+    ):
+        raise ValueError("drift decision differs from the training snapshot")
     config = json.loads((job / "selection-config.json").read_bytes())
     if (config.get("schema_version") != 1
             or config.get("manifest_sha256") != data["manifest_sha256"]
-            or config.get("policy_sha256") != digest(policy) or config.get("protocol") != PROTOCOL):
+            or config.get("policy_sha256") != digest(policy) or config.get("protocol") != PROTOCOL
+            or config.get("trigger", "manual") != trigger
+            or config.get("drift_sha256") != (digest(drift) if drift else None)):
         raise ValueError("predeclared selection configuration differs")
     pointer = root / "champion.json"
     champion = (
@@ -137,7 +147,8 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
         decision["baseline_kind"] = "unadapted_default"
     decision_path = job / "selection-decision.json"
     atomic(decision_path, decision)
-    result = {"decision": decision["decision"]}
+    result = {"decision": decision["decision"], "selection": decision_path.name,
+              "dataset_version": data["version"], "trigger": trigger}
     if decision["selected"]:
         release = package(root, runs[decision["selected"]], decision_path, bootstrap=not champion)
         queue = root / "requests"
@@ -145,6 +156,12 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
         request = queue / (uuid.uuid4().hex + ".request.json")
         atomic(request, {"action": "activate", "release": release})
         result.update({"release": release, "request": request.name})
+    if drift is not None:
+        atomic(job / "drift.json", drift)
+    atomic(job / "stakeholder-summary.json", summary(
+        decision, drift, None, dataset_version=data["version"], trigger=trigger
+    ))
+    atomic(job / "pipeline-result.json", result)
     return result
 
 
@@ -153,16 +170,20 @@ def main() -> None:
     for name in ("snapshot", "job", "root", "policy"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--champion-envelope", type=Path)
+    parser.add_argument("--drift", type=Path)
     args = parser.parse_args()
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
     paths = (args.snapshot, args.job, args.root, args.policy)
     if args.champion_envelope:
         paths += (args.champion_envelope,)
+    if args.drift:
+        paths += (args.drift,)
     if any(not p.resolve().is_relative_to(private) for p in paths):
         parser.error("all paths must be within private research storage")
     champion = json.loads(args.champion_envelope.read_bytes()) if args.champion_envelope else None
+    drift = json.loads(args.drift.read_bytes()) if args.drift else None
     print(json.dumps(promote(args.snapshot, args.job, args.root,
-                             json.loads(args.policy.read_bytes()), champion)))
+                             json.loads(args.policy.read_bytes()), champion, drift)))
 
 
 if __name__ == "__main__":

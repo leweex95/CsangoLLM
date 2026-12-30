@@ -96,6 +96,8 @@ class Jobs:
                 command = [sys.executable, "-m", "csango_llm.orchestration.kaggle_runner",
                            "--snapshot", str(selected), "--root", str(root), "--models", models,
                            "--policy", config["policy"]]
+                if drift:
+                    command.extend(["--drift", str(drift)])
                 if (root / "champion.json").exists():
                     envelope = config.get("champion_envelope")
                     if not envelope or not Path(envelope).is_file():
@@ -207,13 +209,21 @@ def continuous_receipt(config: dict) -> dict | None:
     deployment = None
     request = result.get("request", "")
     if re.fullmatch(r"[a-f0-9]{32}\.request\.json", request):
+        deployment = {"status": "pending", "release": result.get("release")}
         response = root / "requests" / request.replace(".request.json", ".result.json")
         if response.exists():
             deployment = json.loads(response.read_bytes())
+    selection_name = result.get("selection", "selection.json")
+    if selection_name not in ("selection.json", "selection-decision.json"):
+        raise ValueError("invalid selection receipt")
+    trigger = result.get("trigger", "drift")
+    drift = json.loads((directory / "drift.json").read_bytes()) if trigger == "drift" else None
     return summary(
-        json.loads((directory / "selection.json").read_bytes()),
-        json.loads((directory / "drift.json").read_bytes()),
+        json.loads((directory / selection_name).read_bytes()),
+        drift,
         deployment,
+        dataset_version=result.get("dataset_version"),
+        trigger=trigger,
     )
 
 

@@ -49,7 +49,7 @@ def verify_private(root: Path) -> None:
 
 
 def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = None,
-            champion_envelope: Path | None = None) -> Path:
+            champion_envelope: Path | None = None, drift: Path | None = None) -> Path:
     selected = ",".join(c["name"] for c in configurations("models:" + models))
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
     snapshot, root = snapshot.resolve(), root.resolve()
@@ -62,6 +62,15 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
         raise ValueError("private policy required")
     if champion_envelope and not champion_envelope.resolve().is_relative_to(private):
         raise ValueError("private champion envelope required")
+    if drift and (not policy or not drift.resolve().is_relative_to(private)):
+        raise ValueError("private drift receipt and selection policy required")
+    drift_data = json.loads(drift.read_bytes()) if drift else None
+    if drift_data is not None and (
+        drift_data.get("new_train_sha256") != receipt["split_sha256"]["train"]
+        or drift_data.get("new_version") != receipt["version"]
+        or drift_data.get("retrain") is not True or drift_data.get("test_accessed") is not False
+    ):
+        raise ValueError("drift decision differs from the training snapshot")
     selection = None
     champion = None
     if policy:
@@ -82,7 +91,9 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
             compare(snapshot, champion, [], policy_data)
         selection = {"schema_version": 1, "models": selected.split(","),
                      "manifest_sha256": receipt["manifest_sha256"],
-                     "policy_sha256": digest(policy_data), "protocol": PROTOCOL}
+                     "policy_sha256": digest(policy_data), "protocol": PROTOCOL,
+                     "trigger": "drift" if drift_data else "manual",
+                     "drift_sha256": digest(drift_data) if drift_data else None}
     root.mkdir(parents=True, exist_ok=True)
     lock = root / "kaggle-training.lock"
     fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -172,7 +183,7 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
                 if policy:
                     from csango_llm.selection.kaggle_promotion import promote
 
-                    promote(snapshot, job, root, policy_data, champion)
+                    promote(snapshot, job, root, policy_data, champion, drift_data)
                 return job
             if "ERROR" in status or "CANCEL" in status:
                 raise RuntimeError("Kaggle training failed")
@@ -189,9 +200,10 @@ def main() -> None:
     parser.add_argument("--models", required=True)
     parser.add_argument("--policy", type=Path, help="Predeclared private promotion policy")
     parser.add_argument("--champion-envelope", type=Path, help="Comparable champion validation")
+    parser.add_argument("--drift", type=Path, help="Private triggering drift decision")
     args = parser.parse_args()
     job = execute(args.snapshot, args.root, args.models, policy=args.policy,
-                  champion_envelope=args.champion_envelope)
+                  champion_envelope=args.champion_envelope, drift=args.drift)
     print(json.dumps({"status": "diagnostics_registered", "job": job.name}), flush=True)
 
 
