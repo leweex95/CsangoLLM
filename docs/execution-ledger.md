@@ -97,3 +97,18 @@ explicit evidence for those actions. The comparison to ÚESz does not establish
 B05 remains subject to linguistic review. The private pilot's drafts.jsonl contains
 machine-screened proposals, and validation/test remain isolated. The owner can review
 locally with a qualified Northern Csángó reviewer.
+
+## Personal research scope and review
+
+The owner reports written MoMa permission for sole personal noncommercial
+research on 2026-12-30. This includes local research training and evaluation
+within that scope. Keep original permission evidence private. Third-party
+processing and public release remain unconfirmed. Commercial publication is
+excluded. Reconcile source registry evidence before generating releases.
+
+The owner supplied 15 B05 decisions, four accepted and eleven rejected with
+corrections. The pilot hash and four accepted-text anchors were checked locally.
+A new private mapping retains the decisions and marks independent validation
+false. Ten of 25 screened drafts remain unreviewed. No private text or IDs are
+included here. #41 adds conservative editorial-bracket handling. B05 integration
+and independent validation remain open.
