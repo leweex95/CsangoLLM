@@ -53,6 +53,9 @@ async function render() {
         root.append(element('p',s.current_official ? 'Official release verified.' : 'No matching official release receipt.'));
         splitChart(root,'Frozen source allocation',s.frozen_source_allocation);
         root.append(element('p','Source allocation includes records without paired labels.'));
+        root.append(element('h2','Official releases'));
+        if(!s.official_versions.length) root.append(element('p','No official release receipts recorded.'));
+        for(const release of s.official_versions) splitChart(root,release.version,release.counts);
       } else if(view==='training') {
         root.append(element('p','Default model: qwen17. Optional: qwen4.'));
         root.append(element('h2','Synthetic GPU smoke runs'));
