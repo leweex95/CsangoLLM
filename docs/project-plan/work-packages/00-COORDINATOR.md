@@ -24,6 +24,10 @@ changes, spending, licensing decisions and public releases. Do not bypass
 branch protection or runtime security controls. This authorization does not
 permit publishing models or data, spending, or transferring private data.
 
+## Evaluation-first execution priority
+
+The owner prioritizes an end-to-end evaluation and LLMOps demonstration. Schedule E03, E06, E10, F06/F07 and G02/G04 infrastructure as soon as their actual prerequisites permit. Add repeatable monitoring of recorded runs, regressions, latency and failures to G02. Use synthetic fixtures for engineering verification where useful and label them clearly. Real benchmark and deployment acceptance still require the specified rights-cleared artifacts, trained models and held-out gates. Do not rerun or tune on sealed test data for monitoring.
+
 ## Launch and sequencing
 These 47 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coordinator and at most 3 implementation chats. Start only independent, ready tasks; roll workers to the next ready WP after acceptance. Never leave a chat waiting on optional inputs. Compatible sequential WPs may share a chat, but retain each WP's acceptance gate. A01/A02 coordinate file boundaries; the WP's stated dependencies take precedence.
 

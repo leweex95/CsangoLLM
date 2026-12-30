@@ -3,7 +3,7 @@
 GPT-6 Luna: deliver assigned WP as tested code or verifiable research. If blocked, provide useful tested fixture + exact blocker; never claim unrun work.
 
 ## Goal
-By **Jan 15, 2027**, demonstrate standard Hungarian → Northern Csángó text translation: data engineering, low-resource augmentation, PEFT, evaluation, live web inference. Preserve authentic discourse; explore technology/work/healthcare/education/transport/urban life with explicitly hypothetical vocabulary. Post-PoC: linguist validation, speech, custom grammar/phonology, full historical reconstruction, enterprise infrastructure, multilingual expansion, funding.
+By **Jan 15, 2027**, demonstrate a reproducible LLM evaluation, benchmarking and continuous monitoring framework for standard Hungarian → Northern Csángó text translation, including an informative presentation of evidence and limitations. The translation PoC includes: data engineering, low-resource augmentation, PEFT, evaluation, live web inference. Preserve authentic discourse; explore technology/work/healthcare/education/transport/urban life with explicitly hypothetical vocabulary. Post-PoC: linguist validation, speech, custom grammar/phonology, full historical reconstruction, enterprise infrastructure, multilingual expansion, funding.
 
 ## Resources
 Local: CPU-only HP EliteBook 850 G7. QLoRA: free Kaggle GPU → other free → paid cloud last. No paid infra/API, account setup or external data transfer without owner approval + rights; ChatGPT ≠ API credits. Paid generation/scoring also needs approval. Sample first; reuse artifacts, checkpoint, stop at timebox. Approved external LLM: cache/version outputs, cap calls/tokens, record costs, exclude sensitive data.
@@ -33,6 +33,11 @@ Transfer method only: authentic parallel pairs + dialect dictionary; retrieve re
 
 ## Model/evaluation
 Start with one provisional 4B multilingual instruct model; Qwen only if license/runtime + Hungarian smoke test pass. Same base checkpoint/prompt per variant; no family sweep/broad tuning. Select on validation; test best model + predeclared comparisons only. Report actual results incl. failure/non-improvement. Synthetic-only modern eval is exploratory, not linguistic ground truth.
+
+## Evaluation and LLMOps deliverables
+- Prioritize reproducible benchmark execution, comparable model/run manifests, metrics, and an accessible results presentation. Track model/checkpoint, dataset/split and prompt versions, configuration, timestamps, failures and measured resource use.
+- Provide a repeatable monitoring path for quality, latency, failures and data/model changes. Distinguish scheduled or local execution from unrun deployment plans. Show baseline comparisons and trends only from recorded runs.
+- Build and verify infrastructure on explicitly synthetic fixtures when authentic inputs are unavailable. Keep authentic benchmark acceptance, held-out isolation and real-model claims gated on approved evidence. Report unknowns and non-improvement.
 
 ## Verification/release
 Run focused tests + relevant lint/type checks for owned scope, then CI. Prefer permitted real-data smoke tests; never mix fixtures into genuine releases. Report commands/results, limitations, live vs unrun. Never fabricate metrics/counts/evidence.
