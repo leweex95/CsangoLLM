@@ -267,3 +267,33 @@ def test_e10_receipt_and_frozen_manifest(tmp_path):
         evaluate(
             tmp_path, frozen, frozen["sha256"], "test", cfg, models, phase="E10", selected="mixed"
         )
+
+
+@pytest.mark.parametrize("field", ["hu", "cs_text"])
+def test_model_view_preflight_before_any_calls(tmp_path, monkeypatch, field):
+    import csango_llm.evaluation.benchmark_runner as runner
+
+    frozen, _, _ = fixture(tmp_path)
+    cfg = configs(frozen)
+    rows = open_split(tmp_path, frozen, frozen["sha256"], "validation")
+    rows[-1][field] += " [unreviewed]"
+    monkeypatch.setattr(runner, "open_split", lambda *args, **kwargs: rows)
+    calls = []
+    with pytest.raises(ValueError, match="unverified_brackets"):
+        runner.evaluate(tmp_path, frozen, frozen["sha256"], "validation", cfg,
+                        dict.fromkeys(cfg, lambda *args: calls.append(args) or "target"))
+    assert not calls
+
+
+def test_model_view_preserves_evidence_and_rejects_predictions(tmp_path):
+    frozen, _, _ = fixture(tmp_path)
+    cfg = configs(frozen)
+    rows = open_split(tmp_path, frozen, frozen["sha256"], "validation")
+    rows[0]["cs_raw"] = "fixture [editor evidence]"
+    from csango_llm.evaluation.benchmark_runner import require_model_view
+
+    require_model_view(rows)
+    assert rows[0]["cs_raw"] == "fixture [editor evidence]"
+    result = evaluate(tmp_path, frozen, frozen["sha256"], "validation", cfg,
+                      dict.fromkeys(cfg, lambda *_: "target [note]"))
+    assert result["runs"]["base"]["overall"]["failures"] == len(rows)

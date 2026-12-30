@@ -18,6 +18,21 @@ from .runner import Model, ModelConfig, Reviewer, prompt_for
 from .runner import scores as calculate_scores
 
 
+def require_model_view(rows: list[dict[str, Any]]) -> None:
+    """Reject unresolved brackets before any model sees a source or reference.
+
+    Reviewed preprocessing must resolve editorial additions first. Raw evidence
+    is not inspected or modified here.
+    """
+    for row in rows:
+        for field in ("hu", "cs_text"):
+            value = row.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError("empty model view")
+            if "[" in value or "]" in value:
+                raise ValueError("unverified_brackets")
+
+
 def evaluate(
     directory: Path,
     frozen: Mapping[str, Any],
@@ -60,6 +75,7 @@ def evaluate(
         with (directory / ".e10-evaluation-receipt.json").open("xb") as receipt:
             receipt.write(canonical({"manifest": expected_sha256, "selected": selected}))
     rows = open_split(directory, frozen, expected_sha256, split, phase=phase, selected=selected)
+    require_model_view(rows)
     refs = [r["cs_text"] for r in rows]
     reports: dict[str, Any] = {}
     predictions: dict[str, list[str]] = {}
@@ -77,6 +93,8 @@ def evaluate(
                     raise TypeError("model output must be text")
                 if not normalize(output):
                     error = "refusal"
+                elif "[" in output or "]" in output:
+                    raise ValueError("unverified_brackets")
             except TimeoutError:
                 output, error = "", "timeout"
             except Exception:
@@ -238,4 +256,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
