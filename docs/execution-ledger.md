@@ -401,3 +401,23 @@ Next compare improved models using paired validation references when available,
 then run the predeclared final test once. Local serving and runtime telemetry
 remain separate from a public model release. GPU QLoRA and final WP acceptance
 remain unverified. No private data or adapter was published.
+
+## Local runtime monitoring and data usage
+
+| PR | Disposition | Exact-head CPU CI | Master CPU CI |
+|---|---|---|---|
+| [#87](https://github.com/leweex95/CsangoLLM/pull/87) | Periodic aggregate CPU runtime telemetry, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52782872566) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52783092289) |
+| [#88](https://github.com/leweex95/CsangoLLM/pull/88) | Runtime monitor frontend, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52782995056) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52783203235) |
+| [#89](https://github.com/leweex95/CsangoLLM/pull/89) | Actual run usage view and aggregate producer, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52783889347) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52784342923) |
+
+A longer local CPU LoRA run was compared on the same small validation proxy.
+The selected adapter is served on loopback with periodic aggregate runtime
+telemetry. The local dashboard shows frozen source partitions separately from
+actual training consumption and proxy evaluation usage. The proxy uses generated
+Hungarian inputs and one validation component. Results are exploratory. The
+frozen test remains sealed and the cross-interview speaker identity is unverified.
+No adapter, text, private receipt or private metric has been published.
+
+Next obtain independently authored validation translations when feasible,
+compare stronger models with the same protocol and retain the sealed test for
+final evaluation. QLoRA on free GPU and public deployment remain unverified.
