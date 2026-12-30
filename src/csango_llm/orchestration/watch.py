@@ -28,7 +28,14 @@ def write_state(path: Path, state: dict) -> None:
 
 
 def cycle(
-    root: Path, runs: Path, state_path: Path, head: str, actor: str, devices: list[int], preset: str
+    root: Path,
+    runs: Path,
+    state_path: Path,
+    head: str,
+    actor: str,
+    devices: list[int],
+    preset: str,
+    pipeline: dict | None = None,
 ) -> None:
     available = snapshots(root)
     if not available:
@@ -44,6 +51,35 @@ def cycle(
     baseline = root / state["baseline"]
     if baseline not in available:
         raise ValueError("baseline snapshot unavailable")
+
+    def job(output: Path, choice: str, drift: dict | None = None) -> bool:
+        try:
+            if pipeline:
+                from csango_llm.orchestration.pipeline import run_pipeline
+
+                run_pipeline(
+                    latest,
+                    output,
+                    Path(pipeline["root"]),
+                    pipeline["protocol"],
+                    pipeline["policy"],
+                    choice,
+                    devices,
+                    drift,
+                )
+            else:
+                planned = plan(latest, choice)
+                if drift:
+                    planned["drift_decision"] = drift
+                execute(latest, output, planned, devices)
+            return True
+        except Exception as exc:
+            state.setdefault("failures", []).append(
+                {"job": output.name, "error_type": type(exc).__name__}
+            )
+            write_state(state_path, state)
+            return False
+
     requests = []
     for run in fetch_runs():
         if run["id"] in state["requests"]:
@@ -56,10 +92,9 @@ def cycle(
     for ident, choice in reversed(requests):
         state["requests"].append(ident)
         write_state(state_path, state)  # Do not repeat a failed GPU run automatically.
-        planned = plan(latest, choice)
-        execute(latest, runs / ("dispatch-" + str(ident)), planned, devices)
-        state["baseline"] = latest.name
-        baseline = latest
+        if job(runs / ("dispatch-" + str(ident)), choice):
+            state["baseline"] = latest.name
+            baseline = latest
         write_state(state_path, state)
     if latest != baseline and latest.name not in state["attempts"]:
 
@@ -70,10 +105,8 @@ def cycle(
         if decision["retrain"]:
             state["attempts"].append(latest.name)
             write_state(state_path, state)
-            planned = plan(latest, preset)
-            planned["drift_decision"] = decision
-            execute(latest, runs / ("drift-" + latest.name), planned, devices)
-            state["baseline"] = latest.name
+            if job(runs / ("drift-" + latest.name), preset, decision):
+                state["baseline"] = latest.name
     write_state(state_path, state)
 
 
@@ -86,12 +119,18 @@ def main() -> None:
     parser.add_argument("--devices", default="0")
     parser.add_argument("--preset", choices=("small", "standard", "comparison"), default="small")
     parser.add_argument("--interval", type=int, default=300)
+    parser.add_argument(
+        "--pipeline-config",
+        type=Path,
+        help="private JSON with deployment root, protocol and selection policy",
+    )
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
-    if any(
-        not p.resolve().is_relative_to(private) for p in (args.snapshots, args.runs, args.state)
-    ):
+    paths = [args.snapshots, args.runs, args.state]
+    if args.pipeline_config:
+        paths.append(args.pipeline_config)
+    if any(not p.resolve().is_relative_to(private) for p in paths):
         parser.error("all paths must be under private research storage")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if head != args.approved_head or args.interval < 60:
@@ -100,12 +139,24 @@ def main() -> None:
         parser.error("checkout changes are not permitted")
     args.runs.mkdir(parents=True, exist_ok=True)
     devices = [int(d) for d in args.devices.split(",")]
+    pipeline = json.loads(args.pipeline_config.read_bytes()) if args.pipeline_config else None
+    if pipeline and not Path(pipeline["root"]).resolve().is_relative_to(private):
+        parser.error("deployment root must remain in private research storage")
     lock = args.state.with_suffix(args.state.suffix + ".lock")
     fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     os.close(fd)
     try:
         while True:
-            cycle(args.snapshots, args.runs, args.state, head, args.actor, devices, args.preset)
+            cycle(
+                args.snapshots,
+                args.runs,
+                args.state,
+                head,
+                args.actor,
+                devices,
+                args.preset,
+                pipeline,
+            )
             if args.once:
                 return
             time.sleep(args.interval)
