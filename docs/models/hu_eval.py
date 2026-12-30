@@ -163,6 +163,29 @@ def score_case(output: str, patterns: list[str], category: str, prompt: str = ""
     return all(re.search(pattern, clean, flags) is not None for pattern in patterns)
 
 
+def template_options(model_id: str) -> dict:
+    """Pass thinking controls only to the Qwen templates that support them."""
+    return {"enable_thinking": False} if model_id.startswith("Qwen/") else {}
+
+
+def encode_prompt(tokenizer, model_id: str, prompt: str):
+    messages = [{"role": "user", "content": prompt}]
+    if model_id == "emese-tech/csermely":
+        # Follow the model card and include the tokenizer's BOS.
+        rendered = tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        return tokenizer(rendered, return_tensors="pt").input_ids.to("cuda")
+    return tokenizer.apply_chat_template(
+        messages,
+        tokenize=True,
+        add_generation_prompt=True,
+        return_tensors="pt",
+        return_dict=False,
+        **template_options(model_id),
+    ).to("cuda")
+
+
 def load_tokenizer(model_id: str, revision: str, cache: str):
     from transformers import AutoTokenizer, PreTrainedTokenizerFast
 
@@ -222,22 +245,7 @@ def run_model(model_id: str, revision: str) -> dict:
         template_hash = hashlib.sha256(tokenizer.chat_template.encode()).hexdigest()
 
         def generate(prompt: str, seed: int) -> dict:
-            messages = [{"role": "user", "content": prompt}]
-            if model_id == "emese-tech/csermely":
-                # Follow the model card and include the tokenizer's BOS.
-                rendered = tokenizer.apply_chat_template(
-                    messages, tokenize=False, add_generation_prompt=True
-                )
-                ids = tokenizer(rendered, return_tensors="pt").input_ids.to("cuda")
-            else:
-                ids = tokenizer.apply_chat_template(
-                    messages,
-                    tokenize=True,
-                    add_generation_prompt=True,
-                    return_tensors="pt",
-                    return_dict=False,
-                    enable_thinking=False,
-                ).to("cuda")
+            ids = encode_prompt(tokenizer, model_id, prompt)
             plain_tokens = len(tokenizer.encode(prompt, add_special_tokens=False))
             torch.manual_seed(seed)
             torch.cuda.manual_seed_all(seed)
