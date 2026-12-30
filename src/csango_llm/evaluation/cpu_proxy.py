@@ -33,7 +33,7 @@ def metrics(hyp: list[str], refs: list[str]) -> dict[str, float]:
 
 def evaluate(
     base: Path, run: Path, frozen: Path, registry: Path, count: int, threads: int
-) -> list[dict]:
+) -> tuple[list[dict], int]:
     rights = json.loads(registry.read_text(encoding="utf-8-sig"))
     if rights.get("id") != "moma" or any(
         rights.get("rights", {}).get(k, {}).get("value") != "allowed"
@@ -53,14 +53,15 @@ def evaluate(
     if any(row["split"] != "validation" for row in candidates):
         raise ValueError("validation only")
     random.Random(42).shuffle(candidates)
-    refs, groups = [], set()
+    refs, groups, seen = [], set(), set()
     for row in candidates:
-        if row["group_id"] in groups:
-            continue
         try:
             target = model_text(row["cs_text"])
         except ValueError:
             continue
+        if target.casefold() in seen:
+            continue
+        seen.add(target.casefold())
         groups.add(row["group_id"])
         refs.append(target)
         if len(refs) == count:
@@ -132,7 +133,7 @@ def evaluate(
                 generated_at=stamp,
             )
         )
-    return reports
+    return reports, len(groups)
 
 
 def main() -> None:
@@ -145,10 +146,13 @@ def main() -> None:
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
     if not args.output.resolve().is_relative_to(private) or args.output.exists():
         parser.error("output must be a new private file")
-    reports = evaluate(args.base, args.run, args.frozen, args.registry, args.count, args.threads)
+    reports, group_count = evaluate(
+        args.base, args.run, args.frozen, args.registry, args.count, args.threads
+    )
     args.output.write_text(
         json.dumps(
-            {"evaluation": "synthetic_source_proxy", "test_accessed": False, "reports": reports},
+            {"evaluation": "synthetic_source_proxy", "validation_groups": group_count,
+             "test_accessed": False, "reports": reports},
             indent=2,
         )
         + "\n",
