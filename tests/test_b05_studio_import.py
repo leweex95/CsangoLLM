@@ -40,7 +40,8 @@ def fixture(*, status="reviewed", source="Dialect text.", decision="corrected",
 
 def test_bridge_reconstructs_provisional_pair():
     inputs, pins = fixture()
-    reviews = convert(**inputs, pins=pins, source_manifest_sha256='c' * 64)
+    reviews = convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256='c' * 64)
     data = encode(reviews)
     pairs, report = assemble(inputs["drafts"], data, pins["drafts"], digest(data))
     assert pairs[0]["review_type"] == "owner_studio"
@@ -54,7 +55,8 @@ def test_reject_tampering():
     inputs, pins = fixture()
     inputs["studio"] += b" "
     with pytest.raises(ValueError, match="checksum"):
-        convert(**inputs, pins=pins, source_manifest_sha256='c' * 64)
+        convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256='c' * 64)
 
 
 @pytest.mark.parametrize("kwargs", [
@@ -64,12 +66,14 @@ def test_reject_tampering():
 def test_reject_unverified_or_inconsistent_entries(kwargs):
     inputs, pins = fixture(**kwargs)
     with pytest.raises(ValueError):
-        convert(**inputs, pins=pins, source_manifest_sha256='c' * 64)
+        convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256='c' * 64)
 
 
 def test_reject_missing_studio_evidence_on_assembly():
     inputs, pins = fixture()
-    reviews = convert(**inputs, pins=pins, source_manifest_sha256='c' * 64)
+    reviews = convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256='c' * 64)
     del reviews[0]["studio_evidence"]
     data = encode(reviews)
     with pytest.raises(ValueError, match="evidence"):
@@ -82,13 +86,15 @@ def test_bulk_status_is_not_individual_review():
     inputs["sidecar"] = encode(sidecar)
     pins = {k: digest(v) for k, v in inputs.items()}
     with pytest.raises(ValueError):
-        convert(**inputs, pins=pins, source_manifest_sha256="c" * 64)
+        convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256="c" * 64)
 
 
 def test_wrong_source_manifest_rejected():
     inputs, pins = fixture()
     with pytest.raises(ValueError, match="configuration"):
-        convert(**inputs, pins=pins, source_manifest_sha256="d" * 64)
+        convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256="d" * 64)
 
 def test_accept_requires_matching_original():
     inputs, _ = fixture(decision="accepted")
@@ -99,5 +105,6 @@ def test_accept_requires_matching_original():
     sidecar["studio_sha256"] = digest(inputs["studio"])
     inputs["sidecar"] = encode(sidecar)
     pins = {k: digest(v) for k, v in inputs.items()}
-    reviews = convert(**inputs, pins=pins, source_manifest_sha256="c" * 64)
+    reviews = convert(inputs["drafts"], inputs["studio"], inputs["sidecar"], inputs["config"],
+                pins=pins, source_manifest_sha256="c" * 64)
     assert reviews[0]["decision"] == "accepted"
