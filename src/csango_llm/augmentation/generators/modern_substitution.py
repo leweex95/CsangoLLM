@@ -52,8 +52,11 @@ def generate(templates: Sequence[Row], parents: Mapping[str, Row], concepts: Map
         if len(rows) >= limit:
             break
         tid, cid = plan.get("template_id"), plan.get("concept_id")
-        t = index.get(tid) if isinstance(tid, str) else None
-        c = concepts.get(cid) if isinstance(cid, str) else None
+        if not isinstance(tid, str) or not isinstance(cid, str):
+            rejected["missing_input"] += 1
+            continue
+        t = index.get(tid)
+        c = concepts.get(cid)
         if not t or not c or len(t.get("parent_ids", [])) != 1:
             rejected["missing_input"] += 1
             continue
