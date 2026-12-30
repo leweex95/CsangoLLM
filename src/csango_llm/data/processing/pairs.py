@@ -99,10 +99,13 @@ def complete(port: int, prompt: str) -> dict:
     return json.loads(response["choices"][0]["message"]["content"])
 
 
-def assess(row: dict, port: int) -> dict:
+def assess(row: dict, port: int, *, moma_editorial_brackets: bool = False) -> dict:
     """Translate the dialect into Hungarian, then obtain a separate model review."""
     try:
-        readable = model_text(row["cs_text"], editorial_brackets=row.get("source_id") == "moma")
+        readable = model_text(
+            row["cs_text"],
+            editorial_brackets=moma_editorial_brackets and row.get("source_id") == "moma",
+        )
     except ValueError as exc:
         return {"status": "rejected", "reason": str(exc)}
     source = json.dumps({"readable": readable, "village": row["settlement"]}, ensure_ascii=False)
@@ -157,13 +160,14 @@ def summarize(output: Path, rows: list[dict]) -> dict:
 
 
 def pilot(directory: Path, expected: str, exe: Path, model: Path, output: Path,
-          authorization: str) -> dict:
+          authorization: str, *, moma_editorial_brackets: bool = False) -> dict:
     """Run the fixed training-only pilot. Checkpoint each result in private storage."""
     rows = sample(training_rows(directory, expected))
     config = {"version": VERSION, "seed": 42, "slots": 4, "threads": 6,
               "source_manifest_sha256": expected,
               "model_sha256": file_sha(model), "runtime_sha256": file_sha(exe),
-              "authorization_reference": authorization, "sample_size": len(rows)}
+              "authorization_reference": authorization, "sample_size": len(rows),
+              "moma_editorial_brackets": moma_editorial_brackets}
     output.mkdir(parents=True, exist_ok=True)
     config_path = output / "config.json"
     if config_path.exists():
@@ -199,7 +203,7 @@ def pilot(directory: Path, expected: str, exe: Path, model: Path, output: Path,
                     time.sleep(1)
             def evaluate(row: dict) -> dict:
                 try:
-                    return assess(row, port)
+                    return assess(row, port, moma_editorial_brackets=moma_editorial_brackets)
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     return {"status": "rejected", "reason": "model_response_error",
                             "error_type": type(exc).__name__}
@@ -252,6 +256,8 @@ def main() -> None:
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--authorization", required=True)
+    parser.add_argument("--moma-editorial-brackets", action="store_true",
+                        help="opt in to verified MoMa editorial bracket handling")
     parser.add_argument("--summarize", action="store_true", help="audit existing pilot output")
     args = parser.parse_args()
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM" / "private-data").resolve()
@@ -263,7 +269,7 @@ def main() -> None:
                                                  + "\n").encode())
     else:
         report = pilot(args.b04, args.manifest_sha256, args.server, args.model, args.output,
-                       args.authorization)
+                       args.authorization, moma_editorial_brackets=args.moma_editorial_brackets)
     print(json.dumps(report, ensure_ascii=True))
 
 
