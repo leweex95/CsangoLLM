@@ -209,6 +209,7 @@ def continuous_receipt(config: dict) -> dict | None:
     deployment = None
     request = result.get("request", "")
     if re.fullmatch(r"[a-f0-9]{32}\.request\.json", request):
+        deployment = {"status": "pending", "release": result.get("release")}
         response = root / "requests" / request.replace(".request.json", ".result.json")
         if response.exists():
             deployment = json.loads(response.read_bytes())
