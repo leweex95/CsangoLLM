@@ -160,14 +160,25 @@ def summarize(output: Path, rows: list[dict]) -> dict:
 
 
 def pilot(directory: Path, expected: str, exe: Path, model: Path, output: Path,
-          authorization: str, *, moma_editorial_brackets: bool = False) -> dict:
+          authorization: str, *, moma_editorial_brackets: bool = False,
+          selection: tuple[list[str], dict] | None = None) -> dict:
     """Run the fixed training-only pilot. Checkpoint each result in private storage."""
-    rows = sample(training_rows(directory, expected))
-    config = {"version": VERSION, "seed": 42, "slots": 4, "threads": 6,
+    available = training_rows(directory, expected)
+    if selection is None:
+        rows = sample(available)
+    else:
+        ids, _ = selection
+        by_id = {row["id"]: row for row in available}
+        if not ids or len(ids) != len(set(ids)) or not set(ids) <= by_id.keys():
+            raise ValueError("invalid selected training IDs")
+        rows = [by_id[ident] for ident in ids]
+    config: dict = {"version": VERSION, "seed": 42, "slots": 4, "threads": 6,
               "source_manifest_sha256": expected,
               "model_sha256": file_sha(model), "runtime_sha256": file_sha(exe),
               "authorization_reference": authorization, "sample_size": len(rows),
               "moma_editorial_brackets": moma_editorial_brackets}
+    if selection is not None:
+        config["selection"] = selection[1]
     output.mkdir(parents=True, exist_ok=True)
     config_path = output / "config.json"
     if config_path.exists():
