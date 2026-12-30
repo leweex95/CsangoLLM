@@ -44,7 +44,8 @@ def audit(records: Sequence[Row], claims: Sequence[Row], *, assignments: Sequenc
         if not _rights(row, registry):
             raise PermissionError("storage or training rights unverified")
         if claim.get("kind") == "corpus":
-            if not row["evidence_ids"] or check_descendants(ancestry, assignments, row["evidence_ids"]):
+            if not row["evidence_ids"] or check_descendants(
+                ancestry, assignments, row["evidence_ids"]):
                 raise PermissionError("evidence is not train-only")
         elif claim.get("kind") == "dictionary":
             if not (dictionary_clearances or {}).get(row["source_id"]):
