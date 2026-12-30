@@ -64,8 +64,8 @@ def build_report(
     model_id, run_id = _identifier(model_id), _identifier(run_id)
     generated_at = _timestamp(generated_at)
     split = benchmark.get("split")
-    if split not in ("validation", "test"):
-        raise ValueError("evaluation split required")
+    if split != "validation":
+        raise ValueError("monitoring requires validation; final test remains sealed")
     sha = benchmark.get("manifest_sha256")
     if not isinstance(sha, str) or not _SHA.fullmatch(sha):
         raise ValueError("manifest checksum required")
@@ -128,6 +128,24 @@ def build_report(
             delta = value - _number(old_metrics[name])
             report["deltas"][name] = delta
             if delta * DIRECTIONS[name] <= -WARNING_CHANGE[name]:
+                report["alerts"].append(
+                    {"metric": name, "severity": "warning", "code": "regression"}
+                )
+        old_failure_rate = _count(previous["failures"]) / count
+        if old_failure_rate > 1:
+            raise ValueError("invalid previous failure count")
+        failure_change = failures / count - old_failure_rate
+        old_latency = _number(previous["latency_ms"])
+        if old_latency < 0:
+            raise ValueError("invalid previous latency")
+        latency_change = latency - old_latency
+        report["deltas"]["failure_rate"] = failure_change
+        report["deltas"]["latency_ms"] = latency_change
+        for name, change, limit in (
+            ("failure_rate", failure_change, 0.05),
+            ("latency_ms", latency_change, max(100.0, old_latency * 0.25)),
+        ):
+            if change >= limit or math.isclose(change, limit, rel_tol=1e-9):
                 report["alerts"].append(
                     {"metric": name, "severity": "warning", "code": "regression"}
                 )
