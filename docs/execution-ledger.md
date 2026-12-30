@@ -84,3 +84,16 @@ Resolve authentic-pair review and rights, C01 failed field gate, and E01 profici
 - #32 [exact-head CI](https://github.com/leweex95/CsangoLLM/actions/runs/52641048865) passed at `28bff6ea6988477570feebfb4271f8abc10ff3d7`.
 - #37 [exact-head CI](https://github.com/leweex95/CsangoLLM/actions/runs/52640949337) passed at `284911145b0e4bc8bd57b7eb87acc2e940fcd024`. Actual release audit remains blocked.
 - B03 additional 1907 archive lead is accessible at the landing page. Full-item automated harvesting is restricted and item-specific reuse rights remain unknown. No source was extracted or transferred.
+
+## Owner-reported MoMa permission
+
+The owner reports receiving written permission to use the MoMa corpus. Record the
+source-specific evidence reference, date and authorized actions in private steward
+storage before changing the rights registry. The report supports preparing the
+internal train/evaluation workflow. External processing and redistribution require
+explicit evidence for those actions. The comparison to ÚESz does not establish
+ÚESz permissions. No corpus text or permission document is included here.
+
+B05 remains subject to linguistic review. The private pilot's drafts.jsonl contains
+machine-screened proposals, and validation/test remain isolated. The owner can review
+locally with a qualified Northern Csángó reviewer.
