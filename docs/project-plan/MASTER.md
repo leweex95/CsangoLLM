@@ -5,6 +5,17 @@ GPT-6 Luna: deliver assigned WP as tested code or verifiable research. If blocke
 ## Goal
 By **Jan 15, 2027**, demonstrate a reproducible LLM evaluation, benchmarking and continuous monitoring framework for standard Hungarian → Northern Csángó text translation, including an informative presentation of evidence and limitations. The translation PoC includes: data engineering, low-resource augmentation, PEFT, evaluation, live web inference. Preserve authentic discourse; explore technology/work/healthcare/education/transport/urban life with explicitly hypothetical vocabulary. Post-PoC: linguist validation, speech, custom grammar/phonology, full historical reconstruction, enterprise infrastructure, multilingual expansion, funding.
 
+## Continuous improvement extension
+
+The owner requests a versioned annotation-to-training loop, drift-triggered or
+manual training, shared validation of LoRA challengers, champion promotion with
+rollback and stakeholder release reporting. H01–H07 cover this extension.
+Use trusted private execution and authorized free compute. Public portfolio
+pages may contain only approved sanitized aggregates. Keep test sealed during
+selection and distinguish proxy labels from paired validation references.
+Automated local promotion may follow measured policy. Public model or data
+publication still requires explicit owner authorization.
+
 ## Resources
 Local: CPU-only HP EliteBook 850 G7. QLoRA: free Kaggle GPU → other free → paid cloud last. No paid infra/API, account setup or external data transfer without owner approval + rights; ChatGPT ≠ API credits. Paid generation/scoring also needs approval. Sample first; reuse artifacts, checkpoint, stop at timebox. Approved external LLM: cache/version outputs, cap calls/tokens, record costs, exclude sensitive data.
 
