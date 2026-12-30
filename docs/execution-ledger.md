@@ -17,11 +17,11 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | B02 | A02, B01 rights for live | Engineering PASS; linguistic verification pending |
 | B03 | A02 | PARTIAL; scan/rights pending |
 | B04 | A02 | PASS fixture infrastructure; #11 squash; head `3b20671253bb9b7d12c030c27b1b408c8ee304c6` |
-| B05 | A02, B04, approved B02/B03, B07 | PARTIAL #43; 15 owner decisions imported locally, 12 provisional pairs, 3 ambiguous bracket exclusions; no independent validation |
-| B06 | A02, B07 and B02 or permitted B03 | PARTIAL #24; fixture extractor passes CI; rights and linguistic review pending |
+| B05 | A02, B04, approved B02/B03, B07 | PARTIAL #43 merged infrastructure; 15 owner decisions, 12 provisional pairs, 3 bracket exclusions; no independent validation |
+| B06 | A02, B07 and B02 or permitted B03 | PARTIAL #24 merged extractor; reviewed train-safe alignments pending |
 | B07 | A02, B02/B03 inventory | PARTIAL source freeze; #12 squash; 11 quarantined; head `0b04ff5f7a45542062b541514338bf33ad102bd9` |
 | B08 | A02, B05 real pairs, B07 | Blocked on reviewed pairs and rights |
-| C01 | — | PARTIAL #7/#25; fresh 50-entry assistant visual review failed 95% field gate; full extraction blocked |
+| C01 | — | PARTIAL #50 merged v6 parser; fresh independent 95% field gate required, full extraction blocked |
 | C02 | A02, C01 rights | Blocked on C01 approval |
 | C03 | C02 | Blocked on C02; optional |
 | C04 | A02 | PASS #21 squash; 218 self-authored concepts |
@@ -36,11 +36,11 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | D05 | D01, B08 train, C08 | Waiting on dependencies or implementation |
 | D06 | A02; B07 interface when available | PASS fixture infrastructure #23 squash |
 | D07 | B08, D06, available D03–D05 | Waiting on dependencies or implementation |
-| E01 | — | PARTIAL provisional #10/#27 squash; expanded evaluation 22/30, full gate failed |
+| E01 | — | PARTIAL #40 merged comparison harness; Qwen provisional 22/30, full gate failed |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
-| E03 | B08, E02 | PARTIAL #14; frozen-reader fixture CI passes; real B08 and evaluation rights pending |
+| E03 | B08, E02 | PARTIAL #49/#51 merged frozen reader and model-view guard; real B08 pending |
 | E04 | E03, E02, approved provider and rights | Waiting on dependencies or implementation |
-| E05 | E01, E03, E02 | PARTIAL #32; frozen validation wrapper fixture CI passes; real benchmark and E01 gate pending |
+| E05 | E01, E03, E02 | PARTIAL #32 merged provider and preflight; real benchmark and E01 gate pending |
 | E06 | A02, E01 provisional | PASS infrastructure #20 squash; GPU-tested runner |
 | E07 | E06, E01, free GPU | PASS synthetic T4 smoke evidence #26 squash; full training gated |
 | E08 | B08, E03, E06, E07, permitted GPU | Waiting on dependencies or implementation |
@@ -53,9 +53,9 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | F05 | — | PASS local feasibility #13 squash; head `5585c46bb5a50e06cead25bb07ccdb6af19cef44` |
 | F06 | E10, F03, F05 | Waiting on dependencies or implementation |
 | F07 | F01, F02, F04, F05, F06, E10 | Waiting on dependencies or implementation |
-| G01 | B08, D07, source receipts | PARTIAL #37; audit tooling CI passes; actual B08/D07 release and rights audit pending |
+| G01 | B08, D07, source receipts | PARTIAL #37 merged audit tooling; actual release audit pending |
 | G02 | E10, E03, training manifests | Waiting on dependencies or implementation |
-| G03 | A01; finish after E10/F07 | PARTIAL #35; evidence-backed draft; final results await E10/F07 |
+| G03 | A01; finish after E10/F07 | PARTIAL #35 merged incremental documentation; final results await E10/F07 |
 | G04 | F07, G01, G02, G03 | Waiting on dependencies or implementation |
 
 ## Current queue
@@ -126,3 +126,29 @@ remain in private local storage. No corpus text was transferred.
 The installed textgenhub browser implementation can log prompts and close other
 tabs; live use remains disabled. #46 train/evaluation bracket guards were squash-merged at `184ac8f08265e49446ad789e84797918a8291278`; exact-head and [master push CI](https://github.com/leweex95/CsangoLLM/actions/runs/52707508933) passed. The separate E03 reader still needs its own guard.
 Mistral CPU comparison is being prepared using public self-authored prompts.
+
+## PR reconciliation 2026-12-30
+
+Inventory covered all 16 open PRs, their actual diffs, owner (repository owner account), scopes, base relationships, master files, review threads and CI. No unresolved reviews were reported. The repair #51 was opened during reconciliation. All original PRs are now closed or merged. No full WP acceptance is inferred from infrastructure merges.
+
+| PR | WP | Disposition | Reviewed head | Exact-head CPU CI | Squash | Evidence and remaining gate |
+|---|---|---|---|---|---|---|
+| [#49](https://github.com/leweex95/CsangoLLM/pull/49) | E03 | Merge-ready, merged | `a6a118adcf45b2abebe8272b363b2a5a7a7353cd` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52708051613) | `a62eb4e7e8b13c63da2723faf66bb96cf203bd57` | merge-ready after retargeting #14; frozen reader and preflight; real B08 pending |
+| [#50](https://github.com/leweex95/CsangoLLM/pull/50) | C01 | Merge-ready, merged | `9fef2347ec3f8c9843a7c88aa624b39a1f220471` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52708377252) | `6c6be8f6a85d0dba2cb18c1c9808e7229d13c344` | merge-ready after retargeting #25; v6 structural parser, 95% fresh gate still unmet |
+| [#43](https://github.com/leweex95/CsangoLLM/pull/43) | B05 | Merge-ready, merged | `85491c3e6f4a79f9dffacc8ebbee93615f2c2b46` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710793333) | `52c58ed3903ed2754f747cb0e85cf823ccde1cda` | merge-ready after synchronization; consolidated importer, pilot and optional synthetic-only chat boundary; real pairs remain provisional |
+| [#40](https://github.com/leweex95/CsangoLLM/pull/40) | E01 | Merge-ready, merged | `d21b2c2fefc782dcad0ede26d8b2719ee0a43891` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710765444) | `c80f7c7dbbe527bab1eda6e3e4399ffa82192e45` | merge-ready after synchronization; Mistral comparison harness, selection gate unmet |
+| [#24](https://github.com/leweex95/CsangoLLM/pull/24) | B06 | Merge-ready, merged | `be918997445387862c597465713d3d08e818762d` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710784127) | `063b0c7990e7f20e96be4ab24a7eb4ca530d96f2` | merge-ready after synchronization; reviewed train-safe extractor, real aligned lexicon pending |
+| [#30](https://github.com/leweex95/CsangoLLM/pull/30) | C05 | Merge-ready, merged | `3a125407e411098defe453c6642ffd5ead2b60e9` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710877804) | `f8b8469ae70c81a1ccf07478c49b2c75856860d9` | merge-ready after synchronization; bounded reference-cache join, coverage partial |
+| [#37](https://github.com/leweex95/CsangoLLM/pull/37) | G01 | Merge-ready, merged | `7bdc8126affc2858d47357ed06def4435cc0b4f9` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710888955) | `488cbee9e544c33ca725e06f0f3674650bf9300f` | merge-ready after synchronization; audit tooling and explicit artifact BLOCK |
+| [#35](https://github.com/leweex95/CsangoLLM/pull/35) | G03 | Merge-ready, merged | `797ae23d431baffc6fbcaa383a1c0fded60ef633` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710867105) | `c2f6a24f41b728753ceb7b66699b1b58e15d1f62` | merge-ready for incremental documentation; E10/F07 final evidence pending |
+| [#32](https://github.com/leweex95/CsangoLLM/pull/32) | E05 | Merge-ready, merged | `790900859f8341b0bdd4d7e32af989ff0d8f6c42` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710925491) | `ef44e57bf862da57f7dca8e10e6babb85341fa61` | merge-ready after synchronization and import repair; actual validation remains gated |
+| [#51](https://github.com/leweex95/CsangoLLM/pull/51) | E03 | Merge-ready, merged | `f94b01033f46ab8bd27d681f60327a47cc7d79d1` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52710515499) | `aa2a518d1d0d58196618b5a3181a5df9d9b26c08` | merge-ready repair for E03 empty template placeholder |
+| [#7](https://github.com/leweex95/CsangoLLM/pull/7) | C01 | Superseded, closed | `0e16536ea23b98154daf8c8ce84686c430dd7116` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52633277033) | — | Preserved or superseded by merged #50; see integrated implementation and receipts. |
+| [#25](https://github.com/leweex95/CsangoLLM/pull/25) | C01 | Superseded, closed | `abf608210a36f85d0e455bf3ecb8dd43a71cd506` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52641350830) | — | Preserved or superseded by merged #50; see integrated implementation and receipts. |
+| [#14](https://github.com/leweex95/CsangoLLM/pull/14) | E03 | Superseded, closed | `7db4edd1c8423980a9b0d2b6f9f65aecbb39a625` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52640041423) | — | Preserved or superseded by merged #49; see integrated implementation and receipts. |
+| [#17](https://github.com/leweex95/CsangoLLM/pull/17) | B05 | Superseded, closed | `5409294ddfe8048be1fac628efae9bf989cd082c` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52639509276) | — | Preserved or superseded by merged #43; see integrated implementation and receipts. |
+| [#42](https://github.com/leweex95/CsangoLLM/pull/42) | B05 | Superseded, closed | `4a01c45038a37c75a7acd701a0d115f71f6e0cdf` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52703362398) | — | Preserved or superseded by merged #43; see integrated implementation and receipts. |
+| [#45](https://github.com/leweex95/CsangoLLM/pull/45) | B05 | Superseded, closed | `79eb98d5e76075152d652195040c2383dfc3d443` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52705892263) | — | Preserved or superseded by merged #43; see integrated implementation and receipts. |
+| [#16](https://github.com/leweex95/CsangoLLM/pull/16) | E05/E06/E07 | Superseded, closed | `4c80421a6543f19383da0414993176a84247d11b` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52635619740) | — | Preserved or superseded by merged #32; see integrated implementation and receipts. |
+
+The first synchronized integration run exposed an E03 empty-placeholder regression after #49/#50. #51 repaired it with a nonempty synthetic placeholder. The repaired master [push CI](https://github.com/leweex95/CsangoLLM/actions/runs/52710649865) and subsequent [final integration CI](https://github.com/leweex95/CsangoLLM/actions/runs/52711491352) passed. #32 also required the B04 model-text dependency to be synchronized. No quality gate was relaxed. Future scheduling cycles require the reconciliation in the coordinator guide.
