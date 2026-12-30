@@ -4,6 +4,7 @@ const root = document.querySelector('#content');
 const descriptions = {
   models: ['Model registry','Versioned local champions and registry availability.'],
   training: ['Training control','Select candidate models for the next private training run.'],
+  prelabels: ['Private prelabels','Owner-directed acceptance of machine-proposed translations.'],
   data: ['Data monitoring','Inspect collection coverage, annotation revisions, frozen splits and official releases.']
 };
 const [title, description] = descriptions[view] || descriptions.models;
@@ -82,6 +83,39 @@ async function post(path, body) {
 }
 async function render() {
   root.replaceChildren();
+  if(view==='prelabels') {
+    if(!local) { root.append(element('p','Open the local console to inspect private prelabels.')); return; }
+    try {
+      const response=await fetch('/api/prelabels',{cache:'no-store'});
+      if(!response.ok) throw Error();
+      const data=await response.json();
+      root.append(element('p','Machine proposals remain weak labels. Test text stays sealed.'));
+      splitChart(root,'Prelabel coverage',{validation:data.validation.count,test:data.test.count});
+      root.append(element('p','Validation · '+data.validation.nonempty+' translations · '+data.validation.uncertain+' uncertain'));
+      root.append(element('p','Test · '+data.test.nonempty+' translations · '+data.test.uncertain+' uncertain'));
+      const search=document.createElement('input'); search.placeholder='Search validation';
+      search.setAttribute('aria-label','Search validation proposals');
+      const filter=document.createElement('select'); filter.setAttribute('aria-label','Filter proposals');
+      for(const [value,name] of [['all','All proposals'],['uncertain','Uncertain'],['empty','Empty translation']]) {
+        const option=element('option',name); option.value=value; filter.append(option);
+      }
+      const list=element('section','');
+      function show() {
+        list.replaceChildren();
+        for(const row of data.validation.entries) {
+          if(filter.value==='uncertain' && !row.uncertain || filter.value==='empty' && row.translation) continue;
+          if(!(row.source+' '+row.translation).toLocaleLowerCase().includes(search.value.toLocaleLowerCase())) continue;
+          const item=element('article',''); item.className='prelabel-card';
+          item.append(element('strong',row.source),element('p',row.translation || 'No translation'),
+            element('small',row.uncertain?'Uncertain · machine proposal':'Machine proposal'));
+          list.append(item);
+        }
+      }
+      search.oninput=show; filter.onchange=show;
+      root.append(element('h2','Validation proposals'),search,filter,list); show();
+    } catch { root.append(element('p','Private prelabel receipts unavailable.')); }
+    return;
+  }
   if (!local) {
     try {
       const response=await fetch('public-status.json');
@@ -129,6 +163,9 @@ async function render() {
       root.append(element('p','Local serving · '+s.serving));
     } else if(view==='data') {
       await loadProfile();
+      const review=element('a','Inspect private prelabels'); review.href=local?'operations.html?view=prelabels':'http://127.0.0.1:18770/lab/console/operations.html?view=prelabels';
+      if(!local) { review.target='_blank'; review.rel='noopener'; }
+      root.append(review);
       splitChart(root,'Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts);
       root.append(element('p',s.current_official ? 'Current snapshot is an official local release.'
         : 'Current snapshot has no matching official release receipt.'));
