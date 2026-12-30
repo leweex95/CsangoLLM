@@ -337,3 +337,32 @@ Next actions are a fail-closed G02 reproducibility audit helper using synthetic
 evidence, then review of the remaining eligible infrastructure. Once authorized
 real inputs exist, verify B08, run validation, train on approved free compute
 and conduct the predeclared E10 test once.
+
+
+## Reconciliation after #78, 2026-12-30
+
+| PR | Disposition | Reviewed head | Exact-head CPU CI | Squash | Master CPU CI |
+|---|---|---|---|---|---|
+| [#76](https://github.com/leweex95/CsangoLLM/pull/76) | G02 audit helper, partial, merged | `ca13a04682b5a5552851e71f9c63c3932c507ae7` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52771012854) | `601e09168ddd70fbd7111c5e26ea0f36ef45259a` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52771154026) |
+| [#77](https://github.com/leweex95/CsangoLLM/pull/77) | Monitoring history, partial, merged after synchronization | `9b4def35c002f61dce630e6d88f0e09d6614d5b1` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52771310453) | `0fa0dc80d820ec3c04e300e52fcd21ce214bb084` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52771484674) |
+| [#78](https://github.com/leweex95/CsangoLLM/pull/78) | B05 guarded studio import, partial, merged after CI repair | `2244e3ddc6c87c287fa01bfe9e17231e4c47cb19` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52772400707) | `43d7c47e68f921a60060a881ebeefdac2e76cb5a` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52772620159) |
+
+The G02 helper audits supplied local training and evaluation evidence.
+The history utility exports new aggregate-only validation histories for the
+local monitor. Both were verified with synthetic fixtures. A real training
+and evaluation audit remains pending.
+
+At the owner's request, the private V1 annotation export's 280 pending UI
+statuses were changed to reviewed in bulk. The original was backed up locally
+and the revision records the owner-directed bulk action. Uncertainty flags
+remain intact. This is a UI status decision, with no assertion of individual
+review, independent validation or training permission. No private text or
+identifiers were committed. The separate V1 proposals lack the screened B05
+draft provenance required by the new importer. Its explicit individual
+decision and evidence requirements remain in force.
+
+Next actions are to establish V1 source/proposal provenance and obtain
+individual decisions and source-quality evidence, then run B08 without changing
+frozen partitions or quarantine. Real validation, training and final E10
+evaluation remain gated. The owner plans corrections for V2. No live model
+release or real continuous monitoring deployment has been verified.
