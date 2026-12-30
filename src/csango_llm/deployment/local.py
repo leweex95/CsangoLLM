@@ -131,6 +131,7 @@ class Champion:
         self.root.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.provider: Any = None
+        self.model_version = "unavailable"
         self.release: str | None = None
         self.previous: str | None = None
         pointer = self.root / "champion.json"
@@ -139,6 +140,7 @@ class Champion:
             self.release, self.previous = saved["release"], saved["previous"]
             self.provider = self.factory(self.root, self.release)
             self.smoke(self.provider)
+            self.model_version = self.provider.model_version
 
     @staticmethod
     def smoke(provider: Any) -> None:
@@ -149,11 +151,6 @@ class Champion:
                 raise RuntimeError("translation smoke failed")
         finally:
             service.close()
-
-    @property
-    def model_version(self) -> str:
-        with self.lock:
-            return self.provider.model_version if self.provider else "unavailable"
 
     is_mock = False
     model_id = "local-champion"
@@ -181,6 +178,7 @@ class Champion:
             except Exception:
                 return {"status": "failed", "release": old, "attempted": release}
             self.provider, self.release, self.previous = candidate, release, old
+            self.model_version = candidate.model_version
             return {"status": "active", "release": release, "previous": old}
 
     def rollback(self) -> dict:
