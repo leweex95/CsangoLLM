@@ -28,11 +28,12 @@ def fixture(split="validation"):
         k: {"value": "allowed", "evidence": "fixture", "evidence_date": "2026-01-01"}
         for k in ("store", "train", "evaluate")
     }}
-    return [label], [candidate], [assignment], {"excluded_ids": ["other"]}, registry
+    return [label], [candidate], [assignment], {"excluded_ids": ["other"], "assignment_sha256": ""}, registry
 
 
 def test_auto_accept_preserves_weak_uncertainty_and_split():
     labels, candidates, assignments, quarantine, registry = fixture()
+    labels[0]["tags"] = ["auto_labeled"]
     rows, report = prepare_prelabels(labels, candidates, assignments, quarantine, registry,
                                      split="validation", owner_authorized=True)
     assert report["count"] == 1
