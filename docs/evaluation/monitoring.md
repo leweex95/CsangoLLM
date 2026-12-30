@@ -28,11 +28,14 @@ mean latency, corpus metrics, optional changes from the previous comparable
 report and warnings. Changes are current minus previous. Lower TER is
 better. Warning thresholds are a drop of 2 chrF++ points, an increase of
 5 TER points, or a drop of 0.05 in exact match or lexical F1. These are
-operational alerts, not acceptance thresholds or significance tests.
+also issued for a 5 percentage point increase in failure rate or a mean
+latency increase of at least the greater of 100 ms and 25% of prior latency.
+These are operational alerts, not acceptance thresholds or significance tests.
 Investigate alerts with the authorized evaluator. Never tune on the final
-test set. Compare new versions on validation or a separately authorized,
-frozen monitoring cohort. A changed model configuration or dataset requires
-a new series. No automatic retraining, publication or deployment is enabled.
+test set. This helper rejects test reports. Compare new versions on validation;
+a separately authorized monitoring cohort needs its own integration. A changed
+model configuration or dataset requires a new series. No automatic retraining,
+publication or deployment is enabled.
 
 ## Status
 
