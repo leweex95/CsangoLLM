@@ -64,3 +64,7 @@ Four fixture tests cover hashes, rights, cross-split lineage, quarantine and
 exact overlap. Ruff passed on the audit script and tests. No private release
 was opened and no GPU or paid API was used. Re-run against actual manifests
 when B08 and D07 are available. G04 remains blocked for release.
+
+## Current owner-reported scope
+
+The owner reports written permission for personal noncommercial local MoMa research, including training and evaluation. External processing and public release remain unconfirmed. The artifact-level BLOCK above remains until actual release manifests and lineage are audited. No private evidence is included here.
