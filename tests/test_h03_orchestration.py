@@ -68,6 +68,12 @@ class OrchestrationTest(unittest.TestCase):
             "display_title": "csango-training-request-comparison",
         }
         self.assertEqual(github_request(run, "a" * 40, "owner"), "comparison")
+        self.assertEqual(
+            github_request(
+                run | {"display_title": "csango-training-kaggle-qwen4"}, "a" * 40, "owner"
+            ),
+            "kaggle:models:qwen4",
+        )
         for key, value in (
             ("head_sha", "b" * 40),
             ("event", "pull_request"),

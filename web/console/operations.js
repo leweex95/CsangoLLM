@@ -99,10 +99,16 @@ async function render() {
         for(const release of s.official_versions) splitChart(root,release.version,release.counts);
       } else if(view==='training') {
         root.append(element('p','Default model: qwen17. Optional: qwen4.'));
+        root.append(element('h2','Private paired GPU diagnostics'));
+        for(const m of s.paired_diagnostics || []) root.append(element('p',m.model+' · '+m.train+' training pairs · '+m.validation+' validation pairs · '+m.seconds+' s'));
+        root.append(element('p','These runs are unvalidated and cannot select a champion.'));
         root.append(element('h2','Synthetic GPU smoke runs'));
         for(const m of s.gpu_smoke) root.append(element('p',m.model+' · '+m.seconds+' s · similarity '+m.similarity));
         root.append(element('p','Synthetic Hungarian paraphrases. These scores do not measure Csángó translation.'));
-      } else { root.append(element('h2','MLflow connection')); healthProbe(); }
+      } else { root.append(element('h2','MLflow connection')); healthProbe();
+        root.append(element('h2','Last registered diagnostics'));
+        for(const d of s.paired_diagnostics || []) root.append(element('p',d.model+' · diagnostic version '+d.registry_version+' · unvalidated'));
+        root.append(element('p','Registry versions are stored on the host PC.')); }
       root.append(element('p','Live operations are available in the private local console.'));
     } catch { root.append(element('p','Public aggregate snapshot unavailable.')); }
     return;
@@ -116,6 +122,9 @@ async function render() {
       root.append(element('p',s.mlflow ? 'MLflow connected' : 'MLflow unavailable'));
       if(s.mlflow) { const a=element('a','Open local MLflow registry'); a.href='http://127.0.0.1:5000'; a.target='_blank'; a.rel='noopener'; root.append(a); }
       root.append(element('p',s.champion ? 'Champion release · '+s.champion : 'No local champion registered.'));
+      root.append(element('h2','Private GPU diagnostics'));
+      if(!s.diagnostic_versions?.length) root.append(element('p','No diagnostic versions registered.'));
+      for(const d of s.diagnostic_versions || []) root.append(element('p',d.model+' · version '+d.version+' · unvalidated'));
       root.append(element('p','Registry mirror · '+s.automation.registry));
       root.append(element('p','Local serving · '+s.serving));
     } else if(view==='data') {
@@ -138,20 +147,36 @@ async function render() {
       root.append(element('p','Selection uses paired validation chrF++ with grouped bootstrap and failure checks. '
         +'Human review remains useful for meaning and dialect quality.'));
       const form=element('form','');
+      const selected=new Set((s.training_settings?.models || s.defaults.join(',')).split(','));
       for(const model of s.models) {
         const label=element('label',' '+model+' ');
         const input=document.createElement('input'); input.type='checkbox'; input.value=model;
-        input.checked=s.defaults.includes(model); input.disabled=input.checked;
+        input.checked=selected.has(model); input.disabled=s.defaults.includes(model);
         label.prepend(input); form.append(label,document.createElement('br'));
       }
+      const backendLabel=element('label','Training backend');
+      const backend=document.createElement('select');
+      for(const [value,name] of [['local','Local GPU'],['kaggle','Private Kaggle GPU']]) {
+        const option=element('option',name); option.value=value; backend.append(option);
+      }
+      backend.value=s.training_settings?.backend || 'local';
+      backendLabel.append(backend); form.append(backendLabel);
+      const note=element('p','Local GPU keeps pairs on this PC. Kaggle uploads training and validation pairs to the private dataset.');
+      form.append(note);
       const button=element('button','Start private training'); button.type='submit';
       button.disabled=!s.configured || s.job.running;
-      const status=element('p',s.job.running?'Training running':s.configured?'Ready':'Configure private pipeline first.');
-      form.append(button,status);
+      const status=element('p',s.job.running?'Training running':s.configured?'Ready':'Paired validation is required to start training.');
+      const settings=element('button','Save automatic training settings'); settings.type='button';
+      const choices=()=>({models:[...form.querySelectorAll('input:checked')].map(i=>i.value).join(','),backend:backend.value});
+      settings.onclick=async()=>{
+        settings.disabled=true;
+        try {await post('/api/training-settings',choices()); status.textContent='Automatic training settings saved.';}
+        catch(error) {status.textContent=error.message;} finally {settings.disabled=false;}
+      };
+      form.append(button,settings,status);
       form.onsubmit=async e=>{
         e.preventDefault(); button.disabled=true;
-        try { const models=[...form.querySelectorAll('input:checked')].map(i=>i.value).join(',');
-          await post('/api/train',{models}); status.textContent='Training queued.'; }
+        try { await post('/api/train',choices()); status.textContent='Training queued.'; }
         catch(error) { status.textContent=error.message; button.disabled=false; }
       };
       root.append(form);

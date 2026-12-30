@@ -70,6 +70,11 @@ def github_request(run: dict, approved_head: str, actor: str) -> str:
         or run.get("path", "").split("@")[0] != WORKFLOW
     ):
         raise ValueError("untrusted workflow request")
+    kaggle = re.fullmatch(r"csango-training-kaggle-([a-z0-9,]+)", run.get("display_title", ""))
+    if kaggle:
+        preset = "models:" + kaggle[1]
+        configurations(preset)
+        return "kaggle:" + preset
     custom = re.fullmatch(r"csango-training-models-([a-z0-9,]+)", run.get("display_title", ""))
     if custom:
         preset = "models:" + custom[1]
