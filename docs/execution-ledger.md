@@ -225,3 +225,23 @@ passed, and the private page's JavaScript syntax was checked locally.
 The page has a download and copy fallback. No external processing or
 independent validation occurred. The original source and provenance
 remain unchanged. No private text or review decisions are committed.
+
+
+## Reconciliation after #65
+
+| PR | Disposition | Reviewed head | Exact-head CI | Squash | Remaining gate |
+|---|---|---|---|---|---|
+| [#65](https://github.com/leweex95/CsangoLLM/pull/65) | Ledger and governance, merged | `e29840513c3b136df087f12816ce4d44d621c152` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52722019852) | `9bec9727de5168307d27c43337d8f041098ffde2` | Standing authorization and mandatory reconciliation persisted; [master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52722135044) passed |
+| [#66](https://github.com/leweex95/CsangoLLM/pull/66) | B08 audit, merged | `6a3efa0c3ee409d3c62ff80f7706ffa7b11f4273` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52724367023) | `8288efe55fa2e843e05330e5d1306b3da001e21e` | 12 provenance matches, 12 source-quality exclusions, zero eligible; [master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52724585868) passed |
+
+#66 adds independently useful fail-closed audit infrastructure. It preserves
+frozen assignments, checks the registry and quarantine and never writes an
+authentic release. All 12 candidates lack language/dialect metadata and carry
+an unresolved B04 uncertainty flag. No source-quality review resolved these
+flags. The Hungarian sources remain synthetic, including owner corrections.
+The local audit took 0.097 seconds. Four synthetic tests and Ruff passed.
+No private text, held-out payload or model output was transferred.
+
+The offline B05 review page and local import utility also passed a synthetic
+round-trip test. No browser interaction with the private page was tested.
+The open PR inventory was empty after integration.
