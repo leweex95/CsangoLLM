@@ -23,6 +23,7 @@ class AdapterServingTest(unittest.TestCase):
     def test_warms_real_provider_before_serving(self):
         config = fixture_config()
         with patch("csango_llm.inference.serve_adapter.RealProvider") as provider:
+            provider.return_value.is_mock = False
             service = build_service(config)
             try:
                 provider.assert_called_once_with(config)
