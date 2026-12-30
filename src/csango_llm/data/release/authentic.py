@@ -31,6 +31,23 @@ def source_hash(row: dict) -> str:
                           separators=(",", ":")).encode())
 
 
+def review_provenance_valid(review: dict) -> bool:
+    """Validate declared review provenance without certifying the translation."""
+    kind = review.get("review_type")
+    independent = review.get("independently_validated")
+    if kind == "owner_local":
+        return independent is False
+    if kind == "linguist":
+        qualification = review.get("qualification_ref")
+        independence = review.get("independence_ref")
+        return (
+            isinstance(qualification, str) and bool(qualification.strip())
+            and type(independent) is bool
+            and (not independent or isinstance(independence, str) and bool(independence.strip()))
+        )
+    return False
+
+
 def audit(
     inputs: dict[str, bytes], pins: dict[str, str], *,
     source_reviews: dict[str, dict] | None = None, moma_editorial_brackets: bool = False,
@@ -121,12 +138,13 @@ def audit(
                 or not candidate.get("language")
                 or candidate.get("dialect") not in NORTHERN):
             checks = review.get("checks")
-            if (review.get("status") != "accepted" or not review.get("review_ref")
+            if (review.get("status") != "accepted"
+                    or not isinstance(review.get("review_ref"), str)
+                    or not review["review_ref"].strip()
                     or review.get("source_sha256") != source_hash(candidate)
                     or review.get("language") != "Hungarian"
                     or review.get("dialect") not in NORTHERN
-                    or review.get("review_type") != "owner_local"
-                    or review.get("independently_validated") is not False
+                    or not review_provenance_valid(review)
                     or not isinstance(checks, dict) or set(checks) != set(SOURCE_CHECKS)
                     or any(checks[k] is not True for k in SOURCE_CHECKS)):
                 reasons["source_quality_unresolved"] += 1
@@ -134,6 +152,9 @@ def audit(
             quality_review = {key: review[key] for key in
                               ("status", "review_ref", "source_sha256", "language", "dialect",
                                "review_type", "independently_validated", "checks")}
+            for key in ("qualification_ref", "independence_ref"):
+                if key in review:
+                    quality_review[key] = review[key]
         try:
             cs = model_text(
                 candidate["cs_text"],
