@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 GIB = 1024 ** 3
 
@@ -79,7 +80,7 @@ class BaseInference:
             local_files_only=True,
             trust_remote_code=False,
         )
-        options = {
+        options: dict[str, Any] = {
             "revision": config["revision"],
             "local_files_only": True,
             "trust_remote_code": False,
@@ -103,7 +104,8 @@ class BaseInference:
         if set(decoding) != {"max_new_tokens", "do_sample"} or decoding["do_sample"] is not False:
             raise ValueError("deterministic decoding settings required")
         limit = 128 if self.cpu else 512
-        if type(decoding["max_new_tokens"]) is not int or not 1 <= decoding["max_new_tokens"] <= limit:
+        if (type(decoding["max_new_tokens"]) is not int
+                or not 1 <= decoding["max_new_tokens"] <= limit):
             raise ValueError("invalid generation length")
         inputs = self.tokenizer.apply_chat_template(
             messages(prompt),
