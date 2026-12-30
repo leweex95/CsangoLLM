@@ -17,7 +17,7 @@ def write_lines(path: Path, rows: list[dict]) -> None:
 
 
 @pytest.fixture
-def fixture(tmp_path: Path) -> dict:
+def fixture(tmp_path: Path) -> dict[str, Path]:
     release = tmp_path / "release"
     (release / "sealed-test").mkdir(parents=True)
     assignments = tmp_path / "assignments.jsonl"
@@ -66,13 +66,12 @@ def fixture(tmp_path: Path) -> dict:
             "registry": registry}
 
 
-def run(fixture: dict, **kwargs: object) -> dict:
+def run(fixture: dict[str, Path]) -> dict:
     release = fixture["release"]
     return audit_weak(
-        **fixture,
+        release, fixture["assignments"], fixture["quarantine"], fixture["registry"],
         manifest_sha256=digest(release / "manifest.json"),
         sealed_manifest_sha256=digest(release / "sealed-test" / "manifest.json"),
-        **kwargs,
     )
 
 
@@ -114,7 +113,8 @@ def test_rejects_cross_split_text(fixture: dict) -> None:
 
 def test_rejects_unpinned_receipt(fixture: dict) -> None:
     with pytest.raises(ValueError, match="checksum"):
-        audit_weak(**fixture, manifest_sha256="wrong", sealed_manifest_sha256="wrong")
+        audit_weak(fixture["release"], fixture["assignments"], fixture["quarantine"],
+                   fixture["registry"], manifest_sha256="wrong", sealed_manifest_sha256="wrong")
 
 
 def test_forbids_test_payload_even_when_requested(tmp_path: Path) -> None:
