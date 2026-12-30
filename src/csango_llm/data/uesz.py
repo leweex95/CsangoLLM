@@ -14,7 +14,7 @@ from typing import Any
 
 from csango_llm.data.uesz_audit import FIELDS
 
-VERSION = 5
+VERSION = 6
 LANGUAGES = {
     "szláv": "Slavic", "szlovák": "Slovak", "szerbhorvát": "Serbo-Croatian",
     "román": "Romanian", "német": "German", "latin": "Latin", "török": "Turkic",
@@ -114,6 +114,25 @@ def _items(text: str) -> list[str]:
     return result
 
 
+def _top_level(text: str) -> tuple[set[int], bool]:
+    """Track nested citation delimiters without treating their contents as fields."""
+    positions: set[int] = set()
+    stack: list[str] = []
+    balanced = True
+    closing = {")": "(", "]": "["}
+    for pos, char in enumerate(text):
+        if not stack:
+            positions.add(pos)
+        if char in "([":
+            stack.append(char)
+        elif char in closing:
+            if not stack or stack[-1] != closing[char]:
+                balanced = False
+            else:
+                stack.pop()
+    return positions, balanced and not stack
+
+
 def _attestation(part: str) -> dict[str, Any] | None:
     match = re.match(r"\s*(?:[\[?†]\s*)?(\d{3,4})(?!\d)"
                      r"(\s*(?:[eku]\.|[/]|[–-]\d{2,4}/?|\?)*)", part)
@@ -136,7 +155,9 @@ def _attestation(part: str) -> dict[str, Any] | None:
 def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, Any]:
     """Extract evidence with field confidence; uncertain dates never establish a year."""
     text = " ".join(entry["parts"])
-    markers = list(re.finditer(r"(?<!\w)(A|J|Sz):|([■⌂])", text))
+    top, balanced = _top_level(text)
+    markers = [m for m in re.finditer(r"(?<!\w)(A|J|Sz):|([■⌂])", text)
+               if m.start() in top]
     sections: dict[str, list[str]] = defaultdict(list)
     for i, marker in enumerate(markers):
         end = markers[i + 1].start() if i + 1 < len(markers) else len(text)
@@ -155,16 +176,20 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
     ambiguous = any(item["ambiguous"] for item in attestations)
     uncertain_date = ambiguous or bool(unparsed) or len(sections.get("A", [])) > 1
     years = [item["year"] for item in attestations]
-    donor = re.search(r"^\s*(\w+)(?:\s*\([^)]{1,40}\))?\s+jövevényszó",
+    donor = re.search(r"^\s*(\w+)(?:\s*\([^)]{1,40}\))?\s+jövevényszó\b",
                       origin, re.IGNORECASE)
     donor_label = donor.group(1).lower() if donor else None
+    if donor_label not in LANGUAGES:
+        donor_label = None
     origin_class = next(
         (label for phrase, label in (
             ("jövevényszó", "borrowing"), ("örökség", "inherited"),
             ("származékszó", "derivation"), ("összetett szó", "compound"),
             ("onomatopoetikus", "onomatopoeia"),
-        ) if phrase in origin.lower().split("|", 1)[0]), None,
+        ) if re.match(r"^\s*" + re.escape(phrase) + r"\b", origin, re.IGNORECASE)), None,
     )
+    if donor_label:
+        origin_class = "borrowing"
     heading = entry["heading"]
     homonym = re.search(r"([\d¹²³⁴⁵⁶⁷⁸⁹]+)$", heading)
     semantic = [
@@ -188,9 +213,14 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
                                   "evidence_raw": senses[marker.end():end].strip()})
     elif senses:
         parsed_senses.append({"number": None, "evidence_raw": senses})
-    refs = re.findall(r"→\s*([\w¹²³⁴⁵⁶⁷⁸⁹-]+)", text)
+    refs = [m.group(1) for m in re.finditer(r"→\s*([\w¹²³⁴⁵⁶⁷⁸⁹-]+)", text)
+            if m.start() in top]
+    repeated = any(len(sections.get(key, [])) > 1 for key in ("A", "J", "■"))
+    if not balanced or repeated:
+        origin_class = None
+        donor_label = None
     confidence = {
-        "headword": "high" if heading.strip() else "low",
+        "headword": "medium" if heading.strip() else "low",
         "attestations": "low" if uncertain_date else (
             "high" if attestations and all(a["source_ref_raw"] and a["form_raw"]
                                           for a in attestations) else
@@ -204,6 +234,14 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
         "semantic_development": "medium" if semantic else "low",
         "cross_references": "medium" if refs else "low",
     }
+    if not balanced:
+        for field in confidence:
+            if field != "headword":
+                confidence[field] = "low"
+    if repeated:
+        for field in ("attestations", "senses", "origin_class", "borrowing_language",
+                      "semantic_development"):
+            confidence[field] = "low"
     reasons = []
     if ambiguous:
         reasons.append("ambiguous_date_annotation")
@@ -211,18 +249,22 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
         reasons.append("unparsed_attestation")
     if len(sections.get("A", [])) > 1:
         reasons.append("repeated_attestation_section")
+    if any(len(sections.get(key, [])) > 1 for key in ("J", "■")):
+        reasons.append("repeated_field_section")
+    if not balanced:
+        reasons.append("unbalanced_field_delimiters")
     return {
         "id": f"{digest}:{entry['ordinal']}",
         "headword_raw": heading, "homonym_raw": homonym.group(1) if homonym else None,
         "source_url": source, "source_sha256": digest,
         "page_start": entry["start_page"], "page_end": entry["end_page"],
         "attestations": attestations, "unparsed_attestation_evidence": unparsed,
-        "earliest_reported_year": min(years) if years and not uncertain_date else None,
+        "earliest_reported_year": min(years) if years and not uncertain_date and balanced else None,
         "senses": parsed_senses,
         "origin_evidence_raw": origin or None, "sense_evidence_raw": senses or None,
         "semantic_development_evidence": semantic,
         "cross_references_raw": refs,
-        "cross_reference": not historical and bool(re.search(r"[→×]", text)),
+        "cross_reference": not historical and any(text[i] in "→×" for i in top),
         "inferred": {
             "origin_class": origin_class,
             "donor_language": LANGUAGES.get(donor_label) if donor_label else None,
@@ -342,4 +384,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
