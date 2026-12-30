@@ -227,11 +227,7 @@ def run(config: Config, manifest: Path, schema: Path, output: Path, mode: str,
     config.validate()
     if smoke and (mode != "fixture" or config.max_steps > 2 or config.max_length > 256):
         raise ValueError("Smoke requires fixture mode, at most two steps and 256 tokens")
-    if mode == "research":
-        from csango_llm.training.research_data import load
-        train, validation, data_info = load(manifest)
-    else:
-        train, validation, data_info = load_splits(manifest, schema, mode, config)
+    train, validation, data_info = load_splits(manifest, schema, mode, config)
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for NF4 QLoRA")
     if smoke and "T4" not in torch.cuda.get_device_name(0):
@@ -254,8 +250,7 @@ def run(config: Config, manifest: Path, schema: Path, output: Path, mode: str,
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     encoded, train_diag = encode_split(tokenizer, train, config.max_length)
-    valid, valid_diag = (encode_split(tokenizer, validation, config.max_length)
-                         if validation else ([], {"kept": 0, "overlength": 0, "max_tokens": 0}))
+    valid, valid_diag = encode_split(tokenizer, validation, config.max_length)
     quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                bnb_4bit_use_double_quant=True,
                                bnb_4bit_compute_dtype=torch.float16)
@@ -283,7 +278,7 @@ def run(config: Config, manifest: Path, schema: Path, output: Path, mode: str,
         logging_steps=1, logging_nan_inf_filter=False, report_to=[], remove_unused_columns=False,
         disable_tqdm=True,
         dataloader_num_workers=0, save_safetensors=True)
-    trainer = Trainer(model=model, args=args, train_dataset=encoded, eval_dataset=valid or None,
+    trainer = Trainer(model=model, args=args, train_dataset=encoded, eval_dataset=valid,
                       data_collator=lambda rows: collate(rows, tokenizer.pad_token_id))
     result = trainer.train(resume_from_checkpoint=str(resume) if resume else None)
     losses = [float(entry["loss"]) for entry in trainer.state.log_history if "loss" in entry]
@@ -293,8 +288,8 @@ def run(config: Config, manifest: Path, schema: Path, output: Path, mode: str,
     after = adapter_hash(model)
     if before == after:
         raise RuntimeError("Adapter parameters did not update")
-    validation_loss = float(trainer.evaluate()["eval_loss"]) if valid else None
-    if validation_loss is not None and not math.isfinite(validation_loss):
+    validation_loss = float(trainer.evaluate()["eval_loss"])
+    if not math.isfinite(validation_loss):
         raise RuntimeError("Non-finite validation loss")
     export = output / "adapter"
     model.save_pretrained(str(export), safe_serialization=True)
@@ -310,7 +305,7 @@ def run(config: Config, manifest: Path, schema: Path, output: Path, mode: str,
     torch.cuda.empty_cache()
     reloaded = PeftModel.from_pretrained(load_base(), str(checkpoint), is_trainable=False)
     reloaded.eval()
-    inputs = tokenizer.apply_chat_template(messages((validation or train)[0]["hu"]), tokenize=True,
+    inputs = tokenizer.apply_chat_template(messages(validation[0]["hu"]), tokenize=True,
                                            add_generation_prompt=True, enable_thinking=False,
                                            return_tensors="pt").to("cuda:0")
     with torch.inference_mode():
@@ -383,9 +378,7 @@ def main() -> None:
     parser.add_argument("--schema", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--config", type=Path)
-    parser.add_argument(
-        "--mode", choices=("fixture", "authentic", "mixed", "research"), default="fixture"
-    )
+    parser.add_argument("--mode", choices=("fixture", "authentic", "mixed"), default="fixture")
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
