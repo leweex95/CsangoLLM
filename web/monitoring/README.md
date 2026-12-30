@@ -53,3 +53,20 @@ status covers recorded groups and duplicate rules only, and cannot establish
 speaker identity across interviews or semantic independence. The output
 contains aggregates only. Review permissions before copying it into
 partitions.json; real data remains local unless distribution is authorized.
+
+
+## Local runtime telemetry
+
+The evaluation monitor polls ./runtime.json every 15 seconds on localhost,
+127.0.0.1 or ::1. The model server writes the aggregate receipt atomically
+using its --telemetry-receipt option. Serve the dashboard locally and point
+that option at runtime.json in the served directory, such as the ignored
+web/monitoring/dist directory after building. Rebuilding does not overwrite
+runtime.json. The server and dashboard must run on the same machine.
+
+Receipts contain schema_version 1, generated_at in UTC, request_count,
+failure_count, mean_latency_ms (nullable), and status (ok, degraded or
+stopped). Counters are cumulative since server start. A receipt older than
+60 seconds is marked stale. Missing or invalid receipts show an empty state.
+The synthetic example uses simulated telemetry. Runtime files are never
+copied into the build or fetched from public hosts.
