@@ -53,3 +53,27 @@ def test_rejects_inconsistent_automatic_score():
     result["cases"][0]["passed"] = True
     with pytest.raises(ValueError, match="score"):
         hu_mistral.summarize(result, {"passing_case_ids": {hu_mistral.BASELINE: []}})
+
+
+def test_native_template_options():
+    assert hu_mistral.hu_eval.template_options(hu_mistral.MODEL) == {}
+    assert hu_mistral.hu_eval.template_options(hu_mistral.BASELINE) == {"enable_thinking": False}
+
+
+def test_mistral_uses_native_template_without_qwen_options():
+    class Tensor:
+        def to(self, device):
+            assert device == "cuda"
+            return self
+
+    class Tokenizer:
+        def apply_chat_template(self, messages, **kwargs):
+            assert messages == [{"role": "user", "content": "Szia"}]
+            assert kwargs == {
+                "tokenize": True, "add_generation_prompt": True,
+                "return_tensors": "pt", "return_dict": False,
+            }
+            return Tensor()
+
+    encoded = hu_mistral.hu_eval.encode_prompt(Tokenizer(), hu_mistral.MODEL, "Szia")
+    assert isinstance(encoded, Tensor)
