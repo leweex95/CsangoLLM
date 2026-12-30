@@ -99,7 +99,7 @@ class ContinuousTest(unittest.TestCase):
             self.assertEqual(report["dataset_version"], "v1.1.0")
             self.assertNotIn("SEALED", json.dumps(report))
 
-            def train(snapshot, output, planned, devices):
+            def fake_train(snapshot, output, planned, devices):
                 output.mkdir()
                 for item in planned["candidates"]:
                     run_fixture(output, item["name"])
@@ -115,7 +115,7 @@ class ContinuousTest(unittest.TestCase):
             torch = SimpleNamespace(cuda=SimpleNamespace(empty_cache=lambda: None))
             with (
                 patch.dict(sys.modules, {"torch": torch}),
-                patch("csango_llm.orchestration.pipeline.execute", train),
+                patch("csango_llm.orchestration.pipeline.execute", fake_train),
                 patch("csango_llm.orchestration.pipeline.GpuInference", Model),
             ):
                 outcome = run_pipeline(
