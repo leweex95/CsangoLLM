@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "work_package": "G01",
+  "status": "BLOCK",
+  "scope": "Public receipt review only",
+  "release_artifacts_verified": false,
+  "evidence": [
+    "docs/work-packages/B01.md",
+    "docs/work-packages/B02.md",
+    "docs/work-packages/B03.md",
+    "docs/work-packages/B04.md",
+    "docs/work-packages/B07.md",
+    "docs/sources/moma.md",
+    "docs/sources/historical.md"
+  ],
+  "source_partition": {
+    "records": 767,
+    "train": 608,
+    "validation": 50,
+    "test": 109,
+    "quarantined": 11,
+    "eligible_train": 602,
+    "eligible_validation": 48,
+    "eligible_test": 106,
+    "cross_split_threshold_links_reported": 0,
+    "cross_split_review_endpoints_quarantined": 11,
+    "evidence_level": "B07 and B04 receipt claims"
+  },
+  "actions": {
+    "internal_research": "PASS within documented owner policy",
+    "train": "BLOCK",
+    "evaluate": "BLOCK",
+    "external_process": "BLOCK",
+    "distribute_data": "BLOCK",
+    "distribute_derivatives": "BLOCK",
+    "distribute_weights": "BLOCK"
+  },
+  "blockers": [
+    "B08 and D07 release manifests and files unavailable for independent verification",
+    "Action specific source rights and consent remain unverified",
+    "Release lineage, domain balance and quarantine exclusion require private steward checks",
+    "Cross interview speaker identity and linguistic equivalence remain unverified"
+  ]
+}
