@@ -124,4 +124,3 @@ def write_bundle(output: Path, templates: Sequence[Row], report: Row) -> None:
                 "file_sha256": hashlib.sha256(data).hexdigest(), "count": len(templates)}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     (output / "coverage.json").write_text(json.dumps(dict(report), indent=2), encoding="utf-8")
-}
