@@ -38,7 +38,6 @@ MODELS = {
     "qwen17": ("Qwen/Qwen3-1.7B", "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"),
     "qwen4": ("Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
 }
-DATA = Path("/kaggle/input/csangollm-private-paired-v1")
 OUT = Path("/kaggle/working/csango-paired-baselines")
 
 
@@ -51,8 +50,13 @@ def read_pairs(path):
 def run():
     if not torch.cuda.is_available():
         raise RuntimeError("Free Kaggle GPU accelerator required")
-    train = read_pairs(DATA / "train.jsonl")
-    valid = read_pairs(DATA / "validation.jsonl") if (DATA / "validation.jsonl").exists() else []
+    matches = [p for p in Path("/kaggle/input").rglob("train.jsonl")
+               if "csangollm-private-paired-v1" in p.parts]
+    if len(matches) != 1:
+        raise RuntimeError("Expected exactly one mounted private paired dataset")
+    data = matches[0].parent
+    train = read_pairs(data / "train.jsonl")
+    valid = read_pairs(data / "validation.jsonl") if (data / "validation.jsonl").exists() else []
     if not train or any(not r.get("hu") or not r.get("cs_text") for r in train + valid):
         raise ValueError("Paired Hungarian and Csángó text required")
     OUT.mkdir(parents=True, exist_ok=True)
