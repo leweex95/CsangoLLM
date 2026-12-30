@@ -67,7 +67,7 @@ def evaluate(
             raise ValueError("model settings differ from frozen protocol")
         if (name == "base") != (cfg.adapter is None):
             raise ValueError("base must be unmodified; other variants require an adapter")
-        prompt_for(cfg.prompt, "")
+        prompt_for(cfg.prompt, "template validation")
     if split == "test":
         if phase != "E10" or not selected or selected not in protocol["comparisons"]:
             raise PermissionError("test sealed until E10 selection")
