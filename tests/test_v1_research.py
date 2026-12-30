@@ -79,7 +79,8 @@ class ResearchTest(unittest.TestCase):
     def test_editorial_brackets(self):
         self.assertEqual(anchor("alma [word]"), anchor("alma"))
         self.assertEqual(model_text("alma [word]."), "alma.")
-        for text in ("[only]", "ab[cd]", "a [b", "[a [b]]"):
+        self.assertEqual(model_text("alma | ə."), "alma.")
+        for text in ("[only]", "ab[cd]", "a [b", "[a [b]]", "ə."):
             with self.assertRaises(ValueError):
                 model_text(text)
 
