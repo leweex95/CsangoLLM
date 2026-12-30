@@ -507,3 +507,61 @@ yet participate in automatic champion promotion.
 Next establish a paired validation and test release with frozen group-safe
 assignments. Evaluate both candidates on the same validation pairs before any
 promotion. The current snapshot is not an official three-split release.
+
+## Owner-directed private release and execution, 2026-12-30
+
+The owner authorized automatic acceptance of the current weak prelabels.
+Private release v1.1.0 contains 271 training, 42 validation and 97 sealed test
+pairs. Four validation and two test proposals were excluded as ambiguous or
+empty. Two additional test pairs overlapped development text and were excluded.
+Frozen group assignments and quarantine were retained. No independent linguistic
+validation is claimed. Hungarian inputs are model-proposed. No corpus text,
+private IDs or weights are included in this repository.
+
+| PR | Disposition | Exact-head evidence |
+|---|---|---|
+| [#113](https://github.com/leweex95/CsangoLLM/pull/113) | Merged, B08 review resume | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52849975593) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52849975431) passed |
+| [#114](https://github.com/leweex95/CsangoLLM/pull/114) | Merged, private validation preview | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52850084323) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52850084231) passed |
+| [#115](https://github.com/leweex95/CsangoLLM/pull/115) | Merged, Kaggle paired selection | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52850521082) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52850521094) passed |
+| [#116](https://github.com/leweex95/CsangoLLM/pull/116) | Merged, weak prelabel import and sealed test | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52850878586) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52850878609) passed |
+| [#117](https://github.com/leweex95/CsangoLLM/pull/117) | Merged, D02 template infrastructure | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52851191537) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52851191266) passed |
+| [#118](https://github.com/leweex95/CsangoLLM/pull/118) | Merged, console selection policy | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52850915910) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52850915936) passed |
+
+The local console recognizes v1.1.0 as official. Validation proposals are
+available on loopback. Test contents remain sealed from training and selection.
+The Kaggle comparison was launched on free GPU using only train and validation.
+Its outcome and any local activation must be verified before closing H04–H07.
+
+### Remaining work
+
+- B05/B06/B08 remain partial for independently reviewed linguistic evidence.
+  Owner-directed weak acceptance does not establish independent validation.
+- C01/C02/C03 remain dependent on the fresh extraction gate and rights. C05–C08
+  still need reviewed lexical evidence and plausibility decisions.
+- D02 infrastructure is integrated. D03–D07 require approved training parents,
+  lexical evidence and their respective real output receipts.
+- E01/E03/E05/E08–E10 require measured paired benchmarks and a selected model.
+  E04 live evaluation requires an authorized route and budget. Fixture support
+  does not establish a measured GPT baseline.
+- F06/F07 and G01–G04 require real evaluation, serving and release evidence.
+  H01–H03 now have a private paired release and orchestration. H04–H07 remain
+  partial until selection, activation and monitoring are verified on real data.
+
+### Paired GPU run
+
+Two candidates completed on private Kaggle GPU and were downloaded and registered
+locally. A Windows console encoding error interrupted the first registry attempt.
+The existing outputs were recovered with UTF-8 enabled without repeating training.
+The shared validation set contained 42 pairs in one connected group. Mean
+sentence chrF++ deltas against the unadapted baseline were +3.69 and +0.37.
+The grouped bootstrap interval could not be estimated from one group. Selection
+therefore retained the baseline and no champion was activated. The test split
+was not used for selection. These weak-label scores do not establish linguistic
+quality. Additional independent validation groups are needed to estimate uncertainty.
+
+| PR | Disposition | Exact-head evidence |
+|---|---|---|
+| [#119](https://github.com/leweex95/CsangoLLM/pull/119) | Merged, E04 fixture route | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52851983338) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52851983340) passed |
+| [#120](https://github.com/leweex95/CsangoLLM/pull/120) | Merged, C06 evidence audit | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52853575217) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52853575183) passed |
+| [#121](https://github.com/leweex95/CsangoLLM/pull/121) | Merged, E01 multi-base comparison | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52853147065) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52853147055) passed |
+| [#122](https://github.com/leweex95/CsangoLLM/pull/122) | Merged, D03 bounded substitution | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52853540585) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52853540684) passed |

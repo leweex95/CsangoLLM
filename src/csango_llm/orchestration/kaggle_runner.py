@@ -154,6 +154,8 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
                 env = {
                     **os.environ,
                     "PYTHONPATH": str(PROJECT / "src"),
+                    "PYTHONUTF8": "1",
+                    "PYTHONIOENCODING": "utf-8",
                     "MLFLOW_DISABLE_AGENT_HINT": "1",
                 }
                 subprocess.run(
