@@ -11,6 +11,24 @@ const iso = s => typeof s === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.te
   && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().replace('.000Z', 'Z') === s;
 
 export function validatePartitions(r, kind) {
+  if (r?.schema_version === '1.1.0') {
+    if (!exact(r, ['schema_version', 'kind', 'basis', 'dataset_version', 'manifest_sha256',
+      'generated_at', 'isolation', 'source_count', 'quarantined', 'splits'])
+      || r.kind !== kind || !['real', 'fixture'].includes(kind) || r.basis !== 'source_candidates'
+      || typeof r.dataset_version !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/.test(r.dataset_version)
+      || typeof r.manifest_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(r.manifest_sha256)
+      || !iso(r.generated_at) || !['verified', 'failed', 'unverified'].includes(r.isolation)
+      || !count(r.source_count) || !count(r.quarantined) || !exact(r.splits, splits))
+      throw new Error('Invalid source receipt');
+    for (const split of splits) {
+      const s = r.splits[split];
+      if (!exact(s, ['count', 'origins', 'lengths']) || !count(s.count)
+        || s.origins !== null || s.lengths !== null) throw new Error('Invalid source summary');
+    }
+    if (splits.reduce((n, k) => n + r.splits[k].count, r.quarantined) !== r.source_count)
+      throw new Error('Source counts differ');
+    return r;
+  }
   if (!exact(r, ['schema_version', 'kind', 'dataset_version', 'manifest_sha256', 'generated_at',
     'isolation', 'quarantined', 'splits']) || r.schema_version !== '1.0.0'
     || !['real', 'fixture'].includes(kind) || r.kind !== kind
@@ -44,14 +62,17 @@ export function renderPartitions(receipt, kind, selected = 'train', dimension = 
     bar(r.splits[k].count, total) + '%" title="' + k + '"></div>').join('');
   const s = r.splits[selected];
   return '<section><h2>Partition overview</h2><p class="muted">' + r.dataset_version +
-    ' · ' + total + ' records · ' + r.generated_at + '</p><div class="stack" role="img" aria-label="Partition sizes">' +
-    stack + '</div><div class="partition-tabs">' + buttons + '</div></section>' +
+    ' · ' + total + (r.basis === 'source_candidates' ? ' source candidates after quarantine' : ' records') + ' · ' + r.generated_at + '</p><div class="stack" role="img" aria-label="Partition sizes">' +
+    stack + '</div><div class="partition-tabs">' + buttons + '</div>' +
+    (r.basis === 'source_candidates' ? '<p class="muted">Frozen source allocation: ' + r.source_count +
+      ' before quarantine. These counts do not represent translated training pairs.</p>' : '') + '</section>' +
     '<section><h2>' + selected + ' distribution</h2>' +
     (selected === 'test' ? '<p class="badge">Sealed test · aggregate statistics only</p>' : '') +
     '<div class="partition-tabs">' + ['lengths', 'origins'].map(k =>
       '<button type="button" data-dimension="' + k + '" aria-pressed="' + (k === dimension) + '">' +
       (k === 'lengths' ? 'Word length' : 'Origin') + '</button>').join('') + '</div>' +
-    chart(s[dimension], dimension === 'lengths' ? lengths : origins, s.count) + '</section>' +
+    (s[dimension] === null ? '<p class="muted">This dimension is unavailable in assignment metadata.</p>'
+      : chart(s[dimension], dimension === 'lengths' ? lengths : origins, s.count)) + '</section>' +
     '<section><h2>Isolation</h2><p class="badge">Recorded status · ' + r.isolation +
     '</p><p class="muted">Quarantined records: ' + r.quarantined +
     '. Manifest SHA-256: <code>' + r.manifest_sha256 + '</code></p>' +
