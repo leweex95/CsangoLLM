@@ -114,7 +114,7 @@ def execute(snapshot: Path, output: Path, planned: dict, devices: list[int]) -> 
             command = [
                 sys.executable,
                 "-m",
-                "csango_llm.training.qlora",
+                "csango_llm.training.research_qlora",
                 "--mode",
                 "research",
                 "--manifest",
