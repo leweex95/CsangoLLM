@@ -35,3 +35,21 @@ Both histograms must sum to the partition count. Isolation status must come
 from a separate split audit. This UI cannot establish independence itself.
 Keep all source text, identifiers, private manifests and sealed test examples
 out of these files. Real receipts remain local unless distribution is authorized.
+
+
+### Frozen B07 source summaries
+
+The local producer accepts only the frozen assignment, manifest, duplicate
+audit and quarantine metadata. It checks their pinned hashes, group isolation
+and cross-split review quarantine. It never opens transcript payloads.
+Run from the repository root with PYTHONPATH=src.
+
+    python -m csango_llm.dataset_summary --assignments PATH --manifest PATH --audit PATH --quarantine PATH --manifest-sha256 HASH --quarantine-sha256 HASH --output NEW_PATH
+
+Schema 1.1 identifies source candidates separately from translation pairs.
+Split counts exclude quarantined records. Length and origin are unavailable
+because the assignment metadata does not contain them. The verified isolation
+status covers recorded groups and duplicate rules only, and cannot establish
+speaker identity across interviews or semantic independence. The output
+contains aggregates only. Review permissions before copying it into
+partitions.json; real data remains local unless distribution is authorized.
