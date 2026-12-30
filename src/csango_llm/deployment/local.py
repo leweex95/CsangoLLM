@@ -44,6 +44,7 @@ def package(root: Path, run: Path, decision: Path | None, *, bootstrap: bool = F
         if (root / "champion.json").exists() or decision is not None:
             raise ValueError("bootstrap requires an empty champion")
         decision_hash = None
+        expected_champion = None
     else:
         if decision is None or not decision.resolve().is_relative_to(root):
             raise ValueError("private promotion decision required")
@@ -55,6 +56,7 @@ def package(root: Path, run: Path, decision: Path | None, *, bootstrap: bool = F
         if receipt["champion"] != previous["model_identity"]:
             raise ValueError("decision compared a different champion")
         decision_hash = sha(decision)
+        expected_champion = receipt["champion"]
     inventory = report["export_sha256"]
     if (
         not inventory
@@ -74,6 +76,7 @@ def package(root: Path, run: Path, decision: Path | None, *, bootstrap: bool = F
         "adapter_sha256": inventory,
         "runtime": report["versions"],
         "decision_sha256": decision_hash,
+        "expected_champion": expected_champion,
     }
     encoded = json.dumps(manifest, sort_keys=True, allow_nan=False).encode()
     release = hashlib.sha256(encoded).hexdigest()
@@ -167,11 +170,14 @@ class Champion:
 
     def activate(self, release: str) -> dict:
         with self.lock:
-            manifest(self.root, release)
+            info = manifest(self.root, release)
             if release == self.release:
                 return {"status": "unchanged", "release": release, "previous": self.previous}
             old = self.release
             try:
+                current = manifest(self.root, old)["model_identity"] if old else None
+                if release != self.previous and info["expected_champion"] != current:
+                    raise ValueError("champion changed after selection")
                 candidate = self.factory(self.root, release)
                 self.smoke(candidate)
                 atomic(self.root / "champion.json", {"release": release, "previous": old})

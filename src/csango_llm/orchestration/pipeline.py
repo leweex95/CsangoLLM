@@ -1,0 +1,108 @@
+"""Run the private training, evaluation and local promotion pipeline."""
+
+import argparse
+import gc
+import json
+import os
+import uuid
+from pathlib import Path
+
+from csango_llm.deployment.local import atomic, manifest, package
+from csango_llm.deployment.release_summary import summary
+from csango_llm.drift.decision import decide
+from csango_llm.orchestration.runner import execute, plan
+from csango_llm.selection.gpu_inference import GpuInference
+from csango_llm.selection.promotion import collect, compare
+
+
+def run_pipeline(
+    snapshot: Path,
+    output: Path,
+    root: Path,
+    protocol: dict,
+    policy: dict,
+    preset: str,
+    devices: list[int],
+    drift: dict | None = None,
+) -> dict:
+    root = root.resolve()
+    if not output.resolve().is_relative_to(root):
+        raise ValueError("run output must be within deployment storage")
+    pointer = json.loads((root / "champion.json").read_bytes())
+    champion = manifest(root, pointer["release"])
+    planned = plan(snapshot, preset)
+    if not devices:
+        raise ValueError("at least one CUDA device required")
+    if drift is None:
+        snapshot_bytes = (
+            (snapshot / "manifest.json").read_bytes(),
+            (snapshot / "train.jsonl").read_bytes(),
+        )
+        drift = decide(snapshot_bytes, snapshot_bytes)
+    planned["drift_decision"] = drift
+    if planned["dataset"]["validation_count"] == 0:
+        raise ValueError("paired validation required for the continuous pipeline")
+    execute(snapshot, output, planned, devices)
+    atomic(output / "evaluation-policy.json", {"protocol": protocol, "policy": policy})
+    import torch  # pyright: ignore[reportMissingImports]
+
+    def evaluate(path: Path) -> dict:
+        model = GpuInference(path, devices[0])
+        try:
+            return collect(snapshot, model.identity, protocol, model)
+        finally:
+            del model
+            gc.collect()
+            torch.cuda.empty_cache()
+
+    base = evaluate(root / champion["run"])
+    candidates = []
+    runs = {}
+    for candidate in planned["candidates"]:
+        path = output / candidate["name"]
+        envelope = evaluate(path)
+        candidates.append(envelope)
+        runs[envelope["model_identity"]] = path
+    decision = compare(snapshot, base, candidates, policy)
+    decision_path = output / "selection.json"
+    atomic(decision_path, decision)
+    atomic(output / "drift.json", drift)
+    atomic(output / "stakeholder-summary.json", summary(decision, drift, None))
+    result = {"decision": decision["decision"], "selection": decision_path.name}
+    if decision["selected"]:
+        release = package(root, runs[decision["selected"]], decision_path)
+        queue = root / "requests"
+        queue.mkdir(exist_ok=True)
+        request = queue / (uuid.uuid4().hex + ".request.json")
+        atomic(request, {"action": "activate", "release": release})
+        result.update({"release": release, "request": request.name})
+    atomic(output / "pipeline-result.json", result)
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("snapshot", "output", "root", "protocol", "policy"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--preset", choices=("small", "standard", "comparison"), default="small")
+    parser.add_argument("--devices", default="0")
+    args = parser.parse_args()
+    private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
+    if any(
+        not p.resolve().is_relative_to(private)
+        for p in (args.snapshot, args.output, args.root, args.protocol, args.policy)
+    ):
+        parser.error("all paths must be within private research storage")
+    run_pipeline(
+        args.snapshot,
+        args.output,
+        args.root,
+        json.loads(args.protocol.read_bytes()),
+        json.loads(args.policy.read_bytes()),
+        args.preset,
+        [int(d) for d in args.devices.split(",")],
+    )
+
+
+if __name__ == "__main__":
+    main()
