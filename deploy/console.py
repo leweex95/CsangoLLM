@@ -57,8 +57,6 @@ class Jobs:
             if key not in config:
                 raise ValueError("private pipeline configuration missing")
         selected = Path(snapshot or config["snapshot"])
-        if not (Path(config["root"]) / "champion.json").exists():
-            raise ValueError("local champion must be bootstrapped")
         if not plan(selected, "models:" + models)["dataset"]["validation_count"]:
             raise ValueError("paired validation required")
         with self.lock:
@@ -212,7 +210,6 @@ class Automation:
             and not job["running"]
             and not state.get("running_job")
             and state.get("attempted") != str(current.resolve())
-            and (root / "champion.json").exists()
         ):
             decision = root / ("drift-" + uuid.uuid4().hex + ".json")
             atomic(decision, receipt)
@@ -240,11 +237,8 @@ class Automation:
                     ident, choice = pending
                     if self.jobs.status()["running"] or state.get("running_job"):
                         self.status["workflow"] = "waiting for current job"
-                    elif (
-                        not (root / "champion.json").exists()
-                        or not plan(current, choice)["dataset"]["validation_count"]
-                    ):
-                        self.status["workflow"] = "waiting for paired validation and champion"
+                    elif not plan(current, choice)["dataset"]["validation_count"]:
+                        self.status["workflow"] = "waiting for paired validation"
                     else:
                         models = ",".join(c["name"] for c in configurations(choice))
                         started = self.jobs.start(config, models, self.project, current)
@@ -395,7 +389,6 @@ def main():
                         "configured": bool(
                             counts
                             and counts.get("validation", 0) > 0
-                            and champion
                             and config.get("protocol")
                             and config.get("policy")
                         ),
