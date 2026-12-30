@@ -98,10 +98,13 @@ class AttestedSubstitution:
                             or not annotation["review_ref"].strip()
                             or any(annotation.get(k) != slot[k] for k in SLOT_MATCH)):
                         continue
-                    form = {"hu": annotation.get("hu"), "cs": annotation.get("cs")}
+                    hu_form, cs_form = annotation.get("hu"), annotation.get("cs")
+                    if (not isinstance(hu_form, str) or not isinstance(cs_form, str)
+                            or not hu_form.isalpha() or not cs_form.isalpha()):
+                        continue
+                    form = {"hu": hu_form, "cs": cs_form}
                     if (form not in entry.get("forms", ())
-                            or any(not isinstance(v, str) or not v.isalpha() for v in form.values())
-                            or (form["hu"].casefold(), form["cs"].casefold())
+                            or (hu_form.casefold(), cs_form.casefold())
                             == (old_hu.casefold(), old_cs.casefold())):
                         continue
                     hu = template["hu"].replace("{slot}", form["hu"])
