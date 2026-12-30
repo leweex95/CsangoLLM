@@ -100,7 +100,8 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--origin", action="append", default=[])
     parser.add_argument("--telemetry-receipt", type=Path, help="Local aggregate JSON receipt")
-    parser.add_argument("--telemetry-interval", type=float, default=10, help="Seconds between writes")
+    parser.add_argument("--telemetry-interval", type=float, default=10,
+                        help="Seconds between writes")
     args = parser.parse_args()
     telemetry = (RuntimeTelemetry(args.telemetry_receipt, args.telemetry_interval)
                  if args.telemetry_receipt else None)
