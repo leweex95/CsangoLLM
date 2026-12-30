@@ -37,3 +37,7 @@ Fixture creation and the focused tests run on CPU. The QLoRA smoke command in th
 ## Open work
 
 B08 needs reviewed pairs and action-specific rights. E01's quality gate, E03's real benchmark, E05's validation run, E09's mixed training and E10's comparison remain open. F07 and G04 require final acceptance. No native-level quality, model release or public deployment is claimed. Final results and cost accounting will be updated from actual receipts.
+
+## Current integration status
+
+The owner reports personal noncommercial local MoMa research permission. B05 has 12 provisional pairs from 15 owner decisions, with no independent validation or release approval. E03 has a fixture-tested frozen reader and model-view preflight; real benchmark execution remains gated on reviewed B08 data. E10 and F07 remain open.

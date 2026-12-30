@@ -15,3 +15,7 @@ The current integrated receipts do not establish an approved authentic paired re
 [C04](work-packages/C04.md) provides 218 Hungarian concepts in eight domains. These are source concepts with unknown target attestation. Proposed Romanian-derived or other forms require independent linguistic review. [D06](work-packages/D06.md) provides conservative screening and an independent collision-check interface. No automatic score establishes speaker acceptance.
 
 No corpus text, speaker identifiers or private assignment files are included here. Release requires rights clearance, review and immutable manifests.
+
+## Current integration status
+
+The owner reports personal noncommercial local MoMa research permission. B05 has 12 provisional pairs from 15 owner decisions, with no independent validation or release approval. E03 has a fixture-tested frozen reader and model-view preflight; real benchmark execution remains gated on reviewed B08 data. E10 and F07 remain open.
