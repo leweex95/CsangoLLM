@@ -8,7 +8,7 @@ from csango_llm.training.research_qlora import messages, sha256
 
 
 class GpuInference:
-    def __init__(self, run: Path):
+    def __init__(self, run: Path, device: int = 0):
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -34,6 +34,9 @@ class GpuInference:
 
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA required")
+        if device < 0 or device >= torch.cuda.device_count():
+            raise ValueError("CUDA device unavailable")
+        self.device = device
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(
             config["model_id"],
@@ -52,7 +55,7 @@ class GpuInference:
             revision=config["revision"],
             local_files_only=True,
             quantization_config=quant,
-            device_map={"": 0},
+            device_map={"": device},
             torch_dtype=torch.float16,
             trust_remote_code=False,
         )
@@ -70,7 +73,7 @@ class GpuInference:
             add_generation_prompt=True,
             enable_thinking=False,
             return_tensors="pt",
-        ).to("cuda:0")
+        ).to(f"cuda:{self.device}")
         with self.torch.inference_mode():
             output = self.model.generate(inputs, **decoding)
         return self.tokenizer.decode(
