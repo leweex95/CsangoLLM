@@ -14,7 +14,8 @@ Reuse compatible worker chats after acceptance to reduce repeated context. Keep 
 ## Files
 - [MASTER.md](MASTER.md): shared scope, rights, data-split, Vuyko transfer, evaluation, execution and cost rules. Standalone WP files embed this text.
 - [00-COORDINATOR.md](work-packages/00-COORDINATOR.md): launch sequence, deadlines and return checklist; not an implementation task.
-- [A01–G04 work packages](work-packages/): 47 assignments; not a requirement for 46 PRs or simultaneous workers.
+- [A01–H07 work packages](work-packages/): 54 assignments; not a requirement for 46 PRs or simultaneous workers.
+- Continuous improvement extension, in dependency order: [H01](work-packages/H01-versioned-paired-dataset-releases.md), [H02](work-packages/H02-data-drift-and-retraining-decisions.md), [H03](work-packages/H03-gpu-training-orchestration.md), [H04](work-packages/H04-shared-evaluation-and-champion-selection.md), [H05](work-packages/H05-local-deployment-and-rollback.md), [H06](work-packages/H06-stakeholder-release-and-monitoring.md), [H07](work-packages/H07-continuous-improvement-acceptance.md).
 - [Prompt index](../../csango-llm-luna-prompts.md): links to current canonical prompts. The original consolidated pack remains in Git history.
 
 ## Status tracking
