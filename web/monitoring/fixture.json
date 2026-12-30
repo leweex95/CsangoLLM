@@ -1,0 +1,74 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-27T12:00:00Z",
+    "run_id": "fixture-1",
+    "run_kind": "fixture",
+    "model_id": "base",
+    "dataset_version": "fixture-v1",
+    "split": "validation",
+    "sample_count": 20,
+    "failures": 1,
+    "latency_ms": 112,
+    "metrics": {
+      "chrF++": 41,
+      "TER": 61
+    },
+    "deltas": {},
+    "alerts": [],
+    "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-28T12:00:00Z",
+    "run_id": "fixture-2",
+    "run_kind": "fixture",
+    "model_id": "base",
+    "dataset_version": "fixture-v1",
+    "split": "validation",
+    "sample_count": 20,
+    "failures": 0,
+    "latency_ms": 108,
+    "metrics": {
+      "chrF++": 43,
+      "TER": 59
+    },
+    "deltas": {
+      "chrF++": 2,
+      "TER": -2
+    },
+    "alerts": [],
+    "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  {
+    "schema_version": "1.0.0",
+    "generated_at": "2026-12-29T12:00:00Z",
+    "run_id": "fixture-3",
+    "run_kind": "fixture",
+    "model_id": "base",
+    "dataset_version": "fixture-v1",
+    "split": "validation",
+    "sample_count": 20,
+    "failures": 2,
+    "latency_ms": 131,
+    "metrics": {
+      "chrF++": 40,
+      "TER": 63
+    },
+    "deltas": {
+      "chrF++": -3,
+      "TER": 4
+    },
+    "alerts": [
+      {
+        "metric": "chrF++",
+        "severity": "warning",
+        "code": "regression"
+      }
+    ],
+    "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "model_config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+]
