@@ -28,7 +28,8 @@ def fixture(split="validation"):
         k: {"value": "allowed", "evidence": "fixture", "evidence_date": "2026-01-01"}
         for k in ("store", "train", "evaluate")
     }}
-    return [label], [candidate], [assignment], {"excluded_ids": ["other"], "assignment_sha256": ""}, registry
+    quarantine = {"excluded_ids": ["other"], "assignment_sha256": ""}
+    return [label], [candidate], [assignment], quarantine, registry
 
 
 def test_auto_accept_preserves_weak_uncertainty_and_split():
