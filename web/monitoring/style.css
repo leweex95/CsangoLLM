@@ -27,3 +27,8 @@ table { width: 100%; border-collapse: collapse; font-size: .9rem; white-space: n
 th, td { padding: .5rem; text-align: left; border-bottom: 1px solid #29374a; }
 footer { margin-top: 1.5rem; }
 :focus-visible { outline: 2px solid #7de3ca; outline-offset: 3px; }
+
+.runtime-live { color: #7de3ca; }
+.runtime-stale, .runtime-degraded, .runtime-clock-mismatch { color: #ffcb82; }
+.runtime-stopped { color: #a7b6cb; }
+#runtime-results { min-height: 3rem; }
