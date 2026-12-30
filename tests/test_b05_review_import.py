@@ -64,13 +64,18 @@ class ReviewImportTests(unittest.TestCase):
             {"hu": "Synthetic.", "ambiguous": False},
             {"fidelity": "pass", "completeness": "pass", "dialect": "pass"},
         ]) as complete:
-            result = assess(row, 1)
+            result = assess(row, 1, moma_editorial_brackets=True)
         self.assertEqual(result["status"], "machine_reviewed")
         self.assertNotIn("editorial", complete.call_args_list[0].args[1])
         self.assertEqual(row["cs_raw"], "MOCK [editorial]")
-        row["source_id"] = "unknown"
         with patch("csango_llm.data.processing.pairs.complete") as complete:
             self.assertEqual(assess(row, 1)["reason"], "unverified_brackets")
+            complete.assert_not_called()
+        row["source_id"] = "unknown"
+        with patch("csango_llm.data.processing.pairs.complete") as complete:
+            self.assertEqual(
+                assess(row, 1, moma_editorial_brackets=True)["reason"], "unverified_brackets"
+            )
             complete.assert_not_called()
 
     def test_rejects_unverified_hungarian_brackets(self):
