@@ -94,7 +94,8 @@ def main() -> None:
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
     private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
-    if any(not p.resolve().is_relative_to(private) for p in (args.snapshot, args.root, args.output)):
+    paths = (args.snapshot, args.root, args.output)
+    if any(not p.resolve().is_relative_to(private) for p in paths):
         parser.error("all paths must be within private research storage")
     envelope = build_envelope(args.snapshot, args.root)
     with args.output.open("x", encoding="utf-8") as stream:
