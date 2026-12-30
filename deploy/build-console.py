@@ -2,7 +2,6 @@
 
 import argparse
 import shutil
-import subprocess
 from pathlib import Path
 
 
@@ -21,13 +20,22 @@ def build(project: Path, studio: Path, output: Path) -> None:
     (output / "data").mkdir(exist_ok=True)
     for name in ("lexicon.json", "annotations.json"):
         shutil.copy2(studio / "data" / name, output / "data" / name)
-    subprocess.run(
-        ["node", str(project / "web/monitoring/build.mjs"), str(output / "lab/monitor")], check=True
-    )
-    subprocess.run(
-        ["node", str(project / "web/translator/build.mjs"), str(output / "lab/translator")],
-        check=True,
-    )
+    # Source builds are validated in CI. Copy their static files without
+    # starting Node in the Windows scheduled task.
+    for source, target, names in (
+        ("monitoring", "monitor", (
+            "index.html", "style.css", "app.js", "monitor.js", "runs.json", "fixture.json",
+            "partitions.html", "partitions.css", "partitions.js", "partitions-app.js",
+            "partitions.json", "partitions-fixture.json", "runtime.js", "runtime-app.js",
+            "usage.js", "usage.json", "continuous.html", "continuous.js", "continuous-app.js",
+            "continuous.json", "continuous-fixture.json",
+        )),
+        ("translator", "translator", ("index.html", "style.css", "app.js", "client.js")),
+    ):
+        destination = output / "lab" / target
+        destination.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            shutil.copy2(project / "web" / source / name, destination / name)
     target = output / "lab/console"
     target.mkdir(parents=True, exist_ok=True)
     for name in ("operations.html", "operations.js", "public-status.json"):
