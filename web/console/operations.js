@@ -4,7 +4,7 @@ const root = document.querySelector('#content');
 const descriptions = {
   models: ['Model registry','Versioned local champions and registry availability.'],
   training: ['Training control','Select candidate models for the next private training run.'],
-  data: ['Dataset releases','Compare labeled snapshot coverage with official local releases.']
+  data: ['Data monitoring','Inspect collection coverage, annotation revisions, frozen splits and official releases.']
 };
 const [title, description] = descriptions[view] || descriptions.models;
 document.querySelector('#title').textContent = title;
