@@ -16,7 +16,9 @@ def test_dry_run_never_starts_a_process(monkeypatch):
     result = chat_label_export.dry_run()
     assert result["live_available"] is False
     assert result["mode"] == "synthetic_dry_run"
-    assert chat_label_export.SYNTHETIC_TEXT in result["prompt"]
+    prompt = result["prompt"]
+    assert isinstance(prompt, str)
+    assert chat_label_export.SYNTHETIC_TEXT in prompt
 
 
 def test_export_is_exclusive_and_confined(tmp_path):
