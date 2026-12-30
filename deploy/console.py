@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from csango_llm.data.releases.official import release_dataset
+from csango_llm.deployment import atlas_local
 from csango_llm.deployment.local import atomic
 from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
@@ -292,6 +293,9 @@ def main():
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
+            if urlparse(self.path).path == "/api/health":
+                self.send_header("Access-Control-Allow-Origin", "https://leweex95.github.io")
+                self.send_header("Vary", "Origin")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
@@ -306,6 +310,25 @@ def main():
             path = urlparse(self.path).path
             if path == "/api/session":
                 self.reply(200, {"token": token})
+            elif path == "/api/atlas":
+                try:
+                    self.reply(200, atlas_local.view(config))
+                except (OSError, ValueError, KeyError):
+                    self.reply(503, {"error": "private annotation data unavailable"})
+            elif path == "/api/profile":
+                try:
+                    self.reply(200, atlas_local.profile(config))
+                except (OSError, ValueError, KeyError):
+                    self.reply(503, {"error": "private profile unavailable"})
+            elif path == "/api/health":
+                try:
+                    with urllib.request.urlopen(
+                        "http://127.0.0.1:5000/health", timeout=1
+                    ) as response:
+                        healthy = response.status == 200
+                except OSError:
+                    healthy = False
+                self.reply(200, {"console": True, "mlflow": healthy})
             elif path == "/lab/monitor/continuous.json":
                 try:
                     self.reply(200, continuous_receipt(config))
@@ -433,7 +456,9 @@ def main():
                 if not 0 < size <= 32 * 1024 * 1024:
                     raise ValueError("invalid request size")
                 body = json.loads(self.rfile.read(size))
-                if self.path == "/api/train":
+                if self.path == "/api/atlas/save":
+                    result = atlas_local.save(config, body["changes"])
+                elif self.path == "/api/train":
                     result = jobs.start(config, body["models"], project, latest_snapshot(config))
                 elif self.path == "/api/datasets/assignments":
                     ids = body["ids"]

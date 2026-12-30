@@ -33,6 +33,46 @@ function splitChart(parent, title, counts) {
   }
   parent.append(chart,detail);
 }
+function profileView(p) {
+  root.append(element('h2','Collection coverage'));
+  root.append(element('p',p.scope+' · verified '+p.verified));
+  const cards=element('section',''); cards.className='cards';
+  for (const [label,value] of [['Utterances',p.utterances],['Words',p.words],['Median words / utterance',p.median_words]]) {
+    const card=element('article',''); card.append(element('span',label),element('strong',value.toLocaleString())); cards.append(card);
+  }
+  root.append(cards,element('h2','Collection locations'));
+  const table=document.createElement('table');
+  const head=document.createElement('tr'); for (const label of ['Location','Utterances','Words']) head.append(element('th',label));
+  table.append(head);
+  for(const s of p.settlements) { const row=document.createElement('tr');
+    for(const v of [s.name,s.utterances,s.words]) row.append(element('td',String(v))); table.append(row); }
+  root.append(table,element('p',p.word_method+'. Counts cover the acquired layer only.'));
+  root.append(element('h2','Annotation status'));
+  root.append(element('p',p.annotation.reviewed+' reviewed of '+p.annotation.total+' annotation entries · '+p.annotation.training_queue+' available in the training queue'));
+  root.append(element('p','Last revision · '+(p.annotation.last_revised || 'No revision recorded')));
+  const tags=element('section',''); tags.className='cards';
+  for(const [key,n] of Object.entries(p.annotation.tags)) {
+    const card=element('article',''); card.append(element('span',key.replaceAll('_',' ')),element('strong',String(n))); tags.append(card);
+  }
+  root.append(tags);
+}
+async function loadProfile() {
+  const response=await fetch(local?'/api/profile':'data-profile.json',{cache:'no-store'});
+  if(response.ok) profileView(await response.json());
+  else root.append(element('p','Collection profile unavailable.'));
+}
+function healthProbe() {
+  const status=element('p','Local service status has not been checked.'); status.setAttribute('role','status');
+  const button=element('button','Check local MLflow connection'); button.type='button';
+  button.onclick=async()=>{
+    status.textContent='Checking local console…';
+    try {const response=await fetch('http://127.0.0.1:18770/api/health',{signal:AbortSignal.timeout(4000)});
+      if(!response.ok) throw Error(); const h=await response.json();
+      status.textContent=h.mlflow?'Local console connected · MLflow healthy':'Local console connected · MLflow unavailable';
+    } catch { status.textContent='Local console unreachable or browser access denied. Open http://127.0.0.1:18770/ on the host PC.'; }
+  };
+  root.append(button,status);
+}
 async function post(path, body) {
   const session = await (await fetch('/api/session')).json();
   const response = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',
@@ -49,6 +89,7 @@ async function render() {
       const s=await response.json();
       root.append(element('p','Public aggregate snapshot · '+s.verified));
       if(view==='data') {
+        await loadProfile();
         splitChart(root,'Paired snapshot · '+s.snapshot_version,s.snapshot_counts);
         root.append(element('p',s.current_official ? 'Official release verified.' : 'No matching official release receipt.'));
         splitChart(root,'Frozen source allocation',s.frozen_source_allocation);
@@ -61,7 +102,7 @@ async function render() {
         root.append(element('h2','Synthetic GPU smoke runs'));
         for(const m of s.gpu_smoke) root.append(element('p',m.model+' · '+m.seconds+' s · similarity '+m.similarity));
         root.append(element('p','Synthetic Hungarian paraphrases. These scores do not measure Csángó translation.'));
-      } else root.append(element('p','The private local console connects to the MLflow registry.'));
+      } else { root.append(element('h2','MLflow connection')); healthProbe(); }
       root.append(element('p','Live operations are available in the private local console.'));
     } catch { root.append(element('p','Public aggregate snapshot unavailable.')); }
     return;
@@ -71,12 +112,14 @@ async function render() {
     if(!r.ok) throw Error('Unavailable');
     const s=await r.json();
     if(view==='models') {
+      root.append(element('h2','MLflow connection')); healthProbe();
       root.append(element('p',s.mlflow ? 'MLflow connected' : 'MLflow unavailable'));
       if(s.mlflow) { const a=element('a','Open local MLflow registry'); a.href='http://127.0.0.1:5000'; a.target='_blank'; a.rel='noopener'; root.append(a); }
       root.append(element('p',s.champion ? 'Champion release · '+s.champion : 'No local champion registered.'));
       root.append(element('p','Registry mirror · '+s.automation.registry));
       root.append(element('p','Local serving · '+s.serving));
     } else if(view==='data') {
+      await loadProfile();
       splitChart(root,'Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts);
       root.append(element('p',s.current_official ? 'Current snapshot is an official local release.'
         : 'Current snapshot has no matching official release receipt.'));
