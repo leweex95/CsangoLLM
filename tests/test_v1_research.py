@@ -6,19 +6,45 @@ from csango_llm.data.processing.v1_research import anchor, model_text, prepare
 
 
 def fixture():
-    studio = {"lexicon": [{"id": "c1", "source": "alma"}],
-              "entries": {"c1": {"status": "reviewed", "tags": [],
-                                 "translation": "alma", "review_basis": "bulk"}}}
-    candidate = {"id": "c1", "record_id": "r1", "group_id": "g1", "split": "train",
-                 "document_group": "d1", "speaker_group": "s1", "source_id": "moma",
-                 "rights_ref": "moma", "source_locator": "fixture:1", "lineage": [],
-                 "cs_text": "alma"}
-    assignment = {k: candidate[k] for k in ("group_id", "document_group", "speaker_group",
-                                              "source_id", "rights_ref", "source_locator", "split")}
+    studio = {
+        "lexicon": [{"id": "c1", "source": "alma"}],
+        "entries": {
+            "c1": {"status": "reviewed", "tags": [], "translation": "alma", "review_basis": "bulk"}
+        },
+    }
+    candidate = {
+        "id": "c1",
+        "record_id": "r1",
+        "group_id": "g1",
+        "split": "train",
+        "document_group": "d1",
+        "speaker_group": "s1",
+        "source_id": "moma",
+        "rights_ref": "moma",
+        "source_locator": "fixture:1",
+        "lineage": [],
+        "cs_text": "alma",
+    }
+    assignment = {
+        k: candidate[k]
+        for k in (
+            "group_id",
+            "document_group",
+            "speaker_group",
+            "source_id",
+            "rights_ref",
+            "source_locator",
+            "split",
+        )
+    }
     assignment["id"] = "r1"
-    registry = {"id": "moma", "rights": {k: {"value": "allowed", "evidence": "fixture",
-                                             "evidence_date": "2026-01-01"}
-                                         for k in ("store", "train")}}
+    registry = {
+        "id": "moma",
+        "rights": {
+            k: {"value": "allowed", "evidence": "fixture", "evidence_date": "2026-01-01"}
+            for k in ("store", "train")
+        },
+    }
     return studio, [candidate], [assignment], {"excluded_ids": ["other"]}, registry
 
 
@@ -60,4 +86,3 @@ class ResearchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
