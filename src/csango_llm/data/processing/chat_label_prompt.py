@@ -26,6 +26,8 @@ def build_prompt(clean_text: str) -> str:
     """Use only the clean utterance, never provenance or identifying metadata."""
     if not isinstance(clean_text, str) or not clean_text.strip():
         raise ValueError("nonempty clean text required")
+    if "[" in clean_text or "]" in clean_text:
+        raise ValueError("bracketed text is not eligible for external processing")
     payload = json.dumps(clean_text.strip(), ensure_ascii=False)
     return (
         "Translate the Northern Csángó utterance into standard Hungarian. "
