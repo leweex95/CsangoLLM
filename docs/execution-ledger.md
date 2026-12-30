@@ -27,8 +27,8 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | C04 | A02 | PASS #21 squash; 218 self-authored concepts |
 | C05 | A02, C04 | PARTIAL #30; 13 low-confidence candidates, 205 unknown; source rights review |
 | C06 | B03 approved or B06 train-safe | Waiting on dependencies or implementation |
-| C07 | C04, C05; C06/B06 preferred | Waiting on dependencies or implementation |
-| C08 | C07, upstream evidence | Waiting on dependencies or implementation |
+| C07 | C04, C05; C06/B06 preferred | PARTIAL #55 merged; 27 hypothetical proposals, 191 unknown, zero attested |
+| C08 | C07, upstream evidence | Ready for bounded quality-gate implementation; no training clearance inferred |
 | D01 | A02, A03 | PASS fixture framework #29 squash |
 | D02 | A02, B08 train | Waiting on dependencies or implementation |
 | D03 | D01, D02, B06, D06 | Waiting on dependencies or implementation |
@@ -39,7 +39,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | E01 | — | PARTIAL #40 merged comparison harness; Qwen provisional 22/30, full gate failed |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
 | E03 | B08, E02 | PARTIAL #49/#51 merged frozen reader and model-view guard; real B08 pending |
-| E04 | E03, E02, approved provider and rights | Waiting on dependencies or implementation |
+| E04 | E03, E02, approved provider and rights | BLOCKED live; #54 merged fixture adapter, no authorized provider or real benchmark |
 | E05 | E01, E03, E02 | PARTIAL #32 merged provider and preflight; real benchmark and E01 gate pending |
 | E06 | A02, E01 provisional | PASS infrastructure #20 squash; GPU-tested runner |
 | E07 | E06, E01, free GPU | PASS synthetic T4 smoke evidence #26 squash; full training gated |
@@ -158,3 +158,14 @@ The first synchronized integration run exposed an E03 empty-placeholder regressi
 B05 produced ten additional Qwen local proposals for the remaining training candidates. Their measured generation time totaled 85.953 seconds, excluding startup and verification. All ten remain model-proposed, independently unvalidated and unreleased. The prior 12 owner-provisional pairs remain separate. No private text was transferred.
 
 C05's bounded public reference-cache expansion now covers 27 of 218 concepts across eight domains, with 191 unknown. All are low-confidence candidates. The local join SHA-256 is `29896760b7d629715b98b02454d98ed15e19634ba22389417bfb72d614909fa4`.
+
+## Reconciliation after #52
+
+[PR #53](https://github.com/leweex95/CsangoLLM/pull/53) merged at `bb5ec19b251306f08de09b628a5a129ff6c18e73` after [exact-head CI](https://github.com/leweex95/CsangoLLM/actions/runs/52713092907). Its [master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52713247626) passed.
+
+| PR | Disposition | Reviewed head | Exact-head CI | Squash | Remaining gate |
+|---|---|---|---|---|---|
+| [#54](https://github.com/leweex95/CsangoLLM/pull/54) | E04 fixture, merged | `41b8f0a3d2341cca2641870ab3399d86ff66bf7d` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52714295322) | `e234e3173a9acde201d6fee9fb5ab753e0fefe93` | Live GPT route, rights, budget and real E03 benchmark blocked |
+| [#55](https://github.com/leweex95/CsangoLLM/pull/55) | C07 partial, merged | `d4c4c77d86d390d6443c38a857d1356bbdea851e` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52714480888) | `1a80c6d34866918cb55631ec2f3da14e588b2b20` | 27 low-confidence proposals, 191 unknown, zero attested; C08 gate next |
+
+Both PRs were reviewed against master and their scopes are independent. C08 may assess proposals without granting training permission. E01 CPU comparison is in progress; the Qwen development review was unblinded and remains provisional.
