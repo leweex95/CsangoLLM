@@ -9,6 +9,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, Protocol
 
+from csango_llm.data.processing.normalize import model_text
 from csango_llm.evaluation.runner import ModelConfig, scores
 from csango_llm.training.qlora import Config, messages
 
@@ -123,7 +124,7 @@ class OpenBaseProvider:
             raise ValueError("decoding differs from provider configuration")
         if not prompt.strip():
             raise ValueError("empty input")
-        return self.engine.predict(prompt)
+        return self.engine.predict(model_text(prompt))
 
     def __call__(self, prompt: str, config: ModelConfig, /) -> str:
         return self.predict(prompt, config).text
@@ -170,6 +171,9 @@ def benchmark_validation(
     rows = open_split(directory, frozen, expected_sha256, "validation")
     if not rows:
         raise ValueError("empty validation split")
+    for row in rows:
+        model_text(row["hu"])
+        model_text(row["cs_text"])
     cfg = ModelConfig(BASE_MODEL, BASE_REVISION, None, "{source}", decoding, provider.config.seed)
     records: list[dict[str, Any]] = []
     hypotheses: list[str] = []
@@ -179,7 +183,7 @@ def benchmark_validation(
             failure = None
             try:
                 prediction = provider.predict(row["hu"], cfg)
-                text = prediction.text
+                text = model_text(prediction.text)
                 generated_tokens = prediction.generated_tokens
                 latency = prediction.latency_ms
                 if not text.strip():

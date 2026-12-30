@@ -129,3 +129,21 @@ def test_frozen_reader_integration(tmp_path):
     assert result["records"][0]["id"] == "v"
     with pytest.raises(ValueError, match="checksum"):
         benchmark_validation(tmp_path, frozen, "wrong", provider, tmp_path / "bad.json")
+
+
+def test_model_view_rejects_brackets_before_provider(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    frozen = {"protocol": {"base_model": BASE_MODEL, "base_revision": BASE_REVISION,
+              "prompt": "{source}", "seed": 42,
+              "decoding": {"do_sample": False, "max_new_tokens": 128}, "comparisons": ["base"]}}
+    rows = [{"id": "v", "group_id": "g", "hu": "source", "cs_text": "target [note]"}]
+    monkeypatch.setitem(sys.modules, "csango_llm.evaluation.benchmark",
+                        SimpleNamespace(open_split=lambda *args: rows))
+    provider = OpenBaseProvider(engine=FakeEngine())
+    with pytest.raises(ValueError, match="unverified_brackets"):
+        benchmark_validation(tmp_path, frozen, "trusted", provider, tmp_path / "out.json")
+    assert not (tmp_path / "out.json").exists()
+    with pytest.raises(ValueError, match="unverified_brackets"):
+        provider("source [note]", model_config())
