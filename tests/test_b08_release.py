@@ -95,6 +95,20 @@ def test_missing_source_quality_requires_hash_bound_review():
         "candidate": review | {"independently_validated": True},
     })
     assert not rows
+    linguist = review | {"review_type": "linguist", "qualification_ref": "fixture-qualification",
+                         "independently_validated": True,
+                         "independence_ref": "fixture-independence"}
+    rows, _ = audit(inputs, pins, source_reviews={"candidate": linguist})
+    assert len(rows) == 1
+    assert rows[0]["independently_validated"] is False
+    rows, _ = audit(inputs, pins, source_reviews={
+        "candidate": linguist | {"qualification_ref": ""},
+    })
+    assert not rows
+    rows, _ = audit(inputs, pins, source_reviews={
+        "candidate": linguist | {"independence_ref": ""},
+    })
+    assert not rows
 
 
 def test_quarantine_and_cross_split_group():
