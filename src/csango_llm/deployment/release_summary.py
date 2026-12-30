@@ -47,8 +47,11 @@ def summary(selection: dict, drift: dict | None, deployment: dict | None, *,
     status = deployment["status"] if deployment else "unavailable"
     if drift is not None and type(drift.get("retrain")) is not bool:
         raise ValueError("invalid drift decision")
-    if status not in ("active", "failed", "unchanged", "unavailable"):
+    if status not in ("active", "failed", "unchanged", "unavailable", "pending"):
         raise ValueError("invalid deployment status")
+    baseline_kind = selection.get("baseline_kind", "local_champion")
+    if baseline_kind not in ("local_champion", "unadapted_default"):
+        raise ValueError("invalid baseline kind")
     release = deployment.get("release") if deployment else None
     previous = deployment.get("previous") if deployment else None
     return {
@@ -64,7 +67,7 @@ def summary(selection: dict, drift: dict | None, deployment: dict | None, *,
         "latency_delta_ms": number(candidate["latency_delta_ms"]) if candidate else None,
         "trigger": trigger,
         "retrain": drift["retrain"] if drift is not None else None,
-        "baseline_kind": selection.get("baseline_kind", "local_champion"),
+        "baseline_kind": baseline_kind,
         "health": status,
         "release": identity(release) if release else None,
         "rollback": identity(previous) if previous else None,
