@@ -1,4 +1,3 @@
-import hashlib
 import json
 
 import pytest
@@ -20,10 +19,15 @@ def fixture():
 
 def test_disjoint_selection_and_quarantine():
     rows, prior, quarantine = fixture()
-    options = dict(prior_sha256=hashlib.sha256(prior).hexdigest(),
-                   quarantine_sha256=digest(quarantine), assignment_sha256="assignment", size=6)
-    selected, evidence = select_batch(rows, prior, quarantine, **options)
-    assert selected == select_batch(list(reversed(rows)), prior, quarantine, **options)[0]
+    selected, evidence = select_batch(
+        rows, prior, quarantine, prior_sha256=digest(prior),
+        quarantine_sha256=digest(quarantine), assignment_sha256="assignment", size=6,
+    )
+    reversed_selection, _ = select_batch(
+        list(reversed(rows)), prior, quarantine, prior_sha256=digest(prior),
+        quarantine_sha256=digest(quarantine), assignment_sha256="assignment", size=6,
+    )
+    assert selected == reversed_selection
     assert not {"id-0", "id-1"}.intersection(selected)
     assert len(set(selected)) == 6
     assert evidence["eligible_count"] == 13
@@ -31,12 +35,16 @@ def test_disjoint_selection_and_quarantine():
 
 def test_rejects_bad_evidence_and_nontrain():
     rows, prior, quarantine = fixture()
-    options = dict(prior_sha256=digest(prior), quarantine_sha256=digest(quarantine),
-                   assignment_sha256="assignment", size=6)
+    def select(prior_hash: str, assignment_hash: str):
+        return select_batch(
+            rows, prior, quarantine, prior_sha256=prior_hash,
+            quarantine_sha256=digest(quarantine), assignment_sha256=assignment_hash, size=6,
+        )
+
     with pytest.raises(ValueError):
-        select_batch(rows, prior, quarantine, **(options | {"prior_sha256": "wrong"}))
+        select("wrong", "assignment")
     with pytest.raises(ValueError):
-        select_batch(rows, prior, quarantine, **(options | {"assignment_sha256": "wrong"}))
+        select(digest(prior), "wrong")
     rows[2]["split"] = "test"
     with pytest.raises(ValueError):
-        select_batch(rows, prior, quarantine, **options)
+        select(digest(prior), "assignment")
