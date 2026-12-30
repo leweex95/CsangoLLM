@@ -91,6 +91,7 @@ class CpuAdapter:
 def main() -> None:
     from csango_llm.api.server import create_server
     from csango_llm.api.service import Service
+    from csango_llm.inference.telemetry import ObservedService, RuntimeTelemetry
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, type=Path)
@@ -98,18 +99,32 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--origin", action="append", default=[])
+    parser.add_argument("--telemetry-receipt", type=Path, help="Local aggregate JSON receipt")
+    parser.add_argument("--telemetry-interval", type=float, default=10, help="Seconds between writes")
     args = parser.parse_args()
+    telemetry = (RuntimeTelemetry(args.telemetry_receipt, args.telemetry_interval)
+                 if args.telemetry_receipt else None)
     provider = CpuAdapter(args.base, args.run, args.threads)
-    service = Service(provider, production=True, timeout=120, concurrency=1)
-    server = create_server(("127.0.0.1", args.port), service, origins=tuple(args.origin))
+    if telemetry:
+        service = ObservedService(provider, production=True, timeout=120, concurrency=1,
+                                  telemetry=telemetry)
+    else:
+        service = Service(provider, production=True, timeout=120, concurrency=1)
     try:
-        print(f"CPU LoRA API listening on http://127.0.0.1:{server.server_port}", flush=True)
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+        server = create_server(("127.0.0.1", args.port), service, origins=tuple(args.origin))
+        try:
+            if telemetry:
+                telemetry.start(service.ready)
+            print(f"CPU LoRA API listening on http://127.0.0.1:{server.server_port}", flush=True)
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
     finally:
-        server.server_close()
         service.close()
+        if telemetry:
+            telemetry.stop()
 
 
 if __name__ == "__main__":
