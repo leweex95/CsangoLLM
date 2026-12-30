@@ -33,6 +33,7 @@ def fixture() -> tuple[Any, Any, Any]:
                       "provenance_type": "attested", "quality_status": "accepted",
                       "forms": [{"hu": "gép", "cs": "masina"}], "lemma": "gép",
                       "gloss": "device", "evidence_ids": ["p"]}
+    del concept["normalization_version"]
     streams = {"mock": [candidate]}
     steward = {"steward_ref": "mock", "candidates_sha256": digest([candidate]),
                "results": {"a": "clear"}}
