@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory=$true)][string]$Quarantine,
     [Parameter(Mandatory=$true)][string]$Studio,
     [string]$Python = 'python',
+    [string]$GitHubActor = '',
     [switch]$AtLogon
 )
 $ErrorActionPreference = 'Stop'
@@ -34,6 +35,7 @@ if (!(Test-Path -LiteralPath $policy)) {
     policy = $policy
     models = 'qwen17,qwen4'
     devices = '0'
+    github_actor = $GitHubActor
 } | ConvertTo-Json | Set-Content -LiteralPath $config -Encoding UTF8
 if ($AtLogon) {
     $launcher = Join-Path $PSScriptRoot 'start-console.ps1'

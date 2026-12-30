@@ -1,5 +1,6 @@
-"""Offline inference for checksum-verified H03 adapter exports."""
+"""Offline inference for pinned base models and checksum-verified adapters."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -7,25 +8,12 @@ from pathlib import Path
 from csango_llm.training.research_qlora import messages, sha256
 
 
-class GpuInference:
-    def __init__(self, run: Path, device: int = 0):
+class BaseInference:
+    def __init__(self, config: dict, device: int = 0):
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
-        report = json.loads((run / "training_report.json").read_bytes())
-        config = report["identity"]["config"]
-        inventory = report["export_sha256"]
-        if (
-            not inventory
-            or not {"adapter_config.json", "adapter_model.safetensors"} <= inventory.keys()
-        ):
-            raise ValueError("adapter inventory required")
-        for name, expected in inventory.items():
-            path = (run / "adapter" / name).resolve()
-            if not path.is_relative_to((run / "adapter").resolve()) or sha256(path) != expected:
-                raise ValueError("adapter checksum differs")
         import torch  # pyright: ignore[reportMissingImports]
-        from peft import PeftModel  # pyright: ignore[reportMissingImports]
         from transformers import (  # pyright: ignore[reportMissingImports]
             AutoModelForCausalLM,
             AutoTokenizer,
@@ -36,8 +24,7 @@ class GpuInference:
             raise RuntimeError("CUDA required")
         if device < 0 or device >= torch.cuda.device_count():
             raise ValueError("CUDA device unavailable")
-        self.device = device
-        self.torch = torch
+        self.device, self.torch = device, torch
         self.tokenizer = AutoTokenizer.from_pretrained(
             config["model_id"],
             revision=config["revision"],
@@ -50,7 +37,7 @@ class GpuInference:
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.float16,
         )
-        base = AutoModelForCausalLM.from_pretrained(
+        self.model = AutoModelForCausalLM.from_pretrained(
             config["model_id"],
             revision=config["revision"],
             local_files_only=True,
@@ -58,9 +45,9 @@ class GpuInference:
             device_map={"": device},
             torch_dtype=torch.float16,
             trust_remote_code=False,
-        )
-        self.model = PeftModel.from_pretrained(base, run / "adapter", local_files_only=True).eval()
-        self.identity = sha256(run / "training_report.json")
+        ).eval()
+        identity = ["unadapted", config["model_id"], config["revision"]]
+        self.identity = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
 
     def __call__(self, prompt: str, decoding: dict) -> str:
         if set(decoding) != {"max_new_tokens", "do_sample"} or decoding["do_sample"] is not False:
@@ -79,3 +66,25 @@ class GpuInference:
         return self.tokenizer.decode(
             output[0, inputs.shape[-1] :], skip_special_tokens=True
         ).strip()
+
+
+class GpuInference(BaseInference):
+    def __init__(self, run: Path, device: int = 0):
+        report = json.loads((run / "training_report.json").read_bytes())
+        inventory = report["export_sha256"]
+        if (
+            not inventory
+            or not {"adapter_config.json", "adapter_model.safetensors"} <= inventory.keys()
+        ):
+            raise ValueError("adapter inventory required")
+        for name, expected in inventory.items():
+            path = (run / "adapter" / name).resolve()
+            if not path.is_relative_to((run / "adapter").resolve()) or sha256(path) != expected:
+                raise ValueError("adapter checksum differs")
+        super().__init__(report["identity"]["config"], device)
+        from peft import PeftModel  # pyright: ignore[reportMissingImports]
+
+        self.model = PeftModel.from_pretrained(
+            self.model, run / "adapter", local_files_only=True
+        ).eval()
+        self.identity = sha256(run / "training_report.json")

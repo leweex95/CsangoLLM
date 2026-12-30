@@ -10,8 +10,8 @@ from pathlib import Path
 from csango_llm.deployment.local import atomic, manifest, package
 from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
-from csango_llm.orchestration.runner import execute, plan
-from csango_llm.selection.gpu_inference import GpuInference
+from csango_llm.orchestration.runner import configurations, execute, plan
+from csango_llm.selection.gpu_inference import BaseInference, GpuInference
 from csango_llm.selection.promotion import collect, compare
 
 
@@ -28,8 +28,10 @@ def run_pipeline(
     root = root.resolve()
     if not output.resolve().is_relative_to(root):
         raise ValueError("run output must be within deployment storage")
-    pointer = json.loads((root / "champion.json").read_bytes())
-    champion = manifest(root, pointer["release"])
+    pointer = root / "champion.json"
+    champion = (
+        manifest(root, json.loads(pointer.read_bytes())["release"]) if pointer.exists() else None
+    )
     planned = plan(snapshot, preset)
     if drift is not None:
         if drift.get("new_train_sha256") != planned["dataset"]["split_sha256"]["train"]:
@@ -60,7 +62,17 @@ def run_pipeline(
             gc.collect()
             torch.cuda.empty_cache()
 
-    base = evaluate(root / champion["run"])
+    if champion:
+        base = evaluate(root / champion["run"])
+    else:
+        default = configurations("small")[0]["config"]
+        model = BaseInference(default, devices[0])
+        try:
+            base = collect(snapshot, model.identity, protocol, model)
+        finally:
+            del model
+            gc.collect()
+            torch.cuda.empty_cache()
     candidates = []
     runs = {}
     for candidate in planned["candidates"]:
@@ -69,13 +81,17 @@ def run_pipeline(
         candidates.append(envelope)
         runs[envelope["model_identity"]] = path
     decision = compare(snapshot, base, candidates, policy)
+    if champion is None:
+        decision["baseline_kind"] = "unadapted_default"
     decision_path = output / "selection.json"
     atomic(decision_path, decision)
     atomic(output / "drift.json", drift)
     atomic(output / "stakeholder-summary.json", summary(decision, drift, None))
     result = {"decision": decision["decision"], "selection": decision_path.name}
     if decision["selected"]:
-        release = package(root, runs[decision["selected"]], decision_path)
+        release = package(
+            root, runs[decision["selected"]], decision_path, bootstrap=champion is None
+        )
         queue = root / "requests"
         queue.mkdir(exist_ok=True)
         request = queue / (uuid.uuid4().hex + ".request.json")

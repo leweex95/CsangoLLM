@@ -464,5 +464,6 @@ See [central console evidence](central-console-evidence.md) and [operator guide]
 | [#101](https://github.com/leweex95/CsangoLLM/pull/101) | Squash merged | Exact-head and master checks passed. Live synthetic MLflow registration and alias verified. |
 | [#102](https://github.com/leweex95/CsangoLLM/pull/102) | Split coverage and restart-safe serving integration | Exact-head checks and merge disposition are recorded on the PR. |
 | [#104](https://github.com/leweex95/CsangoLLM/pull/104) | Console visual polish | Browser inspection identified the split-card styling improvement. Exact-head and merge evidence are on the PR. |
+| [#105](https://github.com/leweex95/CsangoLLM/pull/105) | GitHub dispatch integration | Trusted owner dispatches are consumed by the local scheduler. Exact-head and merge evidence are on the PR. |
 
 Real paired validation, a selected local champion, actual translation serving and an official three-split release remain outstanding. The Kaggle results are synthetic GPU smoke evidence. They do not complete E10 or H04–H07.

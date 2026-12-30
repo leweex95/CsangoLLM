@@ -41,9 +41,19 @@ def package(root: Path, run: Path, decision: Path | None, *, bootstrap: bool = F
     report = json.loads(report_path.read_bytes())
     identity = sha(report_path)
     if bootstrap:
-        if (root / "champion.json").exists() or decision is not None:
+        if (root / "champion.json").exists():
             raise ValueError("bootstrap requires an empty champion")
-        decision_hash = None
+        if decision is not None:
+            if not decision.resolve().is_relative_to(root):
+                raise ValueError("private bootstrap decision required")
+            receipt = json.loads(decision.read_bytes())
+            if (
+                receipt.get("decision") != "promote_local"
+                or receipt.get("selected") != identity
+                or receipt.get("baseline_kind") != "unadapted_default"
+            ):
+                raise ValueError("candidate was not selected for bootstrap")
+        decision_hash = sha(decision) if decision else None
         expected_champion = None
     else:
         if decision is None or not decision.resolve().is_relative_to(root):

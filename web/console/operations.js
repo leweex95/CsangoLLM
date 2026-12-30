@@ -91,6 +91,7 @@ async function render() {
       const a=element('a','View frozen source allocation'); a.href='../monitor/partitions.html'; root.append(a);
     } else {
       root.append(element('p','Default qwen17 is always trained. qwen4 is optional.'));
+      root.append(element('p','GitHub requests · '+s.automation.workflow));
       root.append(element('p','Selection uses paired validation chrF++ with grouped bootstrap and failure checks. '
         +'Human review remains useful for meaning and dialect quality.'));
       const form=element('form','');
