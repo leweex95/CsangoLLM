@@ -1,0 +1,32 @@
+name: Request local training
+run-name: csango-training-request-${{ inputs.preset }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: Candidate set for the trusted local GPU worker
+        required: true
+        default: small
+        type: choice
+        options:
+          - small
+          - standard
+          - comparison
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate public candidate configuration
+        env:
+          PYTHONPATH: src
+          PRESET: ${{ inputs.preset }}
+        run: python -m csango_llm.orchestration.runner --preview --preset "$PRESET"
