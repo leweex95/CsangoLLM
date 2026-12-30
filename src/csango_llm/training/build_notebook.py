@@ -1,5 +1,6 @@
 """Generate the self-contained Kaggle notebook from the canonical runner and A02 schema."""
 
+import ast
 import json
 from pathlib import Path
 
@@ -8,6 +9,14 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def notebook() -> dict:
     runner = (ROOT / "src/csango_llm/training/qlora.py").read_text(encoding="utf-8")
+    # Keep the Kaggle export self-contained while sharing the canonical guard.
+    normalizer = (ROOT / "src/csango_llm/data/processing/normalize.py").read_text(encoding="utf-8")
+    helpers = [ast.get_source_segment(normalizer, node) for node in ast.parse(normalizer).body
+               if isinstance(node, ast.FunctionDef) and node.name in {"clean", "model_text"}]
+    marker = "from csango_llm.data.processing.normalize import model_text"
+    if len(helpers) != 2 or not all(helpers) or runner.count(marker) != 1:
+        raise ValueError("Cannot inline model text guard")
+    runner = runner.replace(marker, "\n\n".join(h for h in helpers if h))
     schema = (ROOT / "contracts/sentence_pair.schema.json").read_text(encoding="utf-8")
     cells = []
 

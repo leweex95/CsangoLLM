@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from csango_llm.data.processing.normalize import model_text
+
 
 @dataclass(frozen=True)
 class Config:
@@ -102,6 +104,9 @@ def load_splits(manifest_path: Path, schema_path: Path, mode: str, config: Confi
                 raise ValueError("Authentic mode accepts attested targets only")
             if split == "validation" and mode != "fixture" and row["target_origin"] != "attested":
                 raise ValueError("Non-fixture validation requires attested targets")
+            # B05 must resolve reviewed editorial additions before release. Never
+            # guess their meaning at the training boundary. Keep raw evidence intact.
+            row = {**row, "hu": model_text(row["hu"]), "cs_text": model_text(row["cs_text"])}
             if row["id"] in current["id"]:
                 raise ValueError("Duplicate record ID")
             current["id"].add(row["id"])
@@ -136,6 +141,9 @@ def load_splits(manifest_path: Path, schema_path: Path, mode: str, config: Confi
 
 
 def messages(text: str, target: str | None = None) -> list[dict[str, str]]:
+    text = model_text(text)
+    if target is not None:
+        target = model_text(target)
     result = [
         {"role": "system", "content": "Translate standard Hungarian into Northern Csángó. "
                                      "Return only the translation."},
