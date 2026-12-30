@@ -73,6 +73,7 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
         raise ValueError("drift decision differs from the training snapshot")
     selection = None
     champion = None
+    needs_incumbent = False
     if policy:
         from csango_llm.selection.kaggle_promotion import PROTOCOL
         from csango_llm.selection.promotion import compare, digest
@@ -81,14 +82,15 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
         if (root / "champion.json").exists():
             from csango_llm.deployment.local import manifest
 
-            if not champion_envelope:
-                raise ValueError("comparable champion envelope required")
-            champion = json.loads(champion_envelope.read_bytes())
-            current = manifest(root, json.loads((root / "champion.json").read_bytes())["release"])
-            if (champion.get("model_identity") != current["model_identity"]
-                    or champion.get("protocol") != PROTOCOL):
-                raise ValueError("champion envelope differs")
-            compare(snapshot, champion, [], policy_data)
+            if champion_envelope:
+                champion = json.loads(champion_envelope.read_bytes())
+                current = manifest(root, json.loads((root / "champion.json").read_bytes())["release"])
+                if (champion.get("model_identity") != current["model_identity"]
+                        or champion.get("protocol") != PROTOCOL):
+                    raise ValueError("champion envelope differs")
+                compare(snapshot, champion, [], policy_data)
+            else:
+                needs_incumbent = True
         selection = {"schema_version": 1, "models": selected.split(","),
                      "manifest_sha256": receipt["manifest_sha256"],
                      "policy_sha256": digest(policy_data), "protocol": PROTOCOL,
@@ -105,6 +107,11 @@ def execute(snapshot: Path, root: Path, models: str, *, policy: Path | None = No
             raise RuntimeError("private Kaggle kernel is busy or unavailable")
         job = root / ("kaggle-" + uuid.uuid4().hex)
         job.mkdir()
+        if needs_incumbent:
+            from csango_llm.selection.incumbent import collect_cached
+
+            champion = collect_cached(snapshot, root, job / "champion-envelope.json")
+            compare(snapshot, champion, [], policy_data)
         if selection:
             (job / "selection-config.json").write_text(json.dumps(selection), encoding="utf-8")
         stage = runpy.run_path(str(PROJECT / "deploy/prepare-kaggle-paired.py"))["stage"]
