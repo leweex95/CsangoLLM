@@ -465,5 +465,8 @@ See [central console evidence](central-console-evidence.md) and [operator guide]
 | [#102](https://github.com/leweex95/CsangoLLM/pull/102) | Split coverage and restart-safe serving integration | Exact-head checks and merge disposition are recorded on the PR. |
 | [#104](https://github.com/leweex95/CsangoLLM/pull/104) | Console visual polish | Browser inspection identified the split-card styling improvement. Exact-head and merge evidence are on the PR. |
 | [#105](https://github.com/leweex95/CsangoLLM/pull/105) | GitHub dispatch integration | Trusted owner dispatches are consumed by the local scheduler. Exact-head and merge evidence are on the PR. |
+| [#106](https://github.com/leweex95/CsangoLLM/pull/106) | Startup revision handling | Local Git references are read without spawning Git. Exact-head checks passed. |
+| [#107](https://github.com/leweex95/CsangoLLM/pull/107) | Local launcher | Static assets are built without Node during startup. Exact-head checks passed. |
+| [#108](https://github.com/leweex95/CsangoLLM/pull/108) | Windows logon integration | The per-user Startup shortcut was tested on the local device. A full sign-out and sign-in remains untested. |
 
 Real paired validation, a selected local champion, actual translation serving and an official three-split release remain outstanding. The Kaggle results are synthetic GPU smoke evidence. They do not complete E10 or H04–H07.
