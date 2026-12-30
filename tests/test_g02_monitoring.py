@@ -45,7 +45,7 @@ def test_projection_and_direction():
     changed["runs"]["base"]["summary"]["metrics"][0]["score"] = 39
     changed["runs"]["base"]["summary"]["metrics"][1]["score"] = 66
     second = report(changed, first, "2026-12-29T13:00:00Z")
-    assert second["deltas"] == {"chrF++": -3, "TER": 6}
+    assert second["deltas"] == {"chrF++": -3, "TER": 6, "failure_rate": 0, "latency_ms": 0}
     assert {a["metric"] for a in second["alerts"]} == {"chrF++", "TER"}
 
 
@@ -85,3 +85,39 @@ def test_invalid_values_and_time():
     data["runs"]["base"]["overall"]["failures"] = 4
     with pytest.raises(ValueError):
         report(data)
+
+
+def test_final_test_rejected():
+    data = fixture()
+    data["split"] = data["runs"]["base"]["summary"]["split"] = "test"
+    with pytest.raises(ValueError, match="final test remains sealed"):
+        report(data)
+
+
+def test_operational_regressions():
+    data = fixture()
+    data["runs"]["base"]["overall"]["count"] = 20
+    for metric in data["runs"]["base"]["summary"]["metrics"]:
+        metric["denominator"] = 20
+    first = report(data)
+    data["runs"]["base"]["overall"]["failures"] = 1
+    data["runs"]["base"]["summary"]["latency_ms"] = 112
+    second = report(data, first, "2026-12-29T13:00:00Z")
+    assert {a["metric"] for a in second["alerts"]} == {"failure_rate", "latency_ms"}
+
+
+def test_e03_validation_integration(tmp_path):
+    from test_e03_benchmark import configs
+    from test_e03_benchmark import fixture as benchmark_fixture
+
+    from csango_llm.evaluation.benchmark_runner import evaluate
+
+    frozen, _, _ = benchmark_fixture(tmp_path)
+    cfg = configs(frozen)
+    result = evaluate(tmp_path, frozen, frozen["sha256"], "validation", cfg,
+                      dict.fromkeys(cfg, lambda *_: "fixture translation"))
+    projected = report(result | {"run_kind": "fixture"})
+    assert projected["sample_count"] == 3
+    assert projected["failures"] == 0
+    assert projected["manifest_sha256"] == frozen["sha256"]
+    assert "fixture translation" not in str(projected)
