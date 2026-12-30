@@ -21,7 +21,8 @@ def _records(rows: list[dict], predictions: list[dict]) -> list[dict]:
         raise ValueError("prediction count differs from validation")
     records = []
     for row, prediction in zip(rows, predictions, strict=True):
-        if not isinstance(prediction, dict) or set(prediction) != {"output", "failed", "latency_ms"}:
+        if (not isinstance(prediction, dict)
+                or set(prediction) != {"output", "failed", "latency_ms"}):
             raise ValueError("invalid prediction fields")
         records.append({"id": row["id"], **prediction})
     return records
@@ -46,11 +47,14 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
     if json.loads((job / "hashes.json").read_bytes()) != stage_hashes:
         raise ValueError("staging checksum differs")
     config = json.loads((job / "selection-config.json").read_bytes())
-    if (config.get("schema_version") != 1 or config.get("manifest_sha256") != data["manifest_sha256"]
+    if (config.get("schema_version") != 1
+            or config.get("manifest_sha256") != data["manifest_sha256"]
             or config.get("policy_sha256") != digest(policy) or config.get("protocol") != PROTOCOL):
         raise ValueError("predeclared selection configuration differs")
     pointer = root / "champion.json"
-    champion = manifest(root, json.loads(pointer.read_bytes())["release"]) if pointer.exists() else None
+    champion = (
+        manifest(root, json.loads(pointer.read_bytes())["release"]) if pointer.exists() else None
+    )
     if champion and (
         champion_envelope is None
         or champion_envelope.get("model_identity") != champion["model_identity"]
@@ -93,14 +97,16 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
         if (
             not {"adapter_config.json", "adapter_model.safetensors"} <= inventory.keys()
             or actual != set(inventory)
-            or any(Path(name).name != name or not (adapter / name).resolve().is_relative_to(adapter.resolve())
+            or any(Path(name).name != name
+                   or not (adapter / name).resolve().is_relative_to(adapter.resolve())
                    or sha(adapter / name) != expected
                    for name, expected in inventory.items())
         ):
             raise ValueError("candidate adapter inventory differs")
         records = _records(rows, receipt["records"])
         if not champion and key == "qwen17":
-            identity = hashlib.sha256(json.dumps(["unadapted", model_id, revision]).encode()).hexdigest()
+            raw_identity = json.dumps(["unadapted", model_id, revision]).encode()
+            identity = hashlib.sha256(raw_identity).hexdigest()
             baseline = {
                 "model_identity": identity, "protocol": PROTOCOL,
                 "manifest_sha256": data["manifest_sha256"],
