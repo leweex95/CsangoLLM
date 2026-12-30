@@ -7,6 +7,23 @@
 
 Before each new scheduling cycle, inventory every open PR. Inspect its actual diff, owner and scope, dependencies, current master implementation, mergeability, reviews and mandatory exact-head CI. Record one disposition per PR in the execution ledger. Resolve upstream stacks in order. Preserve valuable changes before closing superseded PRs, and synchronize or repair failing candidates before merging. Merge independently useful verified partial infrastructure only within the standing owner authorization, keeping full WP acceptance separate. Verify master and push CI after integration. Avoid duplicate PRs and dispatch no new work until reconciliation is complete.
 
+## Standing autonomous merge authorization
+
+The owner authorizes squash-merging PRs for existing work packages without
+additional merge confirmation when all mandatory exact-head CI checks pass,
+dependencies are satisfied, changes stay within assigned scope, no private or
+restricted data is exposed, and quality gates are preserved. Full acceptance
+must be satisfied unless the coordinator instructions explicitly permit
+partial acceptance. Record partial infrastructure separately from WP completion.
+
+Reconcile PRs before scheduling, resolve stacks in dependency order, preserve
+valuable changes before closing superseded PRs, and verify master and push CI
+after each merge. Update the execution ledger with evidence and proceed to the
+next eligible work. Escalate genuine permission restrictions, material scope
+changes, spending, licensing decisions and public releases. Do not bypass
+branch protection or runtime security controls. This authorization does not
+permit publishing models or data, spending, or transferring private data.
+
 ## Launch and sequencing
 These 47 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coordinator and at most 3 implementation chats. Start only independent, ready tasks; roll workers to the next ready WP after acceptance. Never leave a chat waiting on optional inputs. Compatible sequential WPs may share a chat, but retain each WP's acceptance gate. A01/A02 coordinate file boundaries; the WP's stated dependencies take precedence.
 
