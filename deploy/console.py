@@ -116,6 +116,31 @@ def snapshot_bytes(path: Path) -> tuple[bytes, bytes]:
     return (path / "manifest.json").read_bytes(), (path / "train.jsonl").read_bytes()
 
 
+def prelabels_view(config: dict) -> dict:
+    """Expose validation proposals on loopback and only aggregate test receipts."""
+    private = (Path(os.environ["LOCALAPPDATA"]) / "CsangoLLM/private-data").resolve()
+    folder = Path(config["snapshot"]).resolve().parent
+    if not folder.is_relative_to(private):
+        raise ValueError("private storage required")
+    result = {}
+    for split in ("validation", "test"):
+        directory = folder / (split + "-prelabels-v1")
+        receipt = json.loads((directory / "receipt.json").read_bytes())
+        result[split] = {key: receipt[key] for key in ("count", "nonempty", "uncertain", "status")}
+        if split == "validation":
+            raw = (directory / "prelabels.jsonl").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != receipt["sha256"]:
+                raise ValueError("prelabel checksum differs")
+            rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
+            if len(rows) != receipt["count"] or any(r.get("split") != split for r in rows):
+                raise ValueError("invalid validation proposals")
+            result[split]["entries"] = [
+                {key: r[key] for key in ("id", "source", "translation", "uncertain")}
+                for r in rows
+            ]
+    return result
+
+
 def training_settings(config: dict) -> dict:
     path = Path(config["root"]) / "training-settings.json"
     saved = json.loads(path.read_bytes()) if path.exists() else {}
@@ -347,6 +372,11 @@ def main():
             path = urlparse(self.path).path
             if path == "/api/session":
                 self.reply(200, {"token": token})
+            elif path == "/api/prelabels":
+                try:
+                    self.reply(200, prelabels_view(config))
+                except (OSError, ValueError, KeyError):
+                    self.reply(503, {"error": "private prelabels unavailable"})
             elif path == "/api/atlas":
                 try:
                     self.reply(200, atlas_local.view(config))
