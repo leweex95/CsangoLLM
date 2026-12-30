@@ -133,6 +133,13 @@ async function render() {
         for(const release of s.official_versions) splitChart(root,release.version,release.counts);
       } else if(view==='training') {
         root.append(element('p','Default model: qwen17. Optional: qwen4.'));
+        if(s.paired_selection) {
+          const run=s.paired_selection;
+          root.append(element('h2','Paired GPU comparison'));
+          root.append(element('p',run.validation+' weak validation pairs · '+run.groups+' connected group · baseline retained'));
+          for(const m of run.candidates) root.append(element('p',m.model+' · '+m.seconds+' s · chrF++ delta '+m.chrf_delta));
+          root.append(element('p','One group cannot support the grouped uncertainty interval. No champion was promoted.'));
+        }
         root.append(element('h2','Private paired GPU diagnostics'));
         for(const m of s.paired_diagnostics || []) root.append(element('p',m.model+' · '+m.train+' training pairs · '+m.validation+' validation pairs · '+m.seconds+' s'));
         root.append(element('p','These runs are unvalidated and cannot select a champion.'));
