@@ -3,6 +3,10 @@
 **Version:** 1.1 | **Plan date:** Dec 29, 2026 | **Hard deadline:** Jan 15, 2027  
 **Repo:** https://github.com/leweex95/CsangoLLM
 
+## Mandatory PR reconciliation
+
+Before each new scheduling cycle, inventory every open PR. Inspect its actual diff, owner and scope, dependencies, current master implementation, mergeability, reviews and mandatory exact-head CI. Record one disposition per PR in the execution ledger. Resolve upstream stacks in order. Preserve valuable changes before closing superseded PRs, and synchronize or repair failing candidates before merging. Merge independently useful verified partial infrastructure only within the standing owner authorization, keeping full WP acceptance separate. Verify master and push CI after integration. Avoid duplicate PRs and dispatch no new work until reconciliation is complete.
+
 ## Launch and sequencing
 These 47 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coordinator and at most 3 implementation chats. Start only independent, ready tasks; roll workers to the next ready WP after acceptance. Never leave a chat waiting on optional inputs. Compatible sequential WPs may share a chat, but retain each WP's acceptance gate. A01/A02 coordinate file boundaries; the WP's stated dependencies take precedence.
 
