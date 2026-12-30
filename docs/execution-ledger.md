@@ -380,3 +380,24 @@ Squash `c3ce097cd9b9035c8ad568e35fc999c72831dca6` passed
 Next use a local V1 research import with honest review status and frozen split
 exclusions. The existing B08 importer does not yet accept the separate V1
 export. No real training run is claimed.
+
+## Local LoRA and partition explorer, 2026-12-30
+
+| PR | Disposition | Exact-head CPU CI | Master CPU CI |
+|---|---|---|---|
+| [#82](https://github.com/leweex95/CsangoLLM/pull/82) | Local CUDA adapter serving, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52776674487) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52777112165) |
+| [#83](https://github.com/leweex95/CsangoLLM/pull/83) | Aggregate partition explorer, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52776832277) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52777201660) |
+| [#84](https://github.com/leweex95/CsangoLLM/pull/84) | Metadata-only partition producer, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52778973519) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52779264348) |
+| [#85](https://github.com/leweex95/CsangoLLM/pull/85) | Private V1 import, CPU LoRA and proxy evaluation, merged | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52780255174) | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52781737642) |
+
+A local exploratory CPU LoRA was trained from weakly supervised V1 labels,
+with the frozen training split and quarantine preserved. The initial local
+validation proxy uses base-generated Hungarian inputs. Its small, single-component
+sample does not establish a quality gain or independent test performance. The
+local dashboard receives aggregate receipts only. All model weights, source
+text and detailed reports remain private. The sealed test was not opened.
+
+Next compare improved models using paired validation references when available,
+then run the predeclared final test once. Local serving and runtime telemetry
+remain separate from a public model release. GPU QLoRA and final WP acceptance
+remain unverified. No private data or adapter was published.
