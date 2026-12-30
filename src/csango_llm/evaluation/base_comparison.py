@@ -1,6 +1,5 @@
 """Bounded, validation-only comparison of pinned base models using injected engines."""
 
-import math
 import random
 import re
 import time
