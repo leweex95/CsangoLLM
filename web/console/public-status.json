@@ -1,10 +1,19 @@
 {
   "verified": "2026-12-30",
-  "snapshot_version": "v1.0.0",
-  "snapshot_counts": {"train": 271, "validation": 0, "test": 0},
+  "snapshot_version": "v1.1.0",
+  "snapshot_counts": {"train": 271, "validation": 42, "test": 97},
   "frozen_source_allocation": {"train": 608, "validation": 50, "test": 109},
-  "current_official": false,
-  "official_versions": [],
+  "current_official": true,
+  "official_versions": [{"version": "v1.1.0", "counts": {"train": 271, "validation": 42, "test": 97}}],
+  "paired_selection": {
+    "validation": 42,
+    "groups": 1,
+    "decision": "retain_baseline",
+    "candidates": [
+      {"model": "Qwen/Qwen3-1.7B", "seconds": 241.62, "chrf_delta": 3.69},
+      {"model": "Qwen/Qwen3-4B-Instruct-2507", "seconds": 303.09, "chrf_delta": 0.37}
+    ]
+  },
   "paired_diagnostics": [
     {"model": "Qwen/Qwen3-1.7B", "train": 271, "validation": 0, "seconds": 158.6, "registry_version": "1"},
     {"model": "Qwen/Qwen3-4B-Instruct-2507", "train": 271, "validation": 0, "seconds": 207.1, "registry_version": "2"}
