@@ -45,22 +45,30 @@ def jsonl(data: bytes) -> list[dict]:
 
 
 def prepare(
-    studio: dict, candidates: list[dict], assignments: list[dict], quarantine: dict, registry: dict
+    studio: dict,
+    candidates: list[dict],
+    assignments: list[dict],
+    quarantine: dict,
+    registry: dict,
+    *,
+    split: str = "train",
 ) -> tuple[list[dict], dict]:
-    """Use only frozen training candidates. Never read validation or test text."""
+    """Prepare a named research split. Test data is never accepted."""
+    if split not in ("train", "validation"):
+        raise ValueError("only train and validation are permitted")
     if registry.get("id") != "moma" or any(
         registry.get("rights", {}).get(k, {}).get("value") != "allowed"
         or not registry["rights"][k].get("evidence")
         or not registry["rights"][k].get("evidence_date")
-        for k in ("store", "train")
+        for k in ("store", "train" if split == "train" else "evaluate")
     ):
         raise ValueError("local MoMa research rights required")
     by_id = {r["id"]: r for r in candidates}
     by_assignment = {r["id"]: r for r in assignments}
     if len(by_id) != len(candidates) or len(by_assignment) != len(assignments):
         raise ValueError("duplicate IDs")
-    if any(r["split"] != "train" for r in candidates):
-        raise ValueError("only training candidates permitted")
+    if any(r["split"] != split for r in candidates):
+        raise ValueError("candidate split differs")
     groups = {}
     for row in assignments:
         for field in ("group_id", "document_group", "speaker_group"):
@@ -85,7 +93,7 @@ def prepare(
         assignment = by_assignment.get(row["record_id"])
         if (
             not assignment
-            or assignment["split"] != "train"
+            or assignment["split"] != split
             or any(
                 assignment.get(k) != row.get(k)
                 for k in (
@@ -133,7 +141,7 @@ def prepare(
             {
                 "id": ident,
                 "group_id": row["group_id"],
-                "split": "train",
+                "split": split,
                 "hu": hu,
                 "cs_text": cs,
                 "source_origin": "synthetic",
@@ -147,7 +155,7 @@ def prepare(
         "count": len(results),
         "excluded": dict(reasons),
         "independent_validation": False,
-        "held_out_payloads_accessed": False,
+        "held_out_payloads_accessed": split == "validation",
     }
 
 
