@@ -9,10 +9,17 @@ import time
 from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
+from string import Formatter
 
 from csango_llm.evaluation.metrics import chrf_pp
-from csango_llm.evaluation.runner import _prompt
 from csango_llm.training.research_data import load
+
+
+def _prompt(template: str, source: str) -> str:
+    fields = [field for _, field, _, _ in Formatter().parse(template) if field is not None]
+    if fields != ["source"] or "{source}" not in template:
+        raise ValueError("prompt requires one plain source field")
+    return template.format(source=source)
 
 
 def digest(value: object) -> str:
