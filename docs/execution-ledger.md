@@ -303,3 +303,37 @@ judgments only; no decisions have been made on the owner's behalf.
 No additional implementation PR is ready under these dependencies. Resume
 when new source-quality, rights or independently reviewed dataset evidence
 arrives. Keep all private artifacts in approved local storage.
+
+
+## Evaluation-first reconciliation, 2026-12-30
+
+The owner prioritizes an end-to-end benchmark presentation and continuous
+LLMOps evaluation. Shared and coordinator prompts now reflect this goal.
+The following PRs were reviewed for scope, dependencies, exact-head CI and
+mergeability. #74 was synchronized after #73. Both are independently useful
+partial infrastructure, with no full real-data acceptance claimed.
+
+| PR | Disposition | Reviewed head | Exact-head CPU CI | Squash | Master CPU CI |
+|---|---|---|---|---|---|
+| [#72](https://github.com/leweex95/CsangoLLM/pull/72) | Goal and coordinator prompts, merged | `20d104e8edf962af6299cc8f7f3413efb682bafd` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52766495963) | `223a4900d5940d015a810d9baf0e00f4b6224981` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52766694020) |
+| [#73](https://github.com/leweex95/CsangoLLM/pull/73) | G02-related aggregate monitoring, partial, merged | `9979902f4ed693de3a0882ab01ccf95d49d18abf` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52768224287) | `509b56a8162ee8a7dd8c702afae4824d326362ec` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52768365093) |
+| [#74](https://github.com/leweex95/CsangoLLM/pull/74) | F07-related monitoring presentation, partial, merged | `e651884dd9faf75e5838f13f0776c77bdd5d24a9` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52768743602) | `98d782cdbd0d542629e1b47efe6424edfdf3a867` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52768997267) |
+
+The monitor projects E03 validation reports to allowlisted aggregates and
+checks comparable cohorts for quality, failure-rate and latency regressions.
+The local static view supports synthetic demonstration and approved aggregate
+receipts. Exact-head CI includes its Node tests and build. No sealed test was
+opened for monitoring and no private text was committed. Thresholds are
+operational alerts, not quality acceptance gates.
+
+The private local V1 annotation export contains 280 model-prelabelled proposals.
+This count does not establish independent validation or B08 release eligibility.
+The existing frozen assignments and quarantine remain unchanged. Real E03/E05
+evaluation, E08/E09 training, E10 selection and G02 final audit remain gated
+on rights-cleared reviewed artifacts. G04 release and live inference remain
+unverified. Do not publish private outputs or treat fixtures as real results.
+
+Next actions are a fail-closed G02 reproducibility audit helper using synthetic
+evidence, then review of the remaining eligible infrastructure. Once authorized
+real inputs exist, verify B08, run validation, train on approved free compute
+and conduct the predeclared E10 test once.
