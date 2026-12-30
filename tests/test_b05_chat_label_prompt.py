@@ -1,6 +1,7 @@
 """Synthetic-only tests for the external label boundary."""
 
 import json
+from typing import Any
 
 import pytest
 
@@ -39,13 +40,14 @@ def test_rejects_invalid_json_labels(raw):
 def test_permission_is_required_before_callable():
     calls = []
     provider = ChatLabelProvider(lambda prompt: calls.append(prompt) or "")
-    for options in (
+    cases: tuple[dict[str, Any], ...] = (
         {},
         {"allow_external_processing": True},
         {"allow_external_processing": True, "source_external_processing_approved": True},
         {"allow_external_processing": True, "source_external_processing_approved": True,
          "source_rights_evidence": "  "},
-    ):
+    )
+    for options in cases:
         with pytest.raises(PermissionError):
             provider.translate("Minta.", **options)
     assert calls == []
@@ -80,3 +82,15 @@ def test_provider_failure_does_not_expose_exception():
             "Minta.", allow_external_processing=True, source_external_processing_approved=True,
             source_rights_evidence="test-ref",
         )
+
+
+@pytest.mark.parametrize("text", ["[név]", "Minta[", "Minta]"])
+def test_brackets_block_external_processing(text):
+    calls = []
+    provider = ChatLabelProvider(lambda prompt: calls.append(prompt) or "")
+    with pytest.raises(ValueError, match="bracketed"):
+        provider.translate(
+            text, allow_external_processing=True, source_external_processing_approved=True,
+            source_rights_evidence="test-ref",
+        )
+    assert calls == []
