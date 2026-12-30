@@ -29,7 +29,7 @@ def summary(selection: dict, drift: dict, deployment: dict | None) -> dict:
 
     def number(value: object) -> float:
         if (
-            not isinstance(value, (int, float))
+            not isinstance(value, int | float)
             or isinstance(value, bool)
             or not math.isfinite(value)
         ):
