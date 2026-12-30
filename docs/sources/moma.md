@@ -1,6 +1,8 @@
 # MoMa access and rights decision
 
-Checked 2026-12-29. **Internal research acquisition authorized by owner; source reuse rights unverified.** The policy permits bounded research collection and local retention from publicly accessible material. Source terms, access controls and privacy restrictions still apply. Training, evaluation and derivative release remain separate decisions.
+Owner reported written permission on 2026-12-30 for MoMa use in sole personal, noncommercial research. The owner reports broad use rights in that scope. Original permission stays private. Local research training and evaluation may be prepared within that scope. Public corpus or model releases are outside this authorization. Third-party LLM processing remains unconfirmed.
+
+Historical assessment on 2026-12-29. **Internal research acquisition authorized by owner; source reuse rights unverified at that time.** The policy permits bounded research collection and local retention from publicly accessible material. Source terms, access controls and privacy restrictions still apply. Training, evaluation and derivative release remain separate decisions.
 The earlier UI investigation below remains useful background.
 
 ## Document-first route
@@ -61,9 +63,9 @@ Other villages remain separate. No per-village counts measured. The Dec 27 regis
 | Public interactive viewing | Observed available |
 | Collection / bulk download | Source rights unknown; internal research authorized by owner |
 | Local storage and retention | Source rights unknown; internal text research retention authorized by owner; audio excluded |
-| External LLM processing | Unknown; blocked |
-| Training / evaluation | Unknown; blocked separately |
-| Derivatives / public redistribution | Unknown; blocked separately |
+| External LLM processing | Unconfirmed for third-party services; obtain source-specific evidence before sending text |
+| Training / evaluation | Owner-reported permission for sole personal noncommercial research; record private evidence reference and scope |
+| Derivatives / public redistribution | Commercial publication excluded; public releases not authorized by owner |
 
 No license granting these uses was found in the reviewed project page, guide or institutional description. Public viewing and download buttons do not grant reuse. Collection consent, privacy basis, permitted recipients and rights holders need confirmation. Do not publish interview text, identities, audio or coordinates linked to individuals. If permission is obtained, use pseudonymous document and speaker groups, restricted storage, role and language checks, and grouped splits before any augmentation.
 
