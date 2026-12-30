@@ -10,6 +10,29 @@ const [title, description] = descriptions[view] || descriptions.models;
 document.querySelector('#title').textContent = title;
 document.querySelector('#description').textContent = description;
 function element(tag, text) { const e=document.createElement(tag); e.textContent=text; return e; }
+function splitChart(parent, title, counts) {
+  parent.append(element('h2',title));
+  if(!counts) { parent.append(element('p','Unavailable')); return; }
+  const chart=element('section','');
+  chart.className='cards';
+  const max=Math.max(1,...Object.values(counts));
+  const detail=element('p','Select a split to inspect its coverage.');
+  detail.setAttribute('aria-live','polite');
+  for(const [split,count] of Object.entries(counts)) {
+    const card=element('article','');
+    const button=element('button',split+' · '+count);
+    button.type='button';
+    const bar=document.createElement('progress');
+    bar.max=max; bar.value=count; bar.setAttribute('aria-label',split+' count');
+    button.onclick=()=>{
+      for(const b of chart.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button));
+      detail.textContent=split+' · '+count+' records'+(split==='test'?' · held out from training and selection.':'.');
+    };
+    button.setAttribute('aria-pressed','false');
+    card.append(button,bar); chart.append(card);
+  }
+  parent.append(chart,detail);
+}
 async function post(path, body) {
   const session = await (await fetch('/api/session')).json();
   const response = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',
@@ -26,11 +49,9 @@ async function render() {
       const s=await response.json();
       root.append(element('p','Public aggregate snapshot · '+s.verified));
       if(view==='data') {
-        root.append(element('h2','Paired snapshot · '+s.snapshot_version));
-        root.append(element('p',Object.entries(s.snapshot_counts).map(([k,v])=>k+' '+v).join(' · ')));
+        splitChart(root,'Paired snapshot · '+s.snapshot_version,s.snapshot_counts);
         root.append(element('p',s.current_official ? 'Official release verified.' : 'No matching official release receipt.'));
-        root.append(element('h2','Frozen source allocation'));
-        root.append(element('p',Object.entries(s.frozen_source_allocation).map(([k,v])=>k+' '+v).join(' · ')));
+        splitChart(root,'Frozen source allocation',s.frozen_source_allocation);
         root.append(element('p','Source allocation includes records without paired labels.'));
       } else if(view==='training') {
         root.append(element('p','Default model: qwen17. Optional: qwen4.'));
@@ -52,16 +73,10 @@ async function render() {
       root.append(element('p',s.champion ? 'Champion release · '+s.champion : 'No local champion registered.'));
       root.append(element('p','Registry mirror · '+s.automation.registry));
     } else if(view==='data') {
-      for (const [label, counts] of [['Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts]]) {
-        root.append(element('h2',label));
-        root.append(element('p',counts ? Object.entries(counts).map(([k,v])=>k+' '+v).join(' · ') : 'Unavailable'));
-      }
+      splitChart(root,'Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts);
       root.append(element('p',s.current_official ? 'Current snapshot is an official local release.'
         : 'Current snapshot has no matching official release receipt.'));
-      root.append(element('h2','Frozen source allocation'));
-      root.append(element('p',s.frozen_source_allocation
-        ? Object.entries(s.frozen_source_allocation).map(([k,v])=>k+' '+v).join(' · ')
-        : 'Unavailable'));
+      splitChart(root,'Frozen source allocation',s.frozen_source_allocation);
       root.append(element('p','Source allocation counts include unpaired records. '
         +'Training uses the paired snapshot shown above.'));
       root.append(element('p','Drift · '+s.automation.drift));
