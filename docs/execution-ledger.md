@@ -180,3 +180,27 @@ Both PRs were reviewed against master and their scopes are independent. C08 may 
 | [#58](https://github.com/leweex95/CsangoLLM/pull/58) | C08 partial, merged | `3a965fccc474b2cfd944024b122ab93bb9d362d7` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52717176127) | `39c4d505350e024281db4c90d846221c525dbb3e` | Zero eligible; 27 require documented plausibility and synthetic-use rights, 191 unresolved |
 
 [Master CI after #58](https://github.com/leweex95/CsangoLLM/actions/runs/52717304704) passed. The two CPU model runs used self-authored prompts, with 19/30 versus 11/30 automatic checks and 21/30 versus 5/30 unblinded assistant judgments for Qwen versus Mistral. These are development proxies. Qwen remains provisional. The local C08 screen grants no training or publication clearance.
+
+
+## Reconciliation after #59
+
+All open PRs were inspected against master. Both changes are independently
+useful partial infrastructure, with no overlapping files or restricted text.
+The B05 typing failure was repaired before merge. No full WP acceptance is
+claimed. The open PR inventory was empty after integration.
+
+| PR | Disposition | Reviewed head | Exact-head CI | Squash | Remaining gate |
+|---|---|---|---|---|---|
+| [#59](https://github.com/leweex95/CsangoLLM/pull/59) | Ledger, merged | `15a55a98f8fb0558c07423e5351c7b5527a90211` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52717497193) | `a939d3945ee343ec1cf4f3107151be1576f26ed2` | See preceding reconciliation |
+| [#61](https://github.com/leweex95/CsangoLLM/pull/61) | C01 audit, merged | `f365138c57402b1bdeb8fca08ea7624e214eb716` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52719410706) | `869230fb19522a5416c04d57434c1bb458251aa1` | Fresh 50-entry assistant visual audit failed 95% field precision/recall. No full extraction or independent human certification. |
+| [#60](https://github.com/leweex95/CsangoLLM/pull/60) | B05 batch, repaired and merged | `14348e4be92ef1637e3044ed238ef6a91872ed23` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52719625803) | `21d78fa9d892fd2e2650035973e10013fab40009` | 20 train-only candidates, 8 machine-reviewed and 12 rejected; zero independently validated. |
+
+The initial #60 [CPU run](https://github.com/leweex95/CsangoLLM/actions/runs/52719331809)
+failed Pyright in the synthetic tests. The corrected head passed. The local
+B05 run took 159.813 seconds, matched all 20 provenance records and excluded
+50 prior IDs and quarantine descendants. Outputs remain private. C01's visual
+screen was assistant-only and used 348 prior exclusions. Neither result grants
+training or publication clearance.
+
+Master push CI passed after [#61](https://github.com/leweex95/CsangoLLM/actions/runs/52719662162)
+and [#60](https://github.com/leweex95/CsangoLLM/actions/runs/52719821973).
