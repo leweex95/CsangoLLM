@@ -8,13 +8,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 
-def summary(selection: dict, drift: dict, deployment: dict | None) -> dict:
+def summary(selection: dict, drift: dict | None, deployment: dict | None, *,
+            dataset_version: str | None = None, trigger: str = "drift") -> dict:
     def identity(value: object) -> str:
         if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
             raise ValueError("invalid identity")
         return value
 
-    version = drift["new_version"]
+    if trigger not in ("manual", "drift") or (trigger == "drift") != (drift is not None):
+        raise ValueError("invalid selection trigger")
+    version = drift["new_version"] if drift is not None else dataset_version
+    if dataset_version is not None and dataset_version != version:
+        raise ValueError("dataset version differs")
     if not isinstance(version, str) or not re.fullmatch(r"v\d+\.\d+\.\d+", version):
         raise ValueError("invalid dataset version")
     decision = selection["decision"]
@@ -40,7 +45,7 @@ def summary(selection: dict, drift: dict, deployment: dict | None) -> dict:
     if type(count) is not int or type(groups) is not int or not 0 < groups <= count:
         raise ValueError("invalid validation counts")
     status = deployment["status"] if deployment else "unavailable"
-    if type(drift["retrain"]) is not bool:
+    if drift is not None and type(drift.get("retrain")) is not bool:
         raise ValueError("invalid drift decision")
     if status not in ("active", "failed", "unchanged", "unavailable"):
         raise ValueError("invalid deployment status")
@@ -57,7 +62,9 @@ def summary(selection: dict, drift: dict, deployment: dict | None) -> dict:
         "validation_groups": groups,
         "chrf_delta": number(candidate["macro_sentence_chrf_delta"]) if candidate else None,
         "latency_delta_ms": number(candidate["latency_delta_ms"]) if candidate else None,
-        "retrain": bool(drift["retrain"]),
+        "trigger": trigger,
+        "retrain": drift["retrain"] if drift is not None else None,
+        "baseline_kind": selection.get("baseline_kind", "local_champion"),
         "health": status,
         "release": identity(release) if release else None,
         "rollback": identity(previous) if previous else None,
