@@ -101,6 +101,7 @@ def test_local_console_release_end_to_end(tmp_path):
             raise AssertionError("console did not start")
         status = request("/api/status")
         assert status["snapshot_counts"] == payload["counts"]
+        assert status["snapshot_version"] == "v1.0.0"
         assert status["frozen_source_allocation"] == payload["counts"]
         assert status["current_official"] and not status["configured"]
         headers = {"Content-Type": "application/json", "Origin": origin, "X-Console-Token": token}

@@ -274,11 +274,18 @@ def main():
                     self.reply(200, None)
             elif path == "/api/status":
                 counts, official, champion, current_official = None, [], None, False
+                snapshot_version = None
                 if "snapshot" in config:
-                    manifest = json.loads((latest_snapshot(config) / "manifest.json").read_bytes())
-                    counts = manifest.get("counts")
+                    raw = (latest_snapshot(config) / "manifest.json").read_bytes()
+                    manifest = json.loads(raw)
+                    snapshot_version = manifest.get("version")
+                    counts = {
+                        s: manifest.get("counts", {}).get(s, 0)
+                        for s in ("train", "validation", "test")
+                    }
+                    digest = hashlib.sha256(raw).hexdigest()
                     current_official = any(
-                        p.get("version") == manifest.get("version")
+                        p.get("sha256") == digest
                         for p in (
                             json.loads(f.read_bytes())
                             for f in Path(config.get("releases", "__missing__")).glob(
@@ -309,6 +316,7 @@ def main():
                         "defaults": ["qwen17"],
                         "job": jobs.status(),
                         "snapshot_counts": counts,
+                        "snapshot_version": snapshot_version,
                         "frozen_source_allocation": allocation(config),
                         "official_versions": official,
                         "current_official": current_official,

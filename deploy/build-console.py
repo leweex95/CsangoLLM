@@ -30,7 +30,7 @@ def build(project: Path, studio: Path, output: Path) -> None:
     )
     target = output / "lab/console"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("operations.html", "operations.js"):
+    for name in ("operations.html", "operations.js", "public-status.json"):
         shutil.copy2(project / "web/console" / name, target / name)
 
 

@@ -20,8 +20,26 @@ async function post(path, body) {
 async function render() {
   root.replaceChildren();
   if (!local) {
-    root.append(element('p','Live operations are available in the private local console.'));
-    if (view === 'training') root.append(element('p','Default model: qwen17. Optional: qwen4.'));
+    try {
+      const response=await fetch('public-status.json');
+      if(!response.ok) throw Error('Unavailable');
+      const s=await response.json();
+      root.append(element('p','Public aggregate snapshot · '+s.verified));
+      if(view==='data') {
+        root.append(element('h2','Paired snapshot · '+s.snapshot_version));
+        root.append(element('p',Object.entries(s.snapshot_counts).map(([k,v])=>k+' '+v).join(' · ')));
+        root.append(element('p',s.current_official ? 'Official release verified.' : 'No matching official release receipt.'));
+        root.append(element('h2','Frozen source allocation'));
+        root.append(element('p',Object.entries(s.frozen_source_allocation).map(([k,v])=>k+' '+v).join(' · ')));
+        root.append(element('p','Source allocation includes records without paired labels.'));
+      } else if(view==='training') {
+        root.append(element('p','Default model: qwen17. Optional: qwen4.'));
+        root.append(element('h2','Synthetic GPU smoke runs'));
+        for(const m of s.gpu_smoke) root.append(element('p',m.model+' · '+m.seconds+' s · similarity '+m.similarity));
+        root.append(element('p','Synthetic Hungarian paraphrases. These scores do not measure Csángó translation.'));
+      } else root.append(element('p','The private local console connects to the MLflow registry.'));
+      root.append(element('p','Live operations are available in the private local console.'));
+    } catch { root.append(element('p','Public aggregate snapshot unavailable.')); }
     return;
   }
   try {
@@ -34,7 +52,7 @@ async function render() {
       root.append(element('p',s.champion ? 'Champion release · '+s.champion : 'No local champion registered.'));
       root.append(element('p','Registry mirror · '+s.automation.registry));
     } else if(view==='data') {
-      for (const [label, counts] of [['Current paired snapshot',s.snapshot_counts]]) {
+      for (const [label, counts] of [['Current paired snapshot · '+(s.snapshot_version || 'unversioned'),s.snapshot_counts]]) {
         root.append(element('h2',label));
         root.append(element('p',counts ? Object.entries(counts).map(([k,v])=>k+' '+v).join(' · ') : 'Unavailable'));
       }

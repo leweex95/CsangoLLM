@@ -10,6 +10,8 @@ Build and start the console with `deploy/start-console.ps1 -Studio <pages-checko
 
 The initial snapshot may contain training pairs alone. The console shows paired snapshot counts separately from the frozen source allocation and release receipts. An official local release requires reviewed, non-excluded pairs in every split, matching frozen assignments and the quarantine. Import a local annotation file in the Annotation tab, save edits, then create a new version. Release files remain in private storage. Existing legacy snapshots are not automatically declared official releases.
 
+The public Data tab reads a dated aggregate snapshot from `web/console/public-status.json`. Update this file with approved aggregate evidence when publishing a new public dashboard revision. The local console reads live private metadata. The public site has no access to the private database.
+
 ## Training and selection
 
 The mandatory default is `qwen17`; `qwen4` is optional. The Training tab and the GitHub Actions **Request local training** workflow accept the same allowlisted keys. GitHub Actions validates a request only. A trusted local watcher consumes approved dispatches from the approved master SHA. Configure the watcher as described in [continuous improvement](continuous-improvement.md). Avoid running two training schedulers against the same deployment root.
