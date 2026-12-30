@@ -87,11 +87,14 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
             raise ValueError("candidate receipt differs from staged job")
         inventory = receipt["adapter_files"]
         adapter = path.parent / "adapter"
+        if not adapter.resolve().is_relative_to(job / "outputs"):
+            raise ValueError("adapter outside job")
         actual = {p.name for p in adapter.iterdir() if p.is_file()}
         if (
             not {"adapter_config.json", "adapter_model.safetensors"} <= inventory.keys()
             or actual != set(inventory)
-            or any(Path(name).name != name or sha(adapter / name) != expected
+            or any(Path(name).name != name or not (adapter / name).resolve().is_relative_to(adapter.resolve())
+                   or sha(adapter / name) != expected
                    for name, expected in inventory.items())
         ):
             raise ValueError("candidate adapter inventory differs")
