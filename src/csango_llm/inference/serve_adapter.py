@@ -22,7 +22,8 @@ def build_service(config: RuntimeConfig, timeout: float = 120) -> Service:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True, help="Private runtime manifest")
-    parser.add_argument("--selection", type=Path, default=Path("docs/models/base_model_manifest.json"))
+    parser.add_argument("--selection", type=Path,
+                        default=Path("docs/models/base_model_manifest.json"))
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--origin", action="append", default=[], help="Allowed browser origin")
     parser.add_argument("--timeout", type=float, default=120)
