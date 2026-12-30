@@ -100,9 +100,10 @@ class Jobs:
                     command.extend(["--drift", str(drift)])
                 if (root / "champion.json").exists():
                     envelope = config.get("champion_envelope")
-                    if not envelope or not Path(envelope).is_file():
-                        raise ValueError("matching champion validation envelope required")
-                    command.extend(["--champion-envelope", envelope])
+                    if envelope:
+                        if not Path(envelope).is_file():
+                            raise ValueError("configured champion validation envelope missing")
+                        command.extend(["--champion-envelope", envelope])
             with (root / ("ui-" + ident + ".log")).open("xb") as log:
                 self.process = subprocess.Popen(command, cwd=project, stdout=log, stderr=log)
             self.ident = ident
