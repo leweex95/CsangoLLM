@@ -366,3 +366,17 @@ individual decisions and source-quality evidence, then run B08 without changing
 frozen partitions or quarantine. Real validation, training and final E10
 evaluation remain gated. The owner plans corrections for V2. No live model
 release or real continuous monitoring deployment has been verified.
+
+## Proportionate research review
+
+#80 clarified that owner-reviewed labels may support private exploratory
+experiments without independent linguistic validation. Bulk-reviewed labels
+remain weak supervision. Formal B08 and frozen benchmark criteria remain
+separate. No private data was published. #80 head
+`32c729fd2ca9afe9c34f601d74313e310680815a` passed [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52774546907)
+and [Pages checks](https://github.com/leweex95/CsangoLLM/actions/runs/52774547018).
+Squash `c3ce097cd9b9035c8ad568e35fc999c72831dca6` passed
+[master CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52774700160).
+Next use a local V1 research import with honest review status and frozen split
+exclusions. The existing B08 importer does not yet accept the separate V1
+export. No real training run is claimed.
