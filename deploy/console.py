@@ -33,7 +33,8 @@ def private_config(path: Path | None) -> dict:
     if not path.resolve().is_relative_to(root):
         raise ValueError("configuration must be private")
     config = json.loads(path.read_bytes())
-    for key in ("snapshot", "root", "assignments", "quarantine", "protocol", "policy", "releases"):
+    for key in ("snapshot", "root", "assignments", "quarantine", "protocol", "policy", "releases",
+                "champion_envelope"):
         if key in config and not Path(config[key]).resolve().is_relative_to(root):
             raise ValueError("configuration paths must be private")
     return config
@@ -93,7 +94,13 @@ class Jobs:
                 command.extend(["--drift", str(drift)])
             if backend == "kaggle":
                 command = [sys.executable, "-m", "csango_llm.orchestration.kaggle_runner",
-                           "--snapshot", str(selected), "--root", str(root), "--models", models]
+                           "--snapshot", str(selected), "--root", str(root), "--models", models,
+                           "--policy", config["policy"]]
+                if (root / "champion.json").exists():
+                    envelope = config.get("champion_envelope")
+                    if not envelope or not Path(envelope).is_file():
+                        raise ValueError("matching champion validation envelope required")
+                    command.extend(["--champion-envelope", envelope])
             with (root / ("ui-" + ident + ".log")).open("xb") as log:
                 self.process = subprocess.Popen(command, cwd=project, stdout=log, stderr=log)
             self.ident = ident

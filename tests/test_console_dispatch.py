@@ -5,6 +5,24 @@ import pytest
 from deploy import console
 
 
+def test_kaggle_console_uses_selection_policy(tmp_path, monkeypatch):
+    monkeypatch.setattr(console, "plan", lambda *_: {"dataset": {"validation_count": 1}})
+    commands = []
+
+    def launch(command, **kwargs):
+        commands.append(command)
+        return object()
+
+    monkeypatch.setattr(console.subprocess, "Popen", launch)
+    config = {"snapshot": str(tmp_path), "root": str(tmp_path / "operations"),
+              "protocol": str(tmp_path / "protocol"), "policy": str(tmp_path / "policy")}
+    console.Jobs().start(config, "qwen17", tmp_path, backend="kaggle")
+    assert commands[0][-2:] == ["--policy", config["policy"]]
+    (tmp_path / "operations/champion.json").write_text('{}')
+    with pytest.raises(ValueError, match="champion validation envelope"):
+        console.Jobs().start(config, "qwen17", tmp_path, backend="kaggle")
+
+
 def test_training_settings_preserve_required_model(tmp_path):
     config = {"root": str(tmp_path), "models": "qwen17"}
     assert console.training_settings(config) == {"backend": "local", "models": "qwen17"}
