@@ -13,6 +13,6 @@ for (const [file, kind] of [['partitions.json', 'real'], ['partitions-fixture.js
   if (data !== null) validatePartitions(data, kind);
 }
 await mkdir(out, { recursive: true });
-for (const file of ['index.html', 'style.css', 'app.js', 'monitor.js', 'runs.json', 'fixture.json', 'partitions.html', 'partitions.css', 'partitions.js', 'partitions-app.js', 'partitions.json', 'partitions-fixture.json']) {
+for (const file of ['index.html', 'style.css', 'app.js', 'monitor.js', 'runs.json', 'fixture.json', 'partitions.html', 'partitions.css', 'partitions.js', 'partitions-app.js', 'partitions.json', 'partitions-fixture.json', 'runtime.js', 'runtime-app.js']) {
   await copyFile(join(here, file), join(out, file));
 }
