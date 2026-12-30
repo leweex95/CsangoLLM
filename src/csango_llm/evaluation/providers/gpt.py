@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import math
+import threading
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Literal, Protocol
 
 from csango_llm.data.processing.normalize import model_text
 from csango_llm.evaluation.runner import ModelConfig
@@ -106,3 +107,118 @@ class GPTFixtureProvider:
                 "decoding": self.config.decoding, "live_route": False,
                 "instruction": "shared training translation instruction",
                 "latency_and_usage": "fixture supplied, not measured"}
+
+
+@dataclass(frozen=True)
+class FixtureAuthorization:
+    """Explicit test-only authorization. This never grants a live provider route."""
+
+    model_id: str
+    revision: str
+    authorization_ref: str
+    processing_ref: str
+    max_requests: int
+    max_input_tokens: int
+    max_output_tokens: int
+
+    def validate(self) -> None:
+        if not all(isinstance(s, str) and s.strip() for s in (
+            self.model_id, self.revision, self.authorization_ref, self.processing_ref
+        )):
+            raise ValueError("fixture authorization references required")
+        if any(type(n) is not int or n < 1 for n in (
+            self.max_requests, self.max_input_tokens, self.max_output_tokens
+        )):
+            raise ValueError("positive fixture limits required")
+
+
+@dataclass(frozen=True)
+class GPTRequest:
+    model_id: str
+    revision: str
+    messages: tuple[dict[str, str], ...]
+    seed: int
+    max_output_tokens: int
+
+
+class AuthorizedFixtureRoute(Protocol):
+    """Injected in-process test route. No HTTP client or credentials are provided."""
+
+    fixture_only: Literal[True]
+
+    def count_input_tokens(self, request: GPTRequest) -> int: ...
+
+    def complete(self, request: GPTRequest) -> FixtureReply: ...
+
+
+class GPTAuthorizedFixtureProvider:
+    """Exercise conditional route checks with a synthetic transport only."""
+
+    def __init__(
+        self, config: ModelConfig, authorization: FixtureAuthorization,
+        route: AuthorizedFixtureRoute,
+    ):
+        authorization.validate()
+        if getattr(route, "fixture_only", False) is not True:
+            raise GPTUnavailable("only an injected fixture route is supported")
+        limit = config.decoding.get("max_output_tokens")
+        if (
+            config.base_model != authorization.model_id
+            or config.revision != authorization.revision
+            or config.adapter is not None
+            or config.prompt != "{source}"
+            or set(config.decoding) != {"max_output_tokens"}
+            or type(limit) is not int
+            or not 1 <= limit <= authorization.max_output_tokens
+        ):
+            raise ValueError("fixture route configuration differs from authorization")
+        self.config = config
+        self.authorization = authorization
+        self.route = route
+        self.limit = limit
+        self.calls = 0
+        self.lock = threading.Lock()
+        self.events: list[dict[str, Any]] = []
+
+    def __call__(self, prompt: str, config: ModelConfig, /) -> str:
+        if config != self.config:
+            raise ValueError("fixture configuration mismatch")
+        source = model_text(prompt)
+        request = GPTRequest(
+            config.base_model, config.revision, tuple(messages(source)),
+            config.seed, self.limit,
+        )
+        count = self.route.count_input_tokens(request)
+        if type(count) is not int or not 0 <= count <= self.authorization.max_input_tokens:
+            raise ValueError("fixture input token limit exceeded")
+        with self.lock:
+            if self.calls >= self.authorization.max_requests:
+                raise GPTUnavailable("fixture request limit exhausted")
+            self.calls += 1
+        event: dict[str, Any] = {"status": "error", "input_token_estimate": count}
+        try:
+            reply = self.route.complete(request)
+            event.update(input_tokens=reply.input_tokens, output_tokens=reply.output_tokens,
+                         latency_ms=reply.latency_ms)
+            if (reply.input_tokens > self.authorization.max_input_tokens
+                    or reply.output_tokens > self.limit):
+                raise GPTProviderError("fixture usage exceeds configured limits")
+            if reply.error == "timeout":
+                event["status"] = "timeout"
+                raise TimeoutError("fixture timeout")
+            if reply.error or not reply.text.strip():
+                raise GPTProviderError("fixture provider error")
+            output = model_text(reply.text)
+            event["status"] = "ok"
+            return output
+        finally:
+            with self.lock:
+                self.events.append(event)
+
+    def metadata(self) -> dict[str, Any]:
+        return {
+            "run_kind": "fixture", "live_route": False, "model_id": self.config.base_model,
+            "revision": self.config.revision, "seed": self.config.seed,
+            "decoding": self.config.decoding, "usage_and_latency": "fixture supplied",
+            "authorization": asdict(self.authorization),
+        }
