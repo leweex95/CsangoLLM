@@ -1,0 +1,61 @@
+name: Clean up inactive PR branches
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview eligible branches without deleting them
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        with:
+          script: |
+            const { execFileSync } = require('node:child_process');
+            const { owner, repo } = context.repo;
+            const params = { owner, repo };
+            const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+            const dryRun = process.env.DRY_RUN === 'true';
+            const { data: repository } = await github.rest.repos.get(params);
+            const branches = await github.paginate(github.rest.repos.listBranches, params);
+            for (const branch of branches) {
+              const name = branch.name;
+              if (branch.protected || name === repository.default_branch) continue;
+              const head = `${owner}:${name}`;
+              const prs = await github.paginate(github.rest.pulls.list, { ...params, state: 'all', head });
+              const own = prs.filter(pr => pr.head.repo?.id === repository.id);
+              if (own.some(pr => pr.state === 'open')) continue;
+              if (!own.some(pr => pr.closed_at && Date.parse(pr.closed_at) <= cutoff && pr.head.sha === branch.commit.sha)) continue;
+              const openBase = await github.paginate(github.rest.pulls.list, { ...params, state: 'open', base: name });
+              if (openBase.length) continue;
+              if (dryRun) {
+                core.info(`Would delete ${name} at ${branch.commit.sha}`);
+                continue;
+              }
+              // Recheck protection and open PRs immediately before deleting.
+              const { data: current } = await github.rest.repos.getBranch({ ...params, branch: name });
+              if (current.protected || current.commit.sha !== branch.commit.sha) continue;
+              const openHead = await github.paginate(github.rest.pulls.list, { ...params, state: 'open', head });
+              const bases = await github.paginate(github.rest.pulls.list, { ...params, state: 'open', base: name });
+              if (openHead.length || bases.length) continue;
+              // The lease prevents deletion if the branch advances after the check.
+              execFileSync('git', ['push', `--force-with-lease=refs/heads/${name}:${branch.commit.sha}`, 'origin', `:refs/heads/${name}`], { stdio: 'inherit' });
+              core.info(`Deleted ${name}`);
+            }
