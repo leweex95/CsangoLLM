@@ -152,3 +152,9 @@ Inventory covered all 16 open PRs, their actual diffs, owner (repository owner a
 | [#16](https://github.com/leweex95/CsangoLLM/pull/16) | E05/E06/E07 | Superseded, closed | `4c80421a6543f19383da0414993176a84247d11b` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52635619740) | — | Preserved or superseded by merged #32; see integrated implementation and receipts. |
 
 The first synchronized integration run exposed an E03 empty-placeholder regression after #49/#50. #51 repaired it with a nonempty synthetic placeholder. The repaired master [push CI](https://github.com/leweex95/CsangoLLM/actions/runs/52710649865) and subsequent [final integration CI](https://github.com/leweex95/CsangoLLM/actions/runs/52711491352) passed. #32 also required the B04 model-text dependency to be synchronized. No quality gate was relaxed. Future scheduling cycles require the reconciliation in the coordinator guide.
+
+## Subsequent local execution
+
+B05 produced ten additional Qwen local proposals for the remaining training candidates. Their measured generation time totaled 85.953 seconds, excluding startup and verification. All ten remain model-proposed, independently unvalidated and unreleased. The prior 12 owner-provisional pairs remain separate. No private text was transferred.
+
+C05's bounded public reference-cache expansion now covers 27 of 218 concepts across eight domains, with 191 unknown. All are low-confidence candidates. The local join SHA-256 is `29896760b7d629715b98b02454d98ed15e19634ba22389417bfb72d614909fa4`.
