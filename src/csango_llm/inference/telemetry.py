@@ -7,7 +7,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ class RuntimeTelemetry:
         with self.lock:
             return {
                 "schema_version": 1,
-                "generated_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                "generated_at": datetime.now(UTC).isoformat(timespec="milliseconds"),
                 "request_count": self.requests,
                 "failure_count": self.failures,
                 "mean_latency_ms": round(self.latency_sum_ms / self.requests, 3)
