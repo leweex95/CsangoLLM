@@ -10,7 +10,7 @@ from pathlib import Path
 
 from csango_llm.deployment.local import atomic, manifest, package, sha
 from csango_llm.orchestration.runner import MODELS
-from csango_llm.selection.promotion import compare
+from csango_llm.selection.promotion import compare, digest
 from csango_llm.training.research_data import load
 
 PROTOCOL = {"prompt": "{source}", "decoding": {"max_new_tokens": 128, "do_sample": False}}
@@ -45,6 +45,10 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
     stage_hashes = {s: sha(job / "dataset" / (s + ".jsonl")) for s in ("train", "validation")}
     if json.loads((job / "hashes.json").read_bytes()) != stage_hashes:
         raise ValueError("staging checksum differs")
+    config = json.loads((job / "selection-config.json").read_bytes())
+    if (config.get("schema_version") != 1 or config.get("manifest_sha256") != data["manifest_sha256"]
+            or config.get("policy_sha256") != digest(policy) or config.get("protocol") != PROTOCOL):
+        raise ValueError("predeclared selection configuration differs")
     pointer = root / "champion.json"
     champion = manifest(root, json.loads(pointer.read_bytes())["release"]) if pointer.exists() else None
     if champion and (
@@ -115,6 +119,8 @@ def promote(snapshot: Path, job: Path, root: Path, policy: dict,
         candidates.append({"model_identity": identity, "protocol": PROTOCOL,
                            "manifest_sha256": data["manifest_sha256"], "records": records})
         runs[identity] = run
+    if seen != set(config["models"]) or len(seen) != len(config["models"]):
+        raise ValueError("candidate set differs from predeclared selection")
     if baseline is None:
         raise ValueError("unadapted default baseline missing")
     decision = compare(snapshot, baseline, candidates, policy)
