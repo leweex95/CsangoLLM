@@ -38,6 +38,8 @@ MODELS = {
     "qwen17": ("Qwen/Qwen3-1.7B", "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"),
     "qwen4": ("Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),
 }
+SELECTED_MODELS = ("qwen17", "qwen4")
+EXPECTED_SHA256 = {}
 OUT = Path("/kaggle/working/csango-paired-baselines")
 
 
@@ -55,12 +57,18 @@ def run():
     if len(matches) != 1:
         raise RuntimeError("Expected exactly one mounted private paired dataset")
     data = matches[0].parent
+    import hashlib
+
+    for split, expected in EXPECTED_SHA256.items():
+        if hashlib.sha256((data / (split + ".jsonl")).read_bytes()).hexdigest() != expected:
+            raise RuntimeError("Mounted private dataset checksum differs")
     train = read_pairs(data / "train.jsonl")
     valid = read_pairs(data / "validation.jsonl") if (data / "validation.jsonl").exists() else []
     if not train or any(not r.get("hu") or not r.get("cs_text") for r in train + valid):
         raise ValueError("Paired Hungarian and Csángó text required")
     OUT.mkdir(parents=True, exist_ok=True)
-    for key, (model_id, revision) in MODELS.items():
+    for key in SELECTED_MODELS:
+        model_id, revision = MODELS[key]
         started = time.monotonic()
         torch.manual_seed(42)
         tok = AutoTokenizer.from_pretrained(model_id, revision=revision, trust_remote_code=False)

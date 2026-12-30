@@ -1,9 +1,30 @@
 import json
 
+import pytest
+
 from deploy import console
 
 
-def test_console_consumes_trusted_dispatch_once(tmp_path, monkeypatch):
+def test_training_settings_preserve_required_model(tmp_path):
+    config = {"root": str(tmp_path), "models": "qwen17"}
+    assert console.training_settings(config) == {"backend": "local", "models": "qwen17"}
+    assert console.save_training_settings(config, {"backend": "kaggle", "models": "qwen4"}) == {
+        "backend": "kaggle",
+        "models": "qwen17,qwen4",
+    }
+    assert console.training_settings(config)["backend"] == "kaggle"
+    with pytest.raises(ValueError):
+        console.save_training_settings(config, {"backend": "unknown", "models": "qwen17"})
+
+
+@pytest.mark.parametrize(
+    ("title", "preset", "backend"),
+    [
+        ("csango-training-models-qwen4", "models:qwen4", "local"),
+        ("csango-training-kaggle-qwen4", "kaggle:models:qwen4", "kaggle"),
+    ],
+)
+def test_console_consumes_trusted_dispatch_once(tmp_path, monkeypatch, title, preset, backend):
     head = "a" * 40
     run = {
         "id": 42,
@@ -13,12 +34,12 @@ def test_console_consumes_trusted_dispatch_once(tmp_path, monkeypatch):
         "head_sha": head,
         "actor": {"login": "owner"},
         "path": ".github/workflows/continuous-training-request.yml",
-        "display_title": "csango-training-models-qwen4",
+        "display_title": title,
     }
     assert console.pending_dispatch([run], {42}, head, "owner") is None
     assert console.pending_dispatch([run], set(), head, "other") is None
     assert console.pending_dispatch([run], set(), "b" * 40, "owner") is None
-    assert console.pending_dispatch([run], set(), head, "owner") == (42, "models:qwen4")
+    assert console.pending_dispatch([run], set(), head, "owner") == (42, preset)
     root = tmp_path / "operations"
     root.mkdir()
     (root / "champion.json").write_text(json.dumps({"release": head}), encoding="utf-8")
@@ -40,8 +61,8 @@ def test_console_consumes_trusted_dispatch_once(tmp_path, monkeypatch):
         def status(self):
             return {"id": None, "running": bool(self.started), "exit_code": None}
 
-        def start(self, config, models, project, snapshot):
-            self.started.append(models)
+        def start(self, config, models, project, snapshot, backend="local"):
+            self.started.append((models, backend))
             return {"id": "job"}
 
     jobs = FakeJobs()
@@ -55,5 +76,5 @@ def test_console_consumes_trusted_dispatch_once(tmp_path, monkeypatch):
     automation = console.Automation(config, jobs, tmp_path)  # type: ignore[arg-type]
     automation.tick()
     automation.tick()
-    assert jobs.started == ["qwen17,qwen4"]
+    assert jobs.started == [("qwen17,qwen4", backend)]
     assert json.loads((root / "console-automation.json").read_bytes())["workflow_seen"] == [42]

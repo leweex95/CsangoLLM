@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from csango_llm.data.releases.official import release_dataset
-from csango_llm.deployment import atlas_local
+from csango_llm.deployment import atlas_local, diagnostics
 from csango_llm.deployment.local import atomic
 from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
@@ -53,7 +53,8 @@ class Jobs:
                 "exit_code": self.process.poll() if self.process else None,
             }
 
-    def start(self, config: dict, models: str, project: Path, snapshot=None, drift=None):
+    def start(self, config: dict, models: str, project: Path, snapshot=None, drift=None,
+              backend="local"):
         configurations("models:" + models)
         for key in ("snapshot", "root", "protocol", "policy"):
             if key not in config:
@@ -61,6 +62,8 @@ class Jobs:
         selected = Path(snapshot or config["snapshot"])
         if not plan(selected, "models:" + models)["dataset"]["validation_count"]:
             raise ValueError("paired validation required")
+        if backend not in ("local", "kaggle"):
+            raise ValueError("unknown training backend")
         with self.lock:
             if self.process and self.process.poll() is None:
                 raise ValueError("training already running")
@@ -88,6 +91,9 @@ class Jobs:
             ]
             if drift:
                 command.extend(["--drift", str(drift)])
+            if backend == "kaggle":
+                command = [sys.executable, "-m", "csango_llm.orchestration.kaggle_runner",
+                           "--snapshot", str(selected), "--root", str(root), "--models", models]
             with (root / ("ui-" + ident + ".log")).open("xb") as log:
                 self.process = subprocess.Popen(command, cwd=project, stdout=log, stderr=log)
             self.ident = ident
@@ -108,6 +114,29 @@ def latest_snapshot(config: dict) -> Path:
 
 def snapshot_bytes(path: Path) -> tuple[bytes, bytes]:
     return (path / "manifest.json").read_bytes(), (path / "train.jsonl").read_bytes()
+
+
+def training_settings(config: dict) -> dict:
+    path = Path(config["root"]) / "training-settings.json"
+    saved = json.loads(path.read_bytes()) if path.exists() else {}
+    backend = saved.get("backend", config.get("training_backend", "local"))
+    models = saved.get("models", config.get("models", "qwen17,qwen4"))
+    if backend not in ("local", "kaggle"):
+        raise ValueError("invalid training backend")
+    models = ",".join(c["name"] for c in configurations("models:" + models))
+    return {"backend": backend, "models": models}
+
+
+def save_training_settings(config: dict, body: dict) -> dict:
+    backend = body["backend"]
+    if backend not in ("local", "kaggle"):
+        raise ValueError("invalid training backend")
+    models = ",".join(c["name"] for c in configurations("models:" + body["models"]))
+    settings = {"backend": backend, "models": models}
+    root = Path(config["root"])
+    root.mkdir(parents=True, exist_ok=True)
+    atomic(root / "training-settings.json", settings)
+    return settings
 
 
 def allocation(config: dict) -> dict | None:
@@ -199,10 +228,12 @@ class Automation:
             and not state.get("running_job")
             and state.get("attempted") != str(current.resolve())
         ):
+            settings = training_settings(config)
             decision = root / ("drift-" + uuid.uuid4().hex + ".json")
             atomic(decision, receipt)
             started = self.jobs.start(
-                config, config.get("models", "qwen17,qwen4"), self.project, current, decision
+                config, settings["models"], self.project, current, decision,
+                backend=settings["backend"]
             )
             state.update(attempted=str(current.resolve()), running_job=started["id"])
             atomic(state_path, state)
@@ -225,11 +256,17 @@ class Automation:
                     ident, choice = pending
                     if self.jobs.status()["running"] or state.get("running_job"):
                         self.status["workflow"] = "waiting for current job"
-                    elif not plan(current, choice)["dataset"]["validation_count"]:
+                    elif not plan(current, choice.removeprefix("kaggle:"))["dataset"][
+                        "validation_count"
+                    ]:
                         self.status["workflow"] = "waiting for paired validation"
                     else:
-                        models = ",".join(c["name"] for c in configurations(choice))
-                        started = self.jobs.start(config, models, self.project, current)
+                        backend = "kaggle" if choice.startswith("kaggle:") else "local"
+                        preset = choice.removeprefix("kaggle:")
+                        models = ",".join(c["name"] for c in configurations(preset))
+                        started = self.jobs.start(
+                            config, models, self.project, current, backend=backend
+                        )
                         state["workflow_seen"].append(ident)
                         state.update(running_job=started["id"], attempted=str(current.resolve()))
                         atomic(state_path, state)
@@ -336,6 +373,7 @@ def main():
                     self.reply(200, None)
             elif path == "/api/status":
                 counts, official, champion, current_official = None, [], None, False
+                diagnostic_versions = []
                 snapshot_version = None
                 if "snapshot" in config:
                     raw = (latest_snapshot(config) / "manifest.json").read_bytes()
@@ -371,6 +409,11 @@ def main():
                         mlflow = response.status == 200
                 except OSError:
                     mlflow = False
+                if mlflow:
+                    try:
+                        diagnostic_versions = diagnostics.listing()
+                    except (OSError, ValueError, KeyError):
+                        pass
                 port = int(config.get("inference_port", 18001))
                 serving = "unavailable"
                 if port in (18000, 18001):
@@ -386,6 +429,9 @@ def main():
                     {
                         "models": [c["name"] for c in configurations("comparison")],
                         "defaults": ["qwen17"],
+                        "training_settings": (
+                            training_settings(config) if "root" in config else None
+                        ),
                         "job": jobs.status(),
                         "snapshot_counts": counts,
                         "snapshot_version": snapshot_version,
@@ -393,6 +439,7 @@ def main():
                         "official_versions": official,
                         "current_official": current_official,
                         "mlflow": mlflow,
+                        "diagnostic_versions": diagnostic_versions,
                         "serving": serving,
                         "automation": automation.status,
                         "champion": champion,
@@ -458,8 +505,11 @@ def main():
                 body = json.loads(self.rfile.read(size))
                 if self.path == "/api/atlas/save":
                     result = atlas_local.save(config, body["changes"])
+                elif self.path == "/api/training-settings":
+                    result = save_training_settings(config, body)
                 elif self.path == "/api/train":
-                    result = jobs.start(config, body["models"], project, latest_snapshot(config))
+                    result = jobs.start(config, body["models"], project, latest_snapshot(config),
+                                        backend=body.get("backend", "local"))
                 elif self.path == "/api/datasets/assignments":
                     ids = body["ids"]
                     if (

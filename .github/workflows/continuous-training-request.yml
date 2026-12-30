@@ -1,8 +1,16 @@
 name: Request local training
-run-name: csango-training-models-${{ inputs.models }}
+run-name: csango-training-${{ inputs.backend == 'kaggle' && 'kaggle' || 'models' }}-${{ inputs.models }}
 on:
   workflow_dispatch:
     inputs:
+      backend:
+        description: Training backend on the trusted local console
+        required: true
+        default: local
+        type: choice
+        options:
+          - local
+          - kaggle
       models:
         description: Comma-separated model keys (qwen17 is always included)
         required: true

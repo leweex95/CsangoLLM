@@ -470,3 +470,40 @@ See [central console evidence](central-console-evidence.md) and [operator guide]
 | [#108](https://github.com/leweex95/CsangoLLM/pull/108) | Windows logon integration | The per-user Startup shortcut was tested on the local device. A full sign-out and sign-in remains untested. |
 
 Real paired validation, a selected local champion, actual translation serving and an official three-split release remain outstanding. The Kaggle results are synthetic GPU smoke evidence. They do not complete E10 or H04–H07.
+
+## Unified console and private GPU diagnostics, 2026-12-30
+
+| PR | Disposition | Evidence |
+|---|---|---|
+| [Pages #3](https://github.com/leweex95/CsangoLLM-pages/pull/3) | Merged | [Console checks](https://github.com/leweex95/CsangoLLM-pages/actions/runs/52837789947) passed. |
+| [#109](https://github.com/leweex95/CsangoLLM/pull/109) | Merged | [Master CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52838298974) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52838298855) passed. |
+| [Pages #4](https://github.com/leweex95/CsangoLLM-pages/pull/4) | Merged | [Console checks](https://github.com/leweex95/CsangoLLM-pages/actions/runs/52838889483) passed. |
+| [#110](https://github.com/leweex95/CsangoLLM/pull/110) | Merged | [Master CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52838896477) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52838896523) passed. |
+| [#111](https://github.com/leweex95/CsangoLLM/pull/111) | Merged | [Exact-head CPU](https://github.com/leweex95/CsangoLLM/actions/runs/52839566752) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/52839566778) passed. |
+
+The main Pages URL now serves the unified dark console. The public monitoring
+snapshot reports aggregate counts for the acquired normalized layer of 781
+utterances across three recorded settlements. It contains no corpus text.
+The private local annotation queue exposes 271 training entries with revision
+timestamps and a versioned local store. Public annotation examples are synthetic.
+The MLflow health probe was verified from the public console on the host PC.
+
+The owner authorized private Kaggle transfer of training and validation pairs.
+Kaggle version 2 ran two QLoRA diagnostics on a Tesla T4, each using 271 weak
+training pairs and zero validation pairs. The Hungarian inputs are model-proposed
+and the Csángó outputs are sourced text. Measured model runtimes were 158.6 seconds for
+Qwen3-1.7B and 207.1 seconds for Qwen3-4B-Instruct-2507, excluding notebook setup.
+No test records were transferred. Both adapters were registered locally under
+`CsangoLLM-translation-diagnostic`, versions 1 and 2. Neither is a champion.
+Training loss is not a translation-quality comparison. The private notebook,
+weights and detailed reports remain private.
+
+The console and owner-dispatched workflow can select the private Kaggle
+diagnostic backend and model set. The console also persists the selection for
+drift-triggered requests. Automated orchestration is covered by local fixture
+tests. A real automated run awaits paired validation. Kaggle diagnostics do not
+yet participate in automatic champion promotion.
+
+Next establish a paired validation and test release with frozen group-safe
+assignments. Evaluate both candidates on the same validation pairs before any
+promotion. The current snapshot is not an official three-split release.
