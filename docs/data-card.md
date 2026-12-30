@@ -1,0 +1,21 @@
+# Data card — research status
+
+## Scope and provenance
+
+The target is Northern Csángó, with Szabófalva, Kelgyest and Jugán as core source leads. Village labels alone do not prove dialect identity. Other settlements remain separate pending review. [B01](work-packages/B01.md), [B02](work-packages/B02.md) and [B03](work-packages/B03.md) document access and historical limitations. Training, evaluation, redistribution and external processing rights require separate evidence.
+
+## Frozen source inventory
+
+[B07](work-packages/B07.md) reports 767 cleaned source records allocated 608/50/109 to train/validation/test across four connected groups. These are source candidates, not verified translation pairs. The quarantine excludes eleven endpoints of unresolved cross-split similarities. [B04](work-packages/B04.md) records the subsequent eligibility counts. Group imbalance limits subgroup evaluation.
+
+The current integrated receipts do not establish an approved authentic paired release or a native-validated lexicon. Keep validation/test out of retrieval, generation and tuning. Synthetic outputs retain parent lineage and remain synthetic even when words are attested.
+
+## Modern terms and limitations
+
+[C04](work-packages/C04.md) provides 218 Hungarian concepts in eight domains. These are source concepts with unknown target attestation. Proposed Romanian-derived or other forms require independent linguistic review. [D06](work-packages/D06.md) provides conservative screening and an independent collision-check interface. No automatic score establishes speaker acceptance.
+
+No corpus text, speaker identifiers or private assignment files are included here. Release requires rights clearance, review and immutable manifests.
+
+## Current integration status
+
+The owner reports personal noncommercial local MoMa research permission. B05 has 12 provisional pairs from 15 owner decisions, with no independent validation or release approval. E03 has a fixture-tested frozen reader and model-view preflight; real benchmark execution remains gated on reviewed B08 data. E10 and F07 remain open.
