@@ -93,7 +93,7 @@ cannot be established. This local review does not establish independent validati
 <label>Copy fallback<textarea id="copy" readonly></textarea></label><p id="message"></p>
 <script>
 const data=PAYLOAD, keys=["language","dialect","role","boundary"];
-const decisions=data.rows.map(r=>({id:r.id,sha256:r.sha256,status:"unreviewed",
+const decisions=data.decisions || data.rows.map(r=>({id:r.id,sha256:r.sha256,status:"unreviewed",
  checks:Object.fromEntries(keys.map(k=>[k,false]))}));
 const el=id=>document.getElementById(id); let i=0;
 function show(){
@@ -143,8 +143,17 @@ show();
 </script></html>"""
 
 
-def page(raw: bytes, expected_sha256: str) -> str:
-    data = json.dumps({"sha256": expected_sha256, "rows": project(raw, expected_sha256)},
+def page(raw: bytes, expected_sha256: str, review: dict | None = None) -> str:
+    rows = project(raw, expected_sha256)
+    decisions = None
+    if review is not None:
+        # Validate all decisions against the same batch before restoring any state.
+        convert(raw, expected_sha256, review)
+        decisions = [
+            {key: decision[key] for key in ("id", "sha256", "status", "checks")}
+            for decision in review["decisions"]
+        ]
+    data = json.dumps({"sha256": expected_sha256, "rows": rows, "decisions": decisions},
                       ensure_ascii=True)
     return PAGE.replace("PAYLOAD", data.replace("<", "\\u003c"))
 
@@ -168,7 +177,8 @@ def main() -> None:
     raw = private(args.pairs).read_bytes()
     output = private(args.output)
     if args.mode == "page":
-        content = page(raw, args.pairs_sha256)
+        review = json.loads(private(args.review).read_bytes()) if args.review else None
+        content = page(raw, args.pairs_sha256, review)
     else:
         if args.review is None:
             parser.error("--review is required")
