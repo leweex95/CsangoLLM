@@ -28,7 +28,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | C05 | A02, C04 | PARTIAL #30; 13 low-confidence candidates, 205 unknown; source rights review |
 | C06 | B03 approved or B06 train-safe | Waiting on dependencies or implementation |
 | C07 | C04, C05; C06/B06 preferred | PARTIAL #55 merged; 27 hypothetical proposals, 191 unknown, zero attested |
-| C08 | C07, upstream evidence | Ready for bounded quality-gate implementation; no training clearance inferred |
+| C08 | C07, upstream evidence | PARTIAL #58 gate merged; 218 screened, zero eligible, 27 need documented plausibility/rights, 191 unresolved |
 | D01 | A02, A03 | PASS fixture framework #29 squash |
 | D02 | A02, B08 train | Waiting on dependencies or implementation |
 | D03 | D01, D02, B06, D06 | Waiting on dependencies or implementation |
@@ -36,7 +36,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | D05 | D01, B08 train, C08 | Waiting on dependencies or implementation |
 | D06 | A02; B07 interface when available | PASS fixture infrastructure #23 squash |
 | D07 | B08, D06, available D03–D05 | Waiting on dependencies or implementation |
-| E01 | — | PARTIAL #40 merged comparison harness; Qwen provisional 22/30, full gate failed |
+| E01 | — | PARTIAL #40/#57 comparison harness; CPU Qwen 21/30, Mistral 5/30 unblinded assistant review; full gate failed |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
 | E03 | B08, E02 | PARTIAL #49/#51 merged frozen reader and model-view guard; real B08 pending |
 | E04 | E03, E02, approved provider and rights | BLOCKED live; #54 merged fixture adapter, no authorized provider or real benchmark |
@@ -169,3 +169,14 @@ C05's bounded public reference-cache expansion now covers 27 of 218 concepts acr
 | [#55](https://github.com/leweex95/CsangoLLM/pull/55) | C07 partial, merged | `d4c4c77d86d390d6443c38a857d1356bbdea851e` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52714480888) | `1a80c6d34866918cb55631ec2f3da14e588b2b20` | 27 low-confidence proposals, 191 unknown, zero attested; C08 gate next |
 
 Both PRs were reviewed against master and their scopes are independent. C08 may assess proposals without granting training permission. E01 CPU comparison is in progress; the Qwen development review was unblinded and remains provisional.
+
+## Reconciliation after #56
+
+[PR #56](https://github.com/leweex95/CsangoLLM/pull/56) merged at `1077c967ae97d6a3e8ccc32cd7f84d664f32a86f` with [exact-head CI](https://github.com/leweex95/CsangoLLM/actions/runs/52714849846) and [master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52715085079) passing.
+
+| PR | Disposition | Reviewed head | Exact-head CI | Squash | Remaining gate |
+|---|---|---|---|---|---|
+| [#57](https://github.com/leweex95/CsangoLLM/pull/57) | E01 partial, merged | `e0048df1eb54e7dada358b33709efbdc3bd7511d` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52716317886) | `3113bb2849ba0b719016801bbf1bb2e27921151c` | Full E01 quality gate and independent review remain open |
+| [#58](https://github.com/leweex95/CsangoLLM/pull/58) | C08 partial, merged | `3a965fccc474b2cfd944024b122ab93bb9d362d7` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52717176127) | `39c4d505350e024281db4c90d846221c525dbb3e` | Zero eligible; 27 require documented plausibility and synthetic-use rights, 191 unresolved |
+
+[Master CI after #58](https://github.com/leweex95/CsangoLLM/actions/runs/52717304704) passed. The two CPU model runs used self-authored prompts, with 19/30 versus 11/30 automatic checks and 21/30 versus 5/30 unblinded assistant judgments for Qwen versus Mistral. These are development proxies. Qwen remains provisional. The local C08 screen grants no training or publication clearance.
