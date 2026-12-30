@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Data Monitoring · CsángóLLM</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="top"><div class="brand"><div class="brandmark">Cs</div><div><strong>CsángóLLM</strong><small>LINGUISTIC DATA PLATFORM</small></div></div><a href="https://github.com/leweex95/CsangoLLM">GitHub repository ↗</a></header>
+<div class="layout"><aside class="nav"><strong>Research workspace</strong><a href="#overview" class="selected">Overview</a><a href="#explorer">Lexical explorer</a><a href="#timeline">Etymology timeline</a><a href="#sources">Data sources</a><div class="navfoot"><span class="dot"></span> Public research view<br><small>Released evidence only</small></div></aside>
+<main><section id="overview">
+<div class="eyebrow">DATA MONITORING / NORTHERN CSÁNGÓ</div>
+<h1>Language data monitoring</h1><p class="lead">Hungarian vocabulary coverage, historical attestations and Northern Csángó equivalents.</p>
+<div id="banner" role="status" class="banner">Loading verified public inventory…</div>
+<div class="cards" id="kpis"></div>
+<div class="grid"><article class="panel"><div class="panel-head"><h2>Lexical coverage</h2><span class="unit">By sense</span></div><div id="coverage"></div></article>
+<article class="panel"><div class="panel-head"><h2>Source readiness</h2><span class="unit">Receipts · 2026-12-30</span></div><div class="readiness">
+<div><span><b>Hungarian inventory</b><small>218 self-authored C04 concepts</small></span><i class="tag pass">Available</i></div>
+<div><span><b>ÚESz historical dictionary</b><small>Full extraction and release gated</small></span><i class="tag wait">Blocked</i></div>
+<div><span><b>Northern Csángó alignments</b><small>B06: no approved attested lexicon</small></span><i class="tag wait">Blocked</i></div>
+<div><span><b>Romanian-derived proposals</b><small>C07/C08: 27 private proposals, 0 cleared</small></span><i class="tag wait">Not released</i></div>
+</div></article></div></section>
+<section id="explorer" class="panel explorer"><div class="panel-head"><div><h2>Lexical explorer</h2><p>Search each Hungarian sense and inspect the underlying evidence.</p></div><span class="unit" id="scope"></span></div>
+<div class="filters"><label class="search">Search vocabulary<input id="search" type="search" placeholder="Search Hungarian, Csángó or Romanian…"></label>
+<label>Coverage<select id="status"><option value="">All statuses</option><option value="one">Documented 1:1</option><option value="many">Documented 1:N</option><option value="synthetic">Synthetic only</option><option value="unmapped">No released match</option></select></label>
+<label>Domain<select id="domain"><option value="">All domains</option></select></label>
+<label>Dates<select id="date"><option value="">All dates</option><option value="known">With date evidence</option><option value="unknown">No date evidence</option></select></label>
+<label>Settlement<select id="village"><option value="">All settlements</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>Hungarian headword / sense</th><th>First attestation / estimate</th><th>Documented Csángó</th><th>Romanian-derived proposal</th><th>Status</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="pagination"><span id="resultCount" aria-live="polite"></span><div><button id="prev" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div></div></section>
+<section id="timeline" class="grid"><article class="panel"><div class="panel-head"><h2>Historical coverage</h2><span class="unit">Sense-level attestations</span></div><p class="hint">First written attestation is not a coinage date. Estimates and uncertain intervals are not assigned to a century.</p><div id="centuries"></div></article>
+<article class="panel"><div class="panel-head"><h2>Settlement evidence</h2><span class="unit">Documented senses</span></div><p class="hint">A sense can occur in multiple settlements. Unreleased or unreviewed pronunciations are not counted.</p><div id="settlements"></div></article></section>
+<section id="sources" class="panel"><div class="panel-head"><h2>Sources &amp; provenance</h2></div><div id="sourceList"></div><div class="source-links"><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/sources/uesz.md">ÚESz access and extraction audit</a><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/work-packages/B06.md">B06 attested lexicon gate</a><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/work-packages/C08.md">C08 modern candidate review</a><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/audits/data_audit.json">G01 rights and leakage audit</a></div></section>
+<footer>CsángóLLM · Northern Csángó translation research</footer>
+</main></div>
+<dialog id="detail"><div class="detail-head"><div><div class="eyebrow">LEXICAL RECORD</div><h2 id="detailTitle"></h2></div><form method="dialog"><button aria-label="Close record">Close</button></form></div><div id="detailBody"></div></dialog>
+<script type="module" src="app.mjs"></script>
+</body></html>
