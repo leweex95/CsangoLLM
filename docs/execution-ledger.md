@@ -245,3 +245,22 @@ No private text, held-out payload or model output was transferred.
 The offline B05 review page and local import utility also passed a synthetic
 round-trip test. No browser interaction with the private page was tested.
 The open PR inventory was empty after integration.
+
+
+## Reconciliation after #67
+
+| PR | Disposition | Reviewed head | Exact-head CI | Squash | Remaining gate |
+|---|---|---|---|---|---|
+| [#67](https://github.com/leweex95/CsangoLLM/pull/67) | Ledger, merged | `a9dfaae03f47e03ef58d7af627fb0ef7100e7b55` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52724787434) | `fa78bd19eb28734fca6c0a5981e3bc2fe1fa9e05` | [Master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52724897420) passed |
+| [#68](https://github.com/leweex95/CsangoLLM/pull/68) | B08 review tooling, merged | `27bff547922e075da1390846c4954a11c2d29f27` | [pass](https://github.com/leweex95/CsangoLLM/actions/runs/52726987488) | `75129381ed6e40b2873b26fff9fe24af5db60cc2` | Offline owner-local source review and fail-closed import; no real decisions or release. [Master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52727143987) passed |
+
+The B07 follow-up verified the existing private quarantine checksum and
+coverage of both endpoints of all seven cross-split candidates, comprising
+11 distinct IDs. B04/B08 already exclude these and descendants. No new PR or
+partition change was needed. Linguistic equivalence remains unresolved.
+
+The B08 review form requires explicit language, dialect, respondent-role and
+boundary checks. It offers download and copy fallback and marks owner-local
+decisions non-independent. The private page was generated locally using the
+merged form code. No source-quality decisions were made on the owner's behalf.
+No full B08 acceptance or training release is claimed.
