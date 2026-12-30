@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -44,17 +45,31 @@ def assemble(drafts: bytes, reviews: bytes, drafts_sha256: str, reviews_sha256: 
         if (not isinstance(original, str)
                 or review.get("original_hungarian_sha256") != digest(original.encode())):
             raise ValueError("original Hungarian checksum differs")
+        kind = review.get("review_type")
         if (review.get("drafts_sha256") != drafts_sha256
-                or review.get("review_type") != "owner_chat"
+                or kind not in ("owner_chat", "owner_studio")
                 or review.get("linguistically_reviewed") is not False
                 or review.get("independently_validated") is not False):
             raise ValueError("unsupported review provenance")
+        evidence = review.get("studio_evidence")
+        if kind == "owner_studio":
+            hashes = ("studio_sha256", "sidecar_sha256", "config_sha256", "model_sha256")
+            if (not isinstance(evidence, dict) or evidence.get("reviewer_code") != "owner"
+                    or not isinstance(evidence.get("evidence_ref"), str)
+                    or not evidence["evidence_ref"].strip()
+                    or any(not isinstance(evidence.get(k), str)
+                           or not re.fullmatch(r"[0-9a-f]{64}", evidence[k]) for k in hashes)):
+                raise ValueError("invalid studio evidence")
         decision = review.get("decision")
         hu = review.get("owner_hungarian")
-        if decision not in ("accepted", "rejected", "uncertain") or not isinstance(hu, str):
+        allowed = ("accepted", "corrected") if kind == "owner_studio" else (
+            "accepted", "rejected", "uncertain")
+        if decision not in allowed or not isinstance(hu, str):
             raise ValueError("invalid review decision")
         if decision == "accepted" and (not anchor(hu) or anchor(hu) != anchor(original)):
             raise ValueError("accepted text differs")
+        if decision == "corrected" and (not anchor(hu) or anchor(hu) == anchor(original)):
+            raise ValueError("correction must differ")
         if decision == "uncertain":
             excluded["uncertain"] += 1
             continue
@@ -72,7 +87,8 @@ def assemble(drafts: bytes, reviews: bytes, drafts_sha256: str, reviews_sha256: 
         pairs.append({**{key: row[key] for key in PROVENANCE},
                       "hu_text": hu_model, "cs_model_text": cs_model,
                       "original_hungarian_sha256": review["original_hungarian_sha256"],
-                      "owner_decision": decision, "review_type": "owner_chat",
+                      "owner_decision": decision, "review_type": kind,
+                      **({"studio_evidence": evidence} if kind == "owner_studio" else {}),
                       "status": "owner_provisional", "linguistically_reviewed": False,
                       "independently_validated": False, "release_approved": False,
                       "drafts_sha256": drafts_sha256, "reviews_sha256": reviews_sha256,
