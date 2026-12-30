@@ -51,7 +51,9 @@ def import_alignments(
         if not isinstance(entry, dict):
             raise ValueError("invalid review entry")
         ident = entry.get("record_id")
-        record = index.get(ident) if isinstance(ident, str) else None
+        if not isinstance(ident, str):
+            raise ValueError("record binding differs")
+        record = index.get(ident)
         if not record or entry.get("record_sha256") != record_hash(record):
             raise ValueError("record binding differs")
         status = entry.get("status")
