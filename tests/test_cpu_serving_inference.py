@@ -23,7 +23,9 @@ class CpuServingTest(unittest.TestCase):
         self.inputs = self.tokenizer.apply_chat_template.return_value
         self.inputs.shape = (1, 10)
         self.inputs.to.return_value = self.inputs
-        self.modules = patch.dict(sys.modules, {"torch": self.torch, "transformers": self.transformers})
+        self.modules = patch.dict(
+            sys.modules, {"torch": self.torch, "transformers": self.transformers}
+        )
         self.modules.start()
 
     def tearDown(self):
