@@ -21,6 +21,7 @@ from csango_llm.data.releases.official import release_dataset
 from csango_llm.deployment.local import atomic
 from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
+from csango_llm.git_revision import approved_head
 from csango_llm.orchestration.runner import configurations, fetch_runs, github_request, plan
 
 
@@ -117,20 +118,6 @@ def allocation(config: dict) -> dict | None:
             if line.strip():
                 counts[json.loads(line)["split"]] += 1
     return {split: counts[split] for split in ("train", "validation", "test")}
-
-
-def approved_head(project: Path) -> str:
-    def git(*args: str) -> str:
-        return subprocess.check_output(
-            ["git", "-C", str(project), *args], text=True, timeout=15
-        ).strip()
-
-    if git("symbolic-ref", "--short", "HEAD") != "master":
-        raise ValueError("the scheduler requires the master checkout")
-    head = git("rev-parse", "HEAD")
-    if head != git("rev-parse", "origin/master"):
-        raise ValueError("the scheduler requires the approved master revision")
-    return head
 
 
 def pending_dispatch(runs: list[dict], seen: set[int], head: str, actor: str) -> tuple | None:
