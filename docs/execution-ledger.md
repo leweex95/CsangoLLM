@@ -264,3 +264,42 @@ boundary checks. It offers download and copy fallback and marks owner-local
 decisions non-independent. The private page was generated locally using the
 merged form code. No source-quality decisions were made on the owner's behalf.
 No full B08 acceptance or training release is claimed.
+
+
+## Reconciliation after #69
+
+[PR #69](https://github.com/leweex95/CsangoLLM/pull/69) was merge-ready.
+Its [exact-head CI](https://github.com/leweex95/CsangoLLM/actions/runs/52727414306)
+passed at `64dffbb50de2160656c19b51d1233ad5eadb9d40`. It was squash-merged
+as `1c4bdf2e7480ae90b2e3747770f14074aa1e7600` and
+[master CI](https://github.com/leweex95/CsangoLLM/actions/runs/52727626132)
+passed. No other open PR was present at the scheduling check.
+
+The offline source-review UI passed a synthetic interaction check for
+required checks, navigation state and JSON export. The private page was
+created locally with the merged implementation. It records owner-local
+judgments only; no decisions have been made on the owner's behalf.
+
+### Current ready-queue disposition
+
+* B05/B08 remain partial. Twelve owner-provisional pairs have exact source
+  joins, but lack resolved utterance-level language and dialect metadata.
+  No trainable snapshot or authentic validation/test release exists.
+* B07's seven cross-split candidates are already covered by the frozen
+  quarantine. Preserve the existing assignments and exclusions.
+* C01's 50-entry audit failed the unchanged 95% field gate. Structured
+  extraction also requires action-specific permission. C02/C03 remain
+  optional and blocked; do not infer permission from personal PDF access.
+* C05/C07/C08 have 27 proposed concepts and no insertion-eligible forms.
+  Source-specific synthetic-use rights and Northern plausibility remain open.
+* E01 remains provisional after the existing development diagnostics.
+  No further diagnostic run was performed after the configured three-cycle
+  limit. E03/E05 real evaluation and E08/E09 training require a real,
+  rights-cleared B08 release. D02–D05/D07 and downstream F/G acceptance
+  likewise await their stated inputs.
+* B03's alternate-source access review found no verified reusable Northern
+  continuous text. E04 live external evaluation remains unapproved.
+
+No additional implementation PR is ready under these dependencies. Resume
+when new source-quality, rights or independently reviewed dataset evidence
+arrives. Keep all private artifacts in approved local storage.
