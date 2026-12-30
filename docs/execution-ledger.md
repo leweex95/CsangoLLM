@@ -124,5 +124,5 @@ remain in private local storage. No corpus text was transferred.
 
 #42's guarded prompt boundary and #45's synthetic dry run passed fixture CI.
 The installed textgenhub browser implementation can log prompts and close other
-tabs; live use remains disabled. #46 adds train/evaluation bracket guards.
+tabs; live use remains disabled. #46 train/evaluation bracket guards were squash-merged at `184ac8f08265e49446ad789e84797918a8291278`; exact-head and [master push CI](https://github.com/leweex95/CsangoLLM/actions/runs/52707508933) passed. The separate E03 reader still needs its own guard.
 Mistral CPU comparison is being prepared using public self-authored prompts.
