@@ -21,4 +21,8 @@ The console release gate requires reviewed, non-excluded pairs in all three froz
 
 The HTTP integration test creates a synthetic release through the loopback API, checks frozen allocation and rejects a cross-origin write. Targeted tests cover release validation, model defaults and the existing continuous pipeline fixtures. See the integration PR and exact-head CI for final verification.
 
+The Windows logon tasks were installed for MLflow and the local console. The MLflow health endpoint returned HTTP 200. A live local smoke test uploaded synthetic adapter artifacts, registered a model version and resolved the champion alias. The temporary smoke registry entry was removed and its runs were marked deleted. The console returned the actual snapshot counts shown above.
+
+The live smoke test exposed a Windows console encoding failure in the fluent MLflow API. The registry integration now uses the client API directly. Real champion registration and serving still require a successfully trained and selected local model.
+
 See [the operator guide](central-console.md) for local setup, registry storage, selection and serving.
