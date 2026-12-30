@@ -28,6 +28,26 @@ permit publishing models or data, spending, or transferring private data.
 
 The owner prioritizes an end-to-end evaluation and LLMOps demonstration. Schedule E03, E06, E10, F06/F07 and G02/G04 infrastructure as soon as their actual prerequisites permit. Add repeatable monitoring of recorded runs, regressions, latency and failures to G02. Use synthetic fixtures for engineering verification where useful and label them clearly. Real benchmark and deployment acceptance still require the specified rights-cleared artifacts, trained models and held-out gates. Do not rerun or tune on sealed test data for monitoring.
 
+## Research scope and proportionate review
+
+The immediate goal is a private research PoC with an evaluation and LLMOps
+presentation. Owner-reviewed V1 labels can support a clearly marked exploratory
+experiment. Independent linguistic validation is not a prerequisite for that
+experiment. Record whether labels were individually reviewed or bulk-marked,
+and describe model-generated Hungarian as such. A versioned dataset is a
+snapshot, not a certification of translation accuracy.
+
+Keep the existing formal B08 acceptance criteria and benchmark claims separate.
+For exploratory runs, use the existing private provisional research route where
+its provenance and source checks can be satisfied. Do not require a separate
+linguist or per-entry evidence document when the owner has actually reviewed
+the text. Where only bulk status is available, mark labels as weakly supervised
+and report that limitation. Do not invent missing provenance or claim that a
+newer dataset is the frozen benchmark. Preserve the frozen partitions,
+quarantine, source permissions and removal of editorial text from model inputs.
+Use validation for development and reserve the sealed test for final evaluation.
+Private MoMa content stays local under the reported personal research permission.
+
 ## Launch and sequencing
 These 47 WPs are acceptance units, not 46 PRs or simultaneous chats. Run one coordinator and at most 3 implementation chats. Start only independent, ready tasks; roll workers to the next ready WP after acceptance. Never leave a chat waiting on optional inputs. Compatible sequential WPs may share a chat, but retain each WP's acceptance gate. A01/A02 coordinate file boundaries; the WP's stated dependencies take precedence.
 
