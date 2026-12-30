@@ -1,6 +1,60 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CsángóLLM Operations</title><link rel="stylesheet" href="../monitor/style.css"></head>
+<title>CsángóLLM Operations</title><link rel="stylesheet" href="../monitor/style.css">
+<style>
+  .cards article {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.15rem;
+    border: 1px solid #304253;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #1d2b39, #15212d);
+  }
+  .cards article button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e2edf5;
+    text-align: left;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .cards article:has(button[aria-pressed="true"]) {
+    border-color: #70dbc4;
+    box-shadow: 0 0 0 1px #70dbc444;
+  }
+  button:focus-visible { outline: 2px solid #70dbc4; outline-offset: 4px; }
+  .cards progress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    appearance: none;
+    border: 0;
+    border-radius: 99px;
+    overflow: hidden;
+    background: #304253;
+  }
+  .cards progress::-webkit-progress-bar { background: #304253; border-radius: 99px; }
+  .cards progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #4ba9a4, #81e3c9);
+    border-radius: 99px;
+  }
+  .cards progress::-moz-progress-bar { background: #70dbc4; border-radius: 99px; }
+  form button {
+    margin-top: 1rem;
+    padding: .7rem 1.1rem;
+    border: 1px solid #62c8b3;
+    border-radius: 10px;
+    background: #1c534b;
+    color: #e5fff7;
+    font: inherit;
+    cursor: pointer;
+  }
+  form button:disabled { opacity: .55; cursor: not-allowed; }
+</style></head>
 <body><main><header><p class="eyebrow">CsángóLLM / Operations</p><h1 id="title">Operations</h1>
 <p id="description"></p></header><div id="content" aria-live="polite"></div></main>
 <script type="module" src="operations.js"></script></body></html>
