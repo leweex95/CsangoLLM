@@ -54,6 +54,7 @@ def import_reviews(draft_bytes: bytes, mapped: dict, expected_sha256: str) -> li
                 raise ValueError("accepted text differs")
             accepted += 1
         result.append({"candidate_id": row["candidate_id"], "ordinal": ordinal,
+                       "drafts_sha256": expected_sha256,
                        "decision": decision, "owner_hungarian": hu,
                        "original_hungarian_sha256": digest(row["draft"]["hu"].encode()),
                        "review_type": "owner_chat", "linguistically_reviewed": False,
