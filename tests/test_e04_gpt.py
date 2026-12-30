@@ -2,11 +2,16 @@
 
 import hashlib
 import json
+from dataclasses import replace
+from typing import Literal
 
 import pytest
 
 from csango_llm.evaluation.providers.gpt import (
+    FixtureAuthorization,
     FixtureReply,
+    GPTAuthorizedFixtureProvider,
+    GPTRequest,
     GPTFixtureProvider,
     GPTProviderError,
     GPTUnavailable,
@@ -78,3 +83,75 @@ def test_e02_keeps_fixture_failures_in_denominator(tmp_path) -> None:
     assert report["failures"] == 1
     assert report["records"][1]["failure"] == "timeout"
     assert report["summary"]["metrics"][0]["denominator"] == 2
+
+
+class SyntheticRoute:
+    fixture_only: Literal[True] = True
+
+    def __init__(self) -> None:
+        self.requests: list[GPTRequest] = []
+
+    def count_input_tokens(self, request: GPTRequest) -> int:
+        return len(request.messages[-1]["content"].split())
+
+    def complete(self, request: GPTRequest) -> FixtureReply:
+        self.requests.append(request)
+        return FixtureReply("fixture output", 1, 2, 3.0)
+
+
+def fixture_authorization() -> FixtureAuthorization:
+    return FixtureAuthorization("fixture-gpt", "fixture-v1", "fixture-grant",
+                                "fixture-processing", 1, 3, 4)
+
+
+def fixture_config() -> ModelConfig:
+    return ModelConfig("fixture-gpt", "fixture-v1", None, "{source}",
+                       {"max_output_tokens": 4}, 42)
+
+
+def test_injected_route_is_bound_and_limited() -> None:
+    route = SyntheticRoute()
+    provider = GPTAuthorizedFixtureProvider(fixture_config(), fixture_authorization(), route)
+    assert provider("fixture source", fixture_config()) == "fixture output"
+    request = route.requests[0]
+    assert request.messages == tuple(messages("fixture source"))
+    assert request.max_output_tokens == 4
+    assert provider.events[0]["status"] == "ok"
+    assert "fixture source" not in repr(provider.events)
+    assert provider.metadata()["live_route"] is False
+    with pytest.raises(GPTUnavailable):
+        provider("another source", fixture_config())
+    assert len(route.requests) == 1
+
+
+def test_injected_route_rejects_mismatches_before_completion() -> None:
+    route = SyntheticRoute()
+    auth = fixture_authorization()
+    with pytest.raises(ValueError):
+        GPTAuthorizedFixtureProvider(fixture_config(), replace(auth, processing_ref=""), route)
+    with pytest.raises(ValueError):
+        GPTAuthorizedFixtureProvider(fixture_config(), replace(auth, model_id="other"), route)
+    provider = GPTAuthorizedFixtureProvider(fixture_config(), auth, route)
+    with pytest.raises(ValueError):
+        provider("one two three four", fixture_config())
+    with pytest.raises(ValueError):
+        provider("source", replace(fixture_config(), revision="different"))
+    assert not route.requests
+    with pytest.raises(GPTUnavailable):
+        require_live_route()
+
+
+def test_injected_route_retains_failed_request_budget() -> None:
+    class TimeoutRoute(SyntheticRoute):
+        def complete(self, request: GPTRequest) -> FixtureReply:
+            self.requests.append(request)
+            return FixtureReply("", 1, 0, 5.0, error="timeout")
+
+    route = TimeoutRoute()
+    provider = GPTAuthorizedFixtureProvider(fixture_config(), fixture_authorization(), route)
+    with pytest.raises(TimeoutError):
+        provider("source", fixture_config())
+    assert provider.events[0]["status"] == "timeout"
+    with pytest.raises(GPTUnavailable):
+        provider("source", fixture_config())
+    assert len(route.requests) == 1
