@@ -4,15 +4,18 @@ import ctypes
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
+
+from csango_llm.training.research_qlora import messages, sha256
 
 GIB = 1024 ** 3
 
 
 def available_memory() -> int:
     """Return available physical memory, or fail closed on unsupported hosts."""
-    if os.name == "nt":
+    if sys.platform == "win32":
         class MemoryStatus(ctypes.Structure):
             _fields_ = [
                 ("length", ctypes.c_ulong), ("load", ctypes.c_ulong),
@@ -24,7 +27,7 @@ def available_memory() -> int:
 
         status = MemoryStatus()
         status.length = ctypes.sizeof(status)
-        kernel = getattr(ctypes, "windll").kernel32
+        kernel = ctypes.windll.kernel32
         if not kernel.GlobalMemoryStatusEx(ctypes.byref(status)):
             raise RuntimeError("available memory could not be determined")
         return int(status.avail_phys)
@@ -45,7 +48,6 @@ def require_cpu_capacity(config: dict) -> None:
     if available_memory() < minimum[identity]:
         raise RuntimeError("insufficient available RAM for CPU serving")
 
-from csango_llm.training.research_qlora import messages, sha256
 
 
 class BaseInference:
