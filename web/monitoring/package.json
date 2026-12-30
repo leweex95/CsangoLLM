@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test monitor.test.js partitions.test.js runtime.test.js usage.test.js",
+    "test": "node --test monitor.test.js partitions.test.js runtime.test.js usage.test.js continuous.test.js",
     "build": "node build.mjs"
   }
 }
