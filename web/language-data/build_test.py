@@ -15,29 +15,63 @@ def fixture():
         "schema_version": 1,
         "release_approval": "test fixture only",
         "inventory_scope": "artificial fixture",
-        "sources": [{
-            "id": "test", "name": "Fixture", "url": "https://example.invalid",
-            "attribution": "test", "license": "test", "redistribution_ref": "test",
-        }],
-        "inventory": [{
-            "id": "test-sense", "lemma": "fixture lemma", "sense": "test meaning",
-            "pos": "noun", "source_id": "test",
-        }],
-        "etymology": [{
-            "entry_id": "test-sense", "source_id": "test", "locator": "test line",
-            "review_ref": "test decision", "date_type": "attestation", "scope": "sense",
-            "lower": 1300, "upper": 1300, "qualifier": "exact", "origin": None,
-        }],
-        "attested": [{
-            "entry_id": "test-sense", "source_id": "test", "locator": "test line",
-            "review_ref": "test decision", "form": "fixture variant", "settlement": "test",
-            "dialect": "Northern Csángó", "semantic_review": "accepted",
-        }],
-        "synthetic": [{
-            "entry_id": "test-sense", "source_id": "test", "locator": "test line",
-            "review_ref": "test decision", "form": "fixture borrowing",
-            "romanian": "fixture reference", "method": "romanian_derived", "status": "proposed",
-        }],
+        "sources": [
+            {
+                "id": "test",
+                "name": "Fixture",
+                "url": "https://example.invalid",
+                "attribution": "test",
+                "license": "test",
+                "redistribution_ref": "test",
+            }
+        ],
+        "inventory": [
+            {
+                "id": "test-sense",
+                "lemma": "fixture lemma",
+                "sense": "test meaning",
+                "pos": "noun",
+                "source_id": "test",
+            }
+        ],
+        "etymology": [
+            {
+                "entry_id": "test-sense",
+                "source_id": "test",
+                "locator": "test line",
+                "review_ref": "test decision",
+                "date_type": "attestation",
+                "scope": "sense",
+                "lower": 1300,
+                "upper": 1300,
+                "qualifier": "exact",
+                "origin": None,
+            }
+        ],
+        "attested": [
+            {
+                "entry_id": "test-sense",
+                "source_id": "test",
+                "locator": "test line",
+                "review_ref": "test decision",
+                "form": "fixture variant",
+                "settlement": "test",
+                "dialect": "Northern Csángó",
+                "semantic_review": "accepted",
+            }
+        ],
+        "synthetic": [
+            {
+                "entry_id": "test-sense",
+                "source_id": "test",
+                "locator": "test line",
+                "review_ref": "test decision",
+                "form": "fixture borrowing",
+                "romanian": "fixture reference",
+                "method": "romanian_derived",
+                "status": "proposed",
+            }
+        ],
     }
 
 
@@ -45,8 +79,11 @@ class DashboardBuildTest(unittest.TestCase):
     def test_seed(self):
         data = snapshot()
         self.assertEqual(len(data["entries"]), 218)
-        self.assertTrue(all(not r["dates"] and not r["attested"] and not r["synthetic"]
-                            for r in data["entries"]))
+        self.assertTrue(
+            all(
+                not r["dates"] and not r["attested"] and not r["synthetic"] for r in data["entries"]
+            )
+        )
         self.assertIsNone(data["release_approval"])
 
     def test_explicit_sense_join_and_coexistence(self):
@@ -87,7 +124,6 @@ class DashboardBuildTest(unittest.TestCase):
             self.assertTrue((out / "index.html").exists())
 
 
-
 class ResearchGateTest(unittest.TestCase):
     def test_private_and_public_rights_are_distinct(self):
         release = fixture()
@@ -106,11 +142,17 @@ class ResearchGateTest(unittest.TestCase):
     def test_romanian_and_confidence(self):
         release = fixture()
         release["etymology"][0]["confidence"] = "medium"
-        release["romanian"] = [{
-            "entry_id": "test-sense", "source_id": "test", "locator": "test line",
-            "review_ref": "test decision", "form": "fixture equivalent",
-            "confidence": "low", "evidence": "documented",
-        }]
+        release["romanian"] = [
+            {
+                "entry_id": "test-sense",
+                "source_id": "test",
+                "locator": "test line",
+                "review_ref": "test decision",
+                "form": "fixture equivalent",
+                "confidence": "low",
+                "evidence": "documented",
+            }
+        ]
         data = snapshot(release)
         entry = next(r for r in data["entries"] if r["id"] == "test-sense")
         self.assertEqual(entry["romanian"][0]["confidence"], "low")
@@ -118,21 +160,39 @@ class ResearchGateTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             snapshot(release)
 
+
 class C02AdapterTest(unittest.TestCase):
     def test_grouped_private_records_and_bounds(self):
         from c02_adapter import load_c02
+
         source = {"sha256": "a" * 64, "license": "research only", "locator": "entry 1"}
-        group = {"language": "hu", "headword": "ár", "records": [
-            {"id": "r1", "homonym": 1, "source": source, "origin": "unknown",
-             "headword_date": {"status": "documented", "year_min": 1400, "year_max": 1450},
-             "senses": [
-                 {"id": "s1", "gloss": "price", "date": {
-                     "status": "documented", "year_max": 1500, "confidence": "medium"}},
-                 {"id": "s2", "gloss": "flood", "date": {"status": "unknown"}},
-                 {"id": "s3", "gloss": "excluded", "quarantine_reasons": ["prose hint"]},
-             ]},
-            {"id": "r2", "homonym": 2, "source": source, "quarantine_reasons": ["unclear"]},
-        ]}
+        group = {
+            "language": "hu",
+            "headword": "ár",
+            "records": [
+                {
+                    "id": "r1",
+                    "homonym": 1,
+                    "source": source,
+                    "origin": "unknown",
+                    "headword_date": {"status": "documented", "year_min": 1400, "year_max": 1450},
+                    "senses": [
+                        {
+                            "id": "s1",
+                            "gloss": "price",
+                            "date": {
+                                "status": "documented",
+                                "year_max": 1500,
+                                "confidence": "medium",
+                            },
+                        },
+                        {"id": "s2", "gloss": "flood", "date": {"status": "unknown"}},
+                        {"id": "s3", "gloss": "excluded", "quarantine_reasons": ["prose hint"]},
+                    ],
+                },
+                {"id": "r2", "homonym": 2, "source": source, "quarantine_reasons": ["unclear"]},
+            ],
+        }
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "fixture.jsonl"
             path.write_text(json.dumps(group, ensure_ascii=False), encoding="utf-8")

@@ -1,4 +1,5 @@
 """Private adapter for the C02 grouped JSONL handoff. No public export."""
+
 import hashlib
 import json
 import unicodedata
@@ -19,8 +20,10 @@ def convert_date(raw, scope, source_id, locator):
     year, lo, hi = (raw.get(k) for k in ("year", "year_min", "year_max"))
     require(all(v is None or type(v) is int for v in (year, lo, hi)), "invalid C02 year")
     require(lo is None or hi is None or lo <= hi, "reversed C02 bounds")
-    require(year is None or ((lo is None or lo <= year) and (hi is None or year <= hi)),
-            "C02 year outside bounds")
+    require(
+        year is None or ((lo is None or lo <= year) and (hi is None or year <= hi)),
+        "C02 year outside bounds",
+    )
     q = raw.get("qualifier")
     if q == "approximate":
         if lo is None or hi is None:
@@ -45,14 +48,23 @@ def convert_date(raw, scope, source_id, locator):
         return None
     confidence = raw.get("confidence", "unknown")
     require(confidence in ("high", "medium", "low", "unknown"), "invalid C02 confidence")
-    return {"date_type": "attestation" if status == "documented" else "estimate",
-            "scope": scope, "lower": lo, "upper": hi, "qualifier": qualifier,
-            "confidence": confidence, "source_id": source_id, "locator": locator,
-            "review_ref": "C02 import; source evidence, not independent review"}
+    return {
+        "date_type": "attestation" if status == "documented" else "estimate",
+        "scope": scope,
+        "lower": lo,
+        "upper": hi,
+        "qualifier": qualifier,
+        "confidence": confidence,
+        "source_id": source_id,
+        "locator": locator,
+        "review_ref": "C02 import; source evidence, not independent review",
+    }
 
 
 def load_c02(path, expected_sha, research_ref):
-    require(isinstance(research_ref, str) and research_ref.strip(), "research authorization required")
+    require(
+        isinstance(research_ref, str) and research_ref.strip(), "research authorization required"
+    )
     raw = path.read_bytes()
     require(hashlib.sha256(raw).hexdigest() == expected_sha, "C02 input SHA-256 mismatch")
     data = snapshot(private=True)
@@ -92,37 +104,68 @@ def load_c02(path, expected_sha, research_ref):
                     src = (sense or {}).get("source", record.get("source"))
                     require(isinstance(src, dict), "C02 source object required")
                     sha, license_, locator = (src.get(k) for k in ("sha256", "license", "locator"))
-                    require(isinstance(sha, str) and len(sha) == 64 and
-                            all(c in "0123456789abcdef" for c in sha), "C02 source SHA-256 required")
-                    require(isinstance(license_, str) and license_.strip() and
-                            isinstance(locator, str) and locator.strip(), "C02 license and locator required")
+                    require(
+                        isinstance(sha, str)
+                        and len(sha) == 64
+                        and all(c in "0123456789abcdef" for c in sha),
+                        "C02 source SHA-256 required",
+                    )
+                    require(
+                        isinstance(license_, str)
+                        and license_.strip()
+                        and isinstance(locator, str)
+                        and locator.strip(),
+                        "C02 license and locator required",
+                    )
                     sid = "c02-" + identity(sha, license_)
                     if sid not in sources:
                         url = src.get("url") or ""
-                        require(isinstance(url, str) and (not url or url.startswith("https://")),
-                                "C02 source URL must be HTTPS")
-                        sources[sid] = {"id": sid, "name": src.get("name") or "C02 source " + sha[:12],
-                                        "url": url, "license": license_, "attribution": "C02 source",
-                                        "research_ref": research_ref + " · SHA-256 " + sha}
+                        require(
+                            isinstance(url, str) and (not url or url.startswith("https://")),
+                            "C02 source URL must be HTTPS",
+                        )
+                        sources[sid] = {
+                            "id": sid,
+                            "name": src.get("name") or "C02 source " + sha[:12],
+                            "url": url,
+                            "license": license_,
+                            "attribution": "C02 source",
+                            "research_ref": research_ref + " · SHA-256 " + sha,
+                        }
                     sense_id = sense.get("id") if sense else None
                     if sense is not None:
-                        require(isinstance(sense_id, (str, int)) and str(sense_id),
-                                "C02 source sense id required")
+                        require(
+                            isinstance(sense_id, (str, int)) and str(sense_id),
+                            "C02 source sense id required",
+                        )
                         gloss = sense.get("sense") or sense.get("gloss")
-                        require(isinstance(gloss, str) and gloss.strip(), "C02 sense gloss required")
+                        require(
+                            isinstance(gloss, str) and gloss.strip(), "C02 sense gloss required"
+                        )
                     else:
                         gloss = "Unspecified sense"
                     ident = "c02-" + identity(sha, rid, homonym, sense_id)
                     require(ident not in ids, "duplicate C02 lexical identity")
                     ids.add(ident)
-                    entry = new_entry(ident, lemma, gloss, (sense or {}).get("pos", "unknown"),
-                                      "general", sid)
+                    entry = new_entry(
+                        ident, lemma, gloss, (sense or {}).get("pos", "unknown"), "general", sid
+                    )
                     entry["origin"] = (sense or {}).get("origin", record.get("origin"))
-                    require(entry["origin"] is None or isinstance(entry["origin"], str), "invalid C02 origin")
-                    entry["c02"] = {"record_id": rid, "homonym": homonym, "sense_id": sense_id,
-                                    "source_sha256": sha, "locator": locator}
-                    for date, scope in ((record.get("headword_date"), "headword"),
-                                        ((sense or {}).get("date", (sense or {}).get("sense_date")), "sense")):
+                    require(
+                        entry["origin"] is None or isinstance(entry["origin"], str),
+                        "invalid C02 origin",
+                    )
+                    entry["c02"] = {
+                        "record_id": rid,
+                        "homonym": homonym,
+                        "sense_id": sense_id,
+                        "source_sha256": sha,
+                        "locator": locator,
+                    }
+                    for date, scope in (
+                        (record.get("headword_date"), "headword"),
+                        ((sense or {}).get("date", (sense or {}).get("sense_date")), "sense"),
+                    ):
                         converted = convert_date(date, scope, sid, locator)
                         if converted:
                             converted["origin"] = entry["origin"]
