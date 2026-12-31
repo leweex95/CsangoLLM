@@ -10,8 +10,8 @@
     "groups": 1,
     "decision": "retain_baseline",
     "candidates": [
-      {"model": "Qwen/Qwen3-1.7B", "seconds": 241.62, "chrf_delta": 3.69},
-      {"model": "Qwen/Qwen3-4B-Instruct-2507", "seconds": 303.09, "chrf_delta": 0.37}
+      {"model": "Qwen/Qwen3-1.7B", "seconds": 241.62, "chrf_delta": 3.69, "comparison_base": "Qwen/Qwen3-1.7B", "matched_base": true},
+      {"model": "Qwen/Qwen3-4B-Instruct-2507", "seconds": 303.09, "chrf_delta": null, "comparison_base": "Qwen/Qwen3-1.7B", "matched_base": false}
     ]
   },
   "paired_diagnostics": [
