@@ -1,34 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Language Data Monitoring · CsángóLLM</title><link rel="stylesheet" href="style.css"></head>
+<title>Historical Vocabulary Explorer · CsángóLLM</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header class="top"><div class="brand"><div class="brandmark">Cs</div><div><strong>CsángóLLM</strong><small>LINGUISTIC DATA PLATFORM</small></div></div><a href="https://github.com/leweex95/CsangoLLM">GitHub repository ↗</a></header>
-<div class="layout"><aside class="nav"><strong>Research workspace</strong><a href="#overview" class="selected">Overview</a><a href="#explorer">Lexical explorer</a><a href="#timeline">Etymology timeline</a><a href="#sources">Data sources</a><div class="navfoot"><span class="dot"></span> Public research view<br><small>Released evidence only</small></div></aside>
-<main><section id="overview">
-<div class="eyebrow">DATA MONITORING / NORTHERN CSÁNGÓ</div>
-<h1>Language data monitoring</h1><p class="lead">Hungarian vocabulary coverage, historical attestations and Northern Csángó equivalents.</p>
-<div id="banner" role="status" class="banner">Loading verified public inventory…</div>
-<div class="cards" id="kpis"></div>
-<div class="grid"><article class="panel"><div class="panel-head"><h2>Lexical coverage</h2><span class="unit">By sense</span></div><div id="coverage"></div></article>
-<article class="panel"><div class="panel-head"><h2>Source readiness</h2><span class="unit">Receipts · 2026-12-30</span></div><div class="readiness">
-<div><span><b>Hungarian inventory</b><small>218 self-authored C04 concepts</small></span><i class="tag pass">Available</i></div>
-<div><span><b>ÚESz historical dictionary</b><small>Full extraction and release gated</small></span><i class="tag wait">Blocked</i></div>
-<div><span><b>Northern Csángó alignments</b><small>B06: no approved attested lexicon</small></span><i class="tag wait">Blocked</i></div>
-<div><span><b>Romanian-derived proposals</b><small>C07/C08: 27 private proposals, 0 cleared</small></span><i class="tag wait">Not released</i></div>
-</div></article></div></section>
-<section id="explorer" class="panel explorer"><div class="panel-head"><div><h2>Lexical explorer</h2><p>Search each Hungarian sense and inspect the underlying evidence.</p></div><span class="unit" id="scope"></span></div>
-<div class="filters"><label class="search">Search vocabulary<input id="search" type="search" placeholder="Search Hungarian, Csángó or Romanian…"></label>
-<label>Coverage<select id="status"><option value="">All statuses</option><option value="one">Documented 1:1</option><option value="many">Documented 1:N</option><option value="synthetic">Synthetic only</option><option value="unmapped">No released match</option></select></label>
-<label>Domain<select id="domain"><option value="">All domains</option></select></label>
-<label>Dates<select id="date"><option value="">All dates</option><option value="known">With date evidence</option><option value="unknown">No date evidence</option></select></label>
-<label>Settlement<select id="village"><option value="">All settlements</option></select></label></div>
-<div class="table-wrap"><table><thead><tr><th>Hungarian headword / sense</th><th>First attestation / estimate</th><th>Documented Csángó</th><th>Romanian-derived proposal</th><th>Status</th></tr></thead><tbody id="results"></tbody></table></div>
-<div class="pagination"><span id="resultCount" aria-live="polite"></span><div><button id="prev" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div></div></section>
-<section id="timeline" class="grid"><article class="panel"><div class="panel-head"><h2>Historical coverage</h2><span class="unit">Sense-level attestations</span></div><p class="hint">First written attestation is not a coinage date. Estimates and uncertain intervals are not assigned to a century.</p><div id="centuries"></div></article>
-<article class="panel"><div class="panel-head"><h2>Settlement evidence</h2><span class="unit">Documented senses</span></div><p class="hint">A sense can occur in multiple settlements. Unreleased or unreviewed pronunciations are not counted.</p><div id="settlements"></div></article></section>
-<section id="sources" class="panel"><div class="panel-head"><h2>Sources &amp; provenance</h2></div><div id="sourceList"></div><div class="source-links"><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/sources/uesz.md">ÚESz access and extraction audit</a><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/work-packages/B06.md">B06 attested lexicon gate</a><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/work-packages/C08.md">C08 modern candidate review</a><a href="https://github.com/leweex95/CsangoLLM/blob/master/docs/audits/data_audit.json">G01 rights and leakage audit</a></div></section>
-<footer>CsángóLLM · Northern Csángó translation research</footer>
-</main></div>
-<dialog id="detail"><div class="detail-head"><div><div class="eyebrow">LEXICAL RECORD</div><h2 id="detailTitle"></h2></div><form method="dialog"><button aria-label="Close record">Close</button></form></div><div id="detailBody"></div></dialog>
-<script type="module" src="app.mjs"></script>
-</body></html>
+<header class="top"><div class="top-inner"><a class="brand" href="#top" aria-label="CsángóLLM home"><span class="mark" aria-hidden="true">≋</span><span><b>CsángóLLM</b><small>Research workspace</small></span></a>
+<nav aria-label="Explorer sections"><a class="active" href="#explorer">Vocabulary explorer</a><a href="#bank">Word bank</a><a href="#provenance">Methodology</a></nav>
+<a class="repo" href="https://github.com/leweex95/CsangoLLM">Repository ↗</a></div></header>
+<main id="top">
+<div class="intro" id="explorer"><div><div class="eyebrow"><span class="eyeline"></span> LANGUAGE DATA / HISTORICAL LEXICON</div>
+<h1>Historical vocabulary <em>explorer</em></h1>
+<p class="lead">Explore how a historical cutoff changes a hypothetical Hungarian to Romanian vocabulary scenario for Northern Csángó research.</p></div>
+<div class="mode"><span class="mode-dot"></span><span id="modeLabel">Public inventory</span></div></div>
+<div class="notice"><span class="notice-icon" aria-hidden="true">i</span><span><b>Hypothetical reconstruction.</b> These proportions describe a cutoff scenario, not measured dialect composition. Documented Csángó forms remain separate.</span></div>
+<section class="cutoff panel" aria-labelledby="cutTitle"><div class="cut-heading"><div><div class="eyebrow">01 / SCENARIO CONTROL</div><h2 id="cutTitle">Historical cutoff</h2><p>Words definitely present by this year are retained in the scenario.</p></div>
+<label class="year-box">Exact year<input id="year" type="number" min="900" step="1" value="1500"></label></div>
+<input id="slider" type="range" min="900" step="1" value="1500" aria-label="Historical cutoff year">
+<div class="ticks" id="ticks"></div></section>
+<section class="metrics" aria-label="Scenario statistics" id="metrics" aria-live="polite"></section>
+<div class="summary" id="summary"></div>
+<section class="chart-panel" aria-labelledby="chartTitle"><div class="chart-head"><div><div class="eyebrow">02 / HISTORICAL DISTRIBUTION</div><h2 id="chartTitle">Vocabulary across time</h2><p>Move across the chart to inspect a year. Select a point to change the cutoff.</p></div><div class="chart-year" id="chartYear"></div></div>
+<div class="chart-wrap" id="chartWrap"><svg id="chart" viewBox="0 0 900 238" preserveAspectRatio="none" role="img" aria-label="Historical distribution of scenario classifications"></svg><div id="chartTip" class="chart-tip" hidden></div></div>
+<div class="legend"><span><i class="retained"></i>Hungarian retained</span><span><i class="substituted"></i>Romanian substituted</span><span><i class="missing"></i>No equivalent</span><span><i class="uncertain"></i>Uncertain</span></div></section>
+<section class="panel bank" id="bank"><div class="bank-head"><div><div class="eyebrow">03 / LEXICAL RECORDS</div><h2>Word bank</h2><p>One row per sense. Open a headword to inspect its evidence and alternatives.</p></div><button id="demo" type="button">Explore synthetic demo</button></div>
+<div class="filter-grid">
+<label class="search">Search<input id="search" type="search" placeholder="Headword, sense or translation"></label>
+<label>Classification<select id="state"><option value="">All classifications</option></select></label>
+<label>Origin<select id="origin"><option value="">All origins</option></select></label>
+<label>Source<select id="source"><option value="">All sources</option></select></label>
+<label>Date confidence<select id="confidence"><option value="">All confidence levels</option></select></label>
+<label>Mapping<select id="mapping"><option value="">All mapping statuses</option></select></label>
+<label>Evidence<select id="evidence"><option value="">All evidence</option><option value="documented">Documented Csángó</option><option value="synthetic">Synthetic proposal</option></select></label>
+<label>From year<input id="from" type="number" placeholder="Any"></label><label>To year<input id="to" type="number" placeholder="Any"></label>
+<label>Sort by<select id="sort"><option value="lemma">Headword A–Z</option><option value="date">Earliest date</option><option value="sense">Sense</option><option value="confidence">Confidence</option></select></label>
+<button id="reverse" type="button" aria-pressed="false">Ascending ↑</button><button id="reset" type="button">Clear filters</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Hungarian headword / sense</th><th>First date</th><th>Romanian equivalents</th><th>Documented Csángó</th><th>Scenario</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="pagination"><span id="resultCount" aria-live="polite"></span><div><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></div></section>
+<section class="panel method" id="provenance"><div class="eyebrow">04 / RESEARCH NOTES</div><h2>Methodology &amp; provenance</h2>
+<p id="scope"></p><p>Dates are sense specific. Exact dates and bounded ranges are compared with the cutoff; a range crossing it remains uncertain. Before and after bounds are exclusive. Approximate dates, low confidence evidence and missing sense dates remain uncertain. A first attestation is not a coinage date.</p>
+<p>For a sense definitely later than the cutoff, a checked Romanian equivalent enables hypothetical substitution. Without one it remains in the no equivalent category. Shares use resolved records only; coverage uses all records in the current filters. Synthetic proposals never count as documented Csángó.</p>
+<div id="sourceList"></div></section>
+<footer>CsángóLLM · Linguistic research workspace</footer></main>
+<dialog id="detail"><div class="detail-head"><div><div class="eyebrow">LEXICAL RECORD</div><h2 id="detailTitle"></h2></div><form method="dialog"><button>Close</button></form></div><div id="detailBody"></div></dialog>
+<script type="module" src="app.mjs"></script></body></html>

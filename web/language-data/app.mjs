@@ -1,125 +1,186 @@
-import {STATUS,normalize,domainName,status,dateLabel,metrics,filterEntries} from './dashboard.mjs';
+import {STATES,LABELS,CURRENT_YEAR,clampYear,dateLabel,prepare,classify,filterEntries,
+  distribution,statsAt,sortEntries,mappingStatus} from './dashboard.mjs';
+import {fixture} from './fixture.mjs';
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('en-US');
-const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;return a;};
-const link=(text,url)=>{const a=el('a',text);a.href=url;a.rel='noopener noreferrer';return a;};
-const add=(parent,...items)=>parent.append(...items);
-const empty=text=>el('div',text,'empty');
-const ordinal=n=>n+([11,12,13].includes(n%100)?'th':({1:'st',2:'nd',3:'rd'})[n%10]??'th');
-const pageSize=25;
-let data, page=0, filtered=[], sourceMap;
-function renderMetrics(){
-  const m=metrics(data.entries), total=data.entries.length, documented=m.counts.one+m.counts.many;
-  $('banner').textContent=(data.release_approval
-    ? 'Released inventory: '+data.inventory_scope+'.'
-    : 'Coverage baseline only · The full Hungarian dictionary, reviewed etymology and Northern Csángó mappings are not yet cleared for public release.')
-    +' Unknown does not mean absent from the dialect.';
-  for(const [label,value,description] of [
-    ['Hungarian headwords',fmt(m.headwords),fmt(total)+' distinct sense records'],
-    ['Documented senses',fmt(documented),total?(documented/total*100).toFixed(1)+'% of released inventory':'No released inventory'],
-    ['With historical evidence',fmt(m.dated),'Attestations or estimates'],
-    ['Romanian-derived proposals',fmt(m.proposals),'Senses with released hypotheses']
-  ]){const card=el('div',undefined,'metric');add(card,el('div',label,'label'),el('div',value,'number'),el('small',description));$('kpis').append(card);}
-  const stack=el('div',undefined,'stackbar'), legend=el('div',undefined,'legend');
-  for(const k of Object.keys(STATUS)){const n=m.counts[k];const pct=total?n/total*100:0;const segment=el('div',undefined,'bar-'+k);segment.style.width=pct+'%';stack.append(segment);
-    const row=el('div');add(row,el('span',undefined,'bar-'+k),el('span',STATUS[k]),el('b',fmt(n)),el('span',pct.toFixed(1)+'%','pct'));legend.append(row);}
-  add($('coverage'),stack,legend);
-  function bars(target, values, denom, noData){
-    if(!values.length){target.append(empty(noData));return;}
-    for(const [label,n] of values){const row=el('div',undefined,'hbar'),track=el('div',undefined,'track'),fill=el('div');fill.style.width=(denom?n/denom*100:0)+'%';track.append(fill);add(row,el('span',label),track,el('b',fmt(n)));target.append(row);}
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
+const opt=(select,value,label=value)=>{const x=el('option',label);x.value=value;select.append(x);};
+const names={high:'High',medium:'Medium',low:'Low',unknown:'Unknown',uncertain:'Uncertain',
+  documented:'Documented',synthetic:'Synthetic only',unmapped:'Unmapped'};
+const pageSize=25, filterIds=['search','state','origin','source','confidence','mapping','evidence','from','to'];
+let publicData,data,entries=[],base=[],shown=[],dist,year=1500,page=0,descending=false,demo=false,frame=0;
+$('slider').max=$('year').max=CURRENT_YEAR;
+for(const y of [900,1200,1500,1800,CURRENT_YEAR])$('ticks').append(el('span',String(y)));
+for(const k of STATES)opt($('state'),k,LABELS[k]);
+for(const k of ['high','medium','low','unknown','uncertain'])opt($('confidence'),k,names[k]);
+for(const k of ['documented','synthetic','unmapped'])opt($('mapping'),k,names[k]);
+function options(){
+  for(const id of ['origin','source'])$(id).replaceChildren(el('option',id==='origin'?'All origins':'All sources'));
+  $('origin').firstChild.value=$('source').firstChild.value='';
+  const origins=new Set(entries.flatMap(e=>[e.origin||'unknown',...(e.dates??[]).map(d=>d.origin||'unknown')]));
+  origins.add('unknown');
+  for(const o of [...origins].sort())opt($('origin'),o);
+  for(const s of data.sources)opt($('source'),s.id,s.name);
+}
+function activate(d){
+  data=d;entries=prepare(d.entries);options();
+  $('modeLabel').textContent=demo?'Synthetic demo':d.mode==='private'?'Private local research':'Public inventory';
+  $('demo').textContent=demo?'Return to inventory':'Explore synthetic demo';
+  $('scope').textContent=(demo?'Artificial fixture: ':'Inventory scope: ')+d.inventory_scope+(d.quarantined_count?' · '+fmt(d.quarantined_count)+' quarantined records or senses excluded':'');
+  for(const id of filterIds)$(id).value='';
+  renderSources();rebuild();
+}
+function renderSources(){
+  const target=$('sourceList');target.replaceChildren();
+  for(const s of data.sources){
+    const row=el('div',undefined,'source');row.append(el('b',s.name),el('small',
+      [s.attribution,s.license,s.redistribution_ref??s.research_ref].filter(Boolean).join(' · ')));
+    if(/^https:\/\//i.test(s.url??'')){const a=el('a','Source ↗');a.href=s.url;a.rel='noopener noreferrer';row.append(a);}
+    target.append(row);
   }
-  const centuries=Object.entries(m.timeline).sort((a,b)=>{
-    if(a[0].startsWith('Unknown'))return 1;if(b[0].startsWith('Unknown'))return -1;return parseInt(a[0])-parseInt(b[0]);});
-  bars($('centuries'),centuries.map(([k,n])=>[k.endsWith('c')?ordinal(parseInt(k))+' century':k,n]),total,'No released dates.');
-  bars($('settlements'),Object.entries(m.villages).sort((a,b)=>b[1]-a[1]),total,'No publicly released, reviewed settlement mappings yet.');
 }
-function dateText(e){
-  if(!e.dates.length)return 'Unknown';
-  // Sort attestations before estimates; keep headword/sense labels explicit.
-  const ordered=[...e.dates].sort((a,b)=>(a.date_type!=='attestation')-(b.date_type!=='attestation') ||
-    (a.scope!=='sense')-(b.scope!=='sense') || (a.lower??a.upper)-(b.lower??b.upper));
-  const first=ordered[0];
-  return dateLabel(first)+' · '+first.scope+' '+first.date_type+(ordered.length>1?' (+'+(ordered.length-1)+')':'');
+function filters(){
+  return Object.fromEntries(filterIds.filter(k=>k!=='state').map(k=>[k==='search'?'query':k,$(k).value]));
 }
-function detail(e){
-  $('detailTitle').textContent=e.lemma;
-  const body=$('detailBody');body.replaceChildren(el('p',e.sense+' · '+e.pos+' · '+domainName(e.domain)));
-  const source=sourceMap.get(e.inventory_source);
-  body.append(el('small','Inventory: '+source.name));
-  function section(title, rows, render){
+function rebuild(){
+  const f=filters();
+  base=sortEntries(filterEntries(entries,f),$('sort').value,descending);
+  dist=distribution(base);page=0;drawChart();update();
+}
+function update(){
+  if(!dist)return;
+  $('slider').value=$('year').value=year;
+  $('slider').style.setProperty('--progress',((year-900)/(CURRENT_YEAR-900)*100)+'%');
+  const s=statsAt(dist,year),pct=n=>s.total?(100*n/s.total).toFixed(1)+'%':'—';
+  const share=s.hungarianShare;
+  const cards=[
+    ['Hungarian retained',share===null?'—':(share*100).toFixed(1)+'%',fmt(s.retained)+' senses · of resolved','hu'],
+    ['Romanian substituted',share===null?'—':((1-share)*100).toFixed(1)+'%',fmt(s.substituted)+' senses · of resolved','ro'],
+    ['Resolved coverage',pct(s.resolved),fmt(s.resolved)+' of '+fmt(s.total)+' senses',''],
+    ['Unresolved',fmt(s.uncertain+s.missing),fmt(s.uncertain)+' uncertain · '+fmt(s.missing)+' no equivalent','']
+  ];
+  $('metrics').replaceChildren(...cards.map(([label,value,sub,cls])=>{
+    const a=el('article',undefined,'metric '+cls);a.append(el('div',label,'label'),el('strong',value),el('small',sub));return a;
+  }));
+  $('summary').textContent=fmt(s.total)+' total senses · '+fmt(s.unknownDates)+' without a sense date · '+fmt(s.noTranslation)+' without a qualifying Romanian equivalent';
+  $('chartYear').textContent='Cutoff · '+year;
+  const marker=$('marker');if(marker){const x=chartX(year);marker.setAttribute('x1',x);marker.setAttribute('x2',x);}
+  shown=$('state').value?base.filter(e=>classify(e,year)===$('state').value):base;
+  page=Math.min(page,Math.max(0,Math.ceil(shown.length/pageSize)-1));renderTable();
+}
+function setYear(y){if(!Number.isFinite(y))return;year=clampYear(y);page=0;update();}
+const chartX=y=>42+(y-900)/(CURRENT_YEAR-900)*844;
+function drawChart(){
+  const svg=$('chart'), yPos=n=>194-n*174;
+  let markup='';
+  for(const v of [0,.5,1]){
+    const y=yPos(v);
+    markup+='<line x1="42" x2="886" y1="'+y+'" y2="'+y+'" stroke="#59716f" stroke-dasharray="3 5"/>'
+      +'<text x="34" y="'+(y+4)+'" text-anchor="end" fill="#bed0cb" font-size="12">'+Math.round(v*100)+'%</text>';
+  }
+  if(dist.total){
+    const colors=['#45a995','#dfa64b','#89979e','#a594c8'];
+    const cumulative=new Float64Array(dist.years.length);
+    STATES.forEach((k,index)=>{
+      const bottom=[],top=[];
+      for(let i=0;i<dist.years.length;i++){
+        const x=chartX(900+i),lo=cumulative[i]/dist.total;
+        cumulative[i]+=dist.years[i][k];
+        bottom.push(x.toFixed(1)+','+yPos(lo).toFixed(1));
+        top.push(x.toFixed(1)+','+yPos(cumulative[i]/dist.total).toFixed(1));
+      }
+      markup+='<path d="M'+top.join(' L')+' L'+bottom.reverse().join(' L')+' Z" fill="'+colors[index]+'"/>';
+    });
+  }else markup+='<text x="464" y="108" text-anchor="middle" fill="#bed0cb" font-size="16">No matching records</text>';
+  for(const y of [900,1200,1500,1800,CURRENT_YEAR]){
+    markup+='<text x="'+chartX(y)+'" y="224" text-anchor="'+(y===900?'start':y===CURRENT_YEAR?'end':'middle')
+      +'" fill="#bed0cb" font-size="13">'+y+'</text>';
+  }
+  markup+='<line id="marker" x1="'+chartX(year)+'" x2="'+chartX(year)+'" y1="10" y2="198" stroke="#fff" stroke-width="2"/>';
+  svg.innerHTML=markup;
+}
+function showDetail(e){
+  $('detailTitle').textContent=e.lemma+' · '+e.sense;
+  const body=$('detailBody');body.replaceChildren(el('p',e.pos+' · '+e.id));
+  const sources=new Map(data.sources.map(s=>[s.id,s]));
+  function section(title,rows,describe){
     const sec=el('section',undefined,'detail-section');sec.append(el('h3',title));
-    if(!rows.length)sec.append(empty('No released evidence.'));
-    for(const row of rows){const a=el('div',undefined,'evidence');a.append(el('b',render(row)));
-      const s=sourceMap.get(row.source_id);a.append(el('small','Evidence: '+row.locator+' · Review: '+row.review_ref),link(s.name,s.url));sec.append(a);}
+    if(!rows.length)sec.append(el('p','No evidence in this inventory.','muted'));
+    for(const r of rows){
+      const item=el('div',undefined,'evidence');item.append(el('b',describe(r)),
+        el('small',[sources.get(r.source_id)?.name,r.locator,r.review_ref].filter(Boolean).join(' · ')));sec.append(item);
+    }
     body.append(sec);
   }
-  section('Etymology and historical attestation',e.dates,d=>dateLabel(d)+' · '+d.scope+' '+d.date_type+(d.origin?' · '+d.origin:''));
-  section('Documented Northern Csángó forms',e.attested,a=>a.form+' · '+a.settlement);
-  section('Romanian-derived synthetic hypotheses',e.synthetic,a=>a.form+' · Romanian: '+a.romanian+' · '+a.status+' (not attested)');
+  if(e.c02)body.append(el('p','C02 record '+e.c02.record_id+' · homonym '+(e.c02.homonym??'unspecified')+' · sense '+(e.c02.sense_id??'unspecified')+' · SHA-256 '+e.c02.source_sha256+' · '+e.c02.locator));
+  section('Historical evidence',e.dates??[],d=>dateLabel(d)+' · '+d.scope+' '+d.date_type+' · '+(d.confidence??'unknown')+' confidence · '+(d.origin??'unknown origin'));
+  section('Romanian alternatives',e.romanian??[],r=>r.form+' · '+r.confidence+' · '+r.evidence);
+  section('Documented Northern Csángó',e.attested??[],r=>r.form+' · '+(r.settlement??'Locality unknown'));
+  section('Synthetic proposals',e.synthetic??[],r=>r.form+' ← '+r.romanian+' · '+r.status+' (not attested)');
   $('detail').showModal();
 }
 function renderTable(){
-  const tbody=$('results');tbody.replaceChildren();
-  const subset=filtered.slice(page*pageSize,(page+1)*pageSize);
-  if(!subset.length){const tr=el('tr'),td=el('td','No matching records.');td.colSpan=5;tr.append(td);tbody.append(tr);}
-  for(const entry of subset){
-    const tr=el('tr'), hu=el('td'),button=el('button',entry.lemma,'record');button.addEventListener('click',()=>detail(entry));add(hu,button,el('small',entry.sense+' · '+entry.pos));
-    const date=el('td',dateText(entry),entry.dates.length?'':'missing');
-    const forms=[...new Map(entry.attested.map(a=>[normalize(a.form),a.form])).values()];
-    const cs=el('td',forms.length?forms.join(', '):'No released match',forms.length?'':'missing');
-    const proposals=[...new Set(entry.synthetic.map(a=>a.form+' ← '+a.romanian))];
-    const synthetic=el('td',proposals.length?proposals.join(', '):'—',proposals.length?'':'missing');
-    const badge=el('td');badge.append(el('span',STATUS[status(entry)],'tag '+status(entry)));
-    add(tr,hu,date,cs,synthetic,badge);tbody.append(tr);
+  const body=$('results');body.replaceChildren();
+  for(const e of shown.slice(page*pageSize,(page+1)*pageSize)){
+    const row=el('tr'),hu=el('td'),button=el('button',e.lemma,'record');
+    button.addEventListener('click',()=>showDetail(e));
+    hu.append(button,el('small',e.sense+' · '+e.pos));
+    const date=el('td',dateLabel(e.date));date.append(el('small',e.confidence+' confidence'));
+    if(e.date)date.append(el('small',e.date.scope+' '+e.date.date_type));
+    const ro=el('td',(e.romanian??[]).map(r=>r.form).join(', ')||'—');
+    const cs=el('td',(e.attested??[]).map(r=>r.form).join(', ')||'—');
+    if(e.synthetic?.length)cs.append(el('small','Synthetic: '+e.synthetic.map(r=>r.form).join(', ')));
+    const state=classify(e,year),status=el('td');status.append(el('span',LABELS[state],'pill '+state));
+    [hu,date,ro,cs,status].forEach((cell,i)=>cell.dataset.label=['Headword','First date','Romanian','Documented Csángó','Scenario'][i]);
+    row.append(hu,date,ro,cs,status);body.append(row);
   }
-  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));$('resultCount').textContent=filtered.length?fmt(page*pageSize+1)+'–'+fmt(Math.min((page+1)*pageSize,filtered.length))+' of '+fmt(filtered.length)+' senses':'0 senses';
+  if(!shown.length){const tr=el('tr'),td=el('td','No matching senses.');td.colSpan=5;tr.append(td);body.append(tr);}
+  const pages=Math.max(1,Math.ceil(shown.length/pageSize));
+  $('resultCount').textContent=shown.length?fmt(page*pageSize+1)+'–'+fmt(Math.min((page+1)*pageSize,shown.length))+' of '+fmt(shown.length)+' senses':'0 senses';
   $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;
 }
-function apply(){
-  filtered=filterEntries(data.entries,{query:$('search').value,status:$('status').value,domain:$('domain').value,date:$('date').value,village:$('village').value});page=0;renderTable();
+$('slider').addEventListener('input',e=>{const y=Number(e.target.value);cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>setYear(y));});
+$('year').addEventListener('change',e=>{if(e.target.value!=='')setYear(Number(e.target.value));else e.target.value=year;});
+$('year').addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();}});
+function chartYear(e){
+  const r=$('chart').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900;
+  return clampYear(900+(x-42)/844*(CURRENT_YEAR-900));
 }
-function initialize(){
-  sourceMap=new Map(data.sources.map(s=>[s.id,s]));$('scope').textContent=data.inventory_scope;
-  for(const value of [...new Set(data.entries.map(x=>x.domain))].sort()){const o=el('option',domainName(value));o.value=value;$('domain').append(o);}
-  for(const value of Object.keys(metrics(data.entries).villages).sort()){const o=el('option',value);o.value=value;$('village').append(o);}
-  for(const id of ['search','status','domain','date','village'])$(id).addEventListener(id==='search'?'input':'change',apply);
-  $('prev').addEventListener('click',()=>{if(page>0){page--;renderTable();}});
-  $('next').addEventListener('click',()=>{if((page+1)*pageSize<filtered.length){page++;renderTable();}});
-  document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(x=>x.classList.toggle('selected',x===a));}));
-  for(const s of data.sources){const row=el('div',undefined,'source');add(row,link(s.name,s.url),el('small',s.attribution+' · '+s.license),el('small','Redistribution basis: '+s.redistribution_ref));$('sourceList').append(row);}
-  renderMetrics();apply();
+$('chart').addEventListener('pointermove',e=>{
+  if(!dist)return;
+  const y=chartYear(e),s=statsAt(dist,y),tip=$('chartTip'),r=$('chartWrap').getBoundingClientRect();
+  tip.textContent=y+' · '+fmt(s.retained)+' retained · '+fmt(s.substituted)+' substituted';
+  tip.hidden=false;tip.style.left=Math.max(0,Math.min(e.clientX-r.left+8,r.width-tip.offsetWidth))+'px';tip.style.top='0px';
+});
+$('chart').addEventListener('pointerleave',()=>{$('chartTip').hidden=true;});
+$('chart').addEventListener('click',e=>setYear(chartYear(e)));
+for(const id of filterIds){
+  let timer;
+  $(id).addEventListener(id==='search'?'input':'change',()=>{
+    clearTimeout(timer);if(id==='search')timer=setTimeout(rebuild,120);
+    else if(id==='state'){page=0;update();}else rebuild();
+  });
 }
-async function researchSummary(){
-  const response=await fetch('./research-summary.json');
-  if(!response.ok)return;
-  const summary=await response.json();
-  if(summary.schema_version!==1 || !summary.b06)return;
-  const b=summary.b06, section=el('section',undefined,'source');
-  section.append(el('h2','Private research coverage'),
-    el('p',fmt(b.forms)+' observed forms · '+fmt(b.tokens)+' train token occurrences.'),
-    el('p','Top 100 forms account for '+fmt(b.top_100_tokens)+' occurrences.'),
-    el('p',fmt(b.historical_surface_matches)+' historical surface match; spelling overlap does not establish meaning.'),
-    el('p',fmt(b.inferred_forms)+' inferred · '+fmt(b.documented_forms)+' documented · '+
-      fmt(b.independently_verified_forms)+' independently verified Hungarian mappings.'));
-  if(summary.c01){
-    const c=summary.c01;
-    section.append(el('h3','ÚESz automated PDF-text diagnostic'),
-      el('p','Fresh sample of '+fmt(c.sample)+' entries. Shared entry boundaries limit independence.'));
-    for(const [key,label] of [['headword','Headword'],['earliest_year','Earliest year'],['origin_class','Origin class']]){
-      const f=c[key];
-      section.append(el('p',label+' · '+fmt(f.scored)+'/'+fmt(c.sample)+' scorable · precision '+
-        (100*f.precision).toFixed(1)+'% · recall '+(100*f.recall).toFixed(1)+'%'));
-    }
-    section.append(el('p','Formal eight-field 95% acceptance remains unmet. No full extraction is released.'));
-  }
-  $('kpis').after(section);
-}
+$('sort').addEventListener('change',rebuild);
+$('reverse').addEventListener('click',()=>{descending=!descending;$('reverse').textContent=descending?'Descending ↓':'Ascending ↑';$('reverse').setAttribute('aria-pressed',String(descending));rebuild();});
+$('reset').addEventListener('click',()=>{for(const id of filterIds)$(id).value='';rebuild();});
+$('prev').addEventListener('click',()=>{if(page){page--;renderTable();}});
+$('next').addEventListener('click',()=>{if((page+1)*pageSize<shown.length){page++;renderTable();}});
+$('demo').addEventListener('click',()=>{demo=!demo;activate(demo?fixture():publicData);});
 try{
-  const response=await fetch('./snapshot.json');
-  if(!response.ok)throw new Error('Snapshot not available');
-  data=await response.json();
-  if(data.schema_version!==1)throw new Error('Unsupported snapshot');
-  initialize();
-  researchSummary().catch(()=>{});
-}catch(e){$('banner').textContent='Unable to load public snapshot: '+e.message;}
+  const res=await fetch('./snapshot.json');if(!res.ok)throw new Error('Snapshot unavailable');
+  publicData=await res.json();if(publicData.schema_version!==1)throw new Error('Unsupported snapshot');
+  activate(publicData);
+}catch(e){$('scope').textContent='Unable to load inventory: '+e.message;$('modeLabel').textContent='Unavailable';$('demo').disabled=true;}
 
+try {
+  const response=await fetch('./research-summary.json');
+  if(response.ok){
+    const summary=await response.json();
+    if(summary.schema_version===1 && summary.c01 && summary.b06){
+      $('sourceList').append(el('p','C01 formal accuracy gate: '+(summary.c01.formal_gate_pass?'passed':'pending')+
+        ' · B06 documented forms: '+fmt(summary.b06.documented_forms)+
+        ' · Source readiness aggregates are independent of this scenario.','source'));
+    }
+  }
+} catch {}

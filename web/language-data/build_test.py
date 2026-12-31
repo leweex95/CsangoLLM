@@ -87,5 +87,68 @@ class DashboardBuildTest(unittest.TestCase):
             self.assertTrue((out / "index.html").exists())
 
 
+
+class ResearchGateTest(unittest.TestCase):
+    def test_private_and_public_rights_are_distinct(self):
+        release = fixture()
+        release["research_approval"] = release.pop("release_approval")
+        source = release["sources"][0]
+        source["research_ref"] = source.pop("redistribution_ref")
+        with self.assertRaises(ValueError):
+            snapshot(release)
+        data = snapshot(release, private=True)
+        self.assertEqual(data["mode"], "private")
+        self.assertIsNone(data["release_approval"])
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(ValueError):
+                build(Path(temp) / "public", private=True)
+
+    def test_romanian_and_confidence(self):
+        release = fixture()
+        release["etymology"][0]["confidence"] = "medium"
+        release["romanian"] = [{
+            "entry_id": "test-sense", "source_id": "test", "locator": "test line",
+            "review_ref": "test decision", "form": "fixture equivalent",
+            "confidence": "low", "evidence": "documented",
+        }]
+        data = snapshot(release)
+        entry = next(r for r in data["entries"] if r["id"] == "test-sense")
+        self.assertEqual(entry["romanian"][0]["confidence"], "low")
+        release["romanian"][0]["confidence"] = "invented"
+        with self.assertRaises(ValueError):
+            snapshot(release)
+
+class C02AdapterTest(unittest.TestCase):
+    def test_grouped_private_records_and_bounds(self):
+        from c02_adapter import load_c02
+        source = {"sha256": "a" * 64, "license": "research only", "locator": "entry 1"}
+        group = {"language": "hu", "headword": "ár", "records": [
+            {"id": "r1", "homonym": 1, "source": source, "origin": "unknown",
+             "headword_date": {"status": "documented", "year_min": 1400, "year_max": 1450},
+             "senses": [
+                 {"id": "s1", "gloss": "price", "date": {
+                     "status": "documented", "year_max": 1500, "confidence": "medium"}},
+                 {"id": "s2", "gloss": "flood", "date": {"status": "unknown"}},
+                 {"id": "s3", "gloss": "excluded", "quarantine_reasons": ["prose hint"]},
+             ]},
+            {"id": "r2", "homonym": 2, "source": source, "quarantine_reasons": ["unclear"]},
+        ]}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.jsonl"
+            path.write_text(json.dumps(group, ensure_ascii=False), encoding="utf-8")
+            sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            data = load_c02(path, sha, "fixture authorization")
+            self.assertEqual(len(data["entries"]), 2)
+            self.assertEqual(data["quarantined_count"], 2)
+            first, second = data["entries"]
+            self.assertNotEqual(first["id"], second["id"])
+            self.assertEqual(first["dates"][1]["upper"], 1501)
+            self.assertEqual(first["dates"][1]["qualifier"], "before")
+            self.assertEqual(len(second["dates"]), 1)
+            self.assertEqual(second["dates"][0]["scope"], "headword")
+            with self.assertRaises(ValueError):
+                load_c02(path, "wrong", "fixture authorization")
+
+
 if __name__ == "__main__":
     unittest.main()

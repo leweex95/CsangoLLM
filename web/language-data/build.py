@@ -51,11 +51,11 @@ def records(value):
 def new_entry(ident, lemma, sense, pos, domain, source_id):
     return {
         "id": ident, "lemma": lemma, "sense": sense, "pos": pos, "domain": domain,
-        "inventory_source": source_id, "dates": [], "attested": [], "synthetic": [],
+        "inventory_source": source_id, "dates": [], "attested": [], "synthetic": [], "romanian": [],
     }
 
 
-def snapshot(release=None):
+def snapshot(release=None, private=False):
     """Join only explicit stable sense IDs; spelling similarity is not evidence."""
     rows = {
         row["id"]: new_entry(row["id"], row["lemma"], row["sense"], row["pos"],
@@ -65,15 +65,15 @@ def snapshot(release=None):
     sources = {SEED["id"]: SEED.copy()}
     approval = None
     if release is not None:
-        fields(release, ("schema_version", "release_approval", "inventory_scope",
-                         "sources", "inventory", "etymology", "attested", "synthetic"))
+        fields(release, ("schema_version", "research_approval" if private else "release_approval", "inventory_scope",
+                         "sources", "inventory", "etymology", "attested", "synthetic"), ("romanian",))
         require(release["schema_version"] == 1, "unsupported release version")
-        approval = release["release_approval"]
+        approval = release["research_approval" if private else "release_approval"]
         require(string(approval) and string(release["inventory_scope"]),
                 "explicit release approval and scope required")
         for source in records(release["sources"]):
             fields(source, ("id", "name", "url", "attribution", "license",
-                            "redistribution_ref"))
+                            "research_ref" if private else "redistribution_ref"))
             require(all(string(v) for v in source.values()), "incomplete source rights")
             require(source["url"].startswith("https://"), "source URL must use HTTPS")
             require(source["id"] not in sources, "duplicate source ID")
@@ -91,13 +91,15 @@ def snapshot(release=None):
             rows[row["id"]] = new_entry(row["id"], row["lemma"], row["sense"],
                                          row["pos"], row.get("domain", "general"),
                                          row["source_id"])
-        for kind in ("etymology", "attested", "synthetic"):
+        for kind in ("etymology", "attested", "synthetic", "romanian"):
             seen = set()
-            for item in records(release[kind]):
+            for item in records(release.get(kind, [])):
                 common = ("entry_id", "source_id", "locator", "review_ref")
                 if kind == "etymology":
                     fields(item, common + ("date_type", "lower", "upper", "qualifier",
-                                            "origin", "scope"))
+                                            "origin", "scope"), ("confidence",))
+                    require(item.get("confidence", "unknown") in ("high", "medium", "low", "unknown"),
+                            "invalid date confidence")
                     require(item["date_type"] in ("attestation", "estimate"), "bad date type")
                     require(item["scope"] in ("headword", "sense"), "bad date scope")
                     require(item["origin"] is None or string(item["origin"]), "bad origin")
@@ -120,6 +122,10 @@ def snapshot(release=None):
                             "attestation requires accepted Northern semantic evidence")
                     require(string(item["form"]) and string(item["settlement"]),
                             "form and settlement required")
+                elif kind == "romanian":
+                    fields(item, common + ("form", "confidence", "evidence"))
+                    require(string(item["form"]) and item["confidence"] in ("high", "medium", "low", "unknown")
+                            and item["evidence"] in ("documented", "synthetic"), "invalid Romanian equivalent")
                 else:
                     fields(item, common + ("form", "romanian", "method", "status"))
                     require(item["method"] == "romanian_derived"
@@ -138,32 +144,41 @@ def snapshot(release=None):
     output = sorted(rows.values(), key=lambda r: (normalized(r["lemma"]), r["id"]))
     return {
         "schema_version": 1,
+        "mode": "private" if private else "public",
         "inventory_scope": (
             "C04 modern concept seed + " + release["inventory_scope"]
             if release else "C04 modern concept seed only"
         ),
-        "release_approval": approval,
+        "release_approval": None if private else approval,
         "sources": list(sources.values()),
         "entries": output,
     }
 
 
-def build(out, release_file=None, expected_sha=None):
+def build(out, release_file=None, expected_sha=None, private=False):
+    if private:
+        require((ROOT / "artifacts").resolve() in out.resolve().parents,
+                "private output must be under ignored artifacts/")
+        require(release_file is not None, "private input required")
     release = None
     if release_file is not None:
         raw = release_file.read_bytes()
         require(hashlib.sha256(raw).hexdigest() == expected_sha, "release SHA-256 mismatch")
         release = json.loads(raw)
-    data = snapshot(release)
+    data = snapshot(release, private=private)
+    write_snapshot(out, data)
+    print(f"Built {len(data['entries'])} inventory senses: {data['inventory_scope']}")
+
+
+def write_snapshot(out, data):
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "dashboard.mjs", "app.mjs",
-                 "research-summary.json"):
+    for name in ("index.html", "style.css", "dashboard.mjs", "app.mjs", "fixture.mjs"):
         shutil.copyfile(HERE / name, out / name)
+    shutil.copyfile(HERE / "research-summary.json", out / "research-summary.json")
     (out / ".nojekyll").touch()
     (out / "snapshot.json").write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
-    print(f"Built {len(data['entries'])} inventory senses: {data['inventory_scope']}")
 
 
 def main():
@@ -180,4 +195,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
