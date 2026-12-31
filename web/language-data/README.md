@@ -94,21 +94,35 @@ python web/language-data/serve_private.py path/to/c02.jsonl --c02 --sha256 HASH 
 ```
 
 The adapter accepts groups with `language: "hu", headword, records`. Each
-record needs a source specific `id`, `homonym` (null if unknown), `source`,
-`headword_date` and `senses`. Each sense needs its own `id`, `gloss` (or
-`sense`), and optional `date` or `sense_date` (use `date` for this
-adapter). The source object needs `sha256, license, locator`; it may include
-`name, url` (HTTPS). A sense may override the source. Date objects use
-`status, year, year_min, year_max, qualifier, confidence`. Bounds are inclusive
-anchors. Missing confidence stays unknown. Quarantined records and senses are
-excluded and counted. Headword dates are displayed as context only.
+record needs a source-specific `id`, `homonym` (null if unknown), `source`,
+`headword_date` and `senses`. Each sense needs its own `id` and may have
+`gloss` (or `sense`), `date` or `sense_date`. Minimal projections without
+glosses display the source sense ID and an explicit meaning-unavailable label.
+The source needs `sha256, license` and `locator` or an entry `url`; it may
+include `name, url, snapshot_url, attribution`. A sense may override the
+source. Date objects use `status, year, year_min, year_max, qualifier,
+confidence`. Bounds are inclusive anchors. ÚESz qualifiers `e.`, `u.` and
+`k.` are supported. Missing date confidence stays unknown, even when the
+record has a confidence label. Quarantined records and senses are excluded
+and counted. Headword dates are displayed as context only.
 
 The adapter uses the source hash, record ID, homonym and sense ID for stable
-identity. It does not join C05 by spelling. Supply reviewed C05 equivalents
-through the normalized private envelope using these IDs and explicit sense
-decisions. The C02 handoff did not specify the exact source and sense field
-names; confirm the projection above with the C02 owner before importing real
-files. Missing identity or provenance fields fail closed.
+identity. The local grouped Kaikki projection contains sense IDs, POS and
+dates without glosses. Its entry URL serves as the locator and its snapshot
+URL identifies the source.
+
+The local C05 reviewed projection uses `id, entry_id, lemma, sense, homonym,
+status, selected_ro, selection_evidence, input_hash, review_ref`. Candidate
+evidence includes `ro, method, confidence, locator` and may include source
+and sense IDs. C05 concept IDs and C02 lexical IDs have different namespaces.
+No automatic spelling join is performed. A reviewed crosswalk must identify
+the exact C02 sense and C05 row, preserve alternatives and source locators,
+and supply an explicit review reference and confidence before a documented
+equivalent can qualify. A C05 `documented` status or `source` confidence
+alone does not establish a high/medium reviewed sense match. Inferred and
+ambiguous candidates remain unqualified. The inspected local C05 projection
+has no populated review references. This adapter does not certify C01's 95%
+independent precision/recall gate or authorize publication.
 
 ## Browser check
 
