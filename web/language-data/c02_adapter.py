@@ -25,13 +25,28 @@ def convert_date(raw, scope, source_id, locator):
         "C02 year outside bounds",
     )
     q = raw.get("qualifier")
-    if q == "approximate":
+    # ÚESz retains its source abbreviations (e. before, u. after, k. circa).
+    if isinstance(q, str):
+        q = {"e": "before", "u": "after", "k": "approximate"}.get(q.strip().rstrip("."), q.strip())
+    if q in ("before", "after"):
+        if q == "before":
+            anchor = hi if hi is not None else year
+            require(lo is None or lo == anchor, "invalid C02 before bounds")
+            lo, hi = None, None if anchor is None else anchor + 1
+        else:
+            anchor = lo if lo is not None else year
+            require(hi is None or hi == anchor, "invalid C02 after bounds")
+            lo, hi = None if anchor is None else anchor - 1, None
+        if anchor is None:
+            return None
+        qualifier = q
+    elif q == "approximate":
         if lo is None or hi is None:
             lo = hi = year
         if lo is None:
             return None
         qualifier = "approximate"
-    elif q not in (None, "exact", "range", "before", "after"):
+    elif q not in (None, "exact", "range"):
         raise ValueError("unrecognized C02 date qualifier")
     elif lo is not None and hi is not None:
         qualifier = "exact" if lo == hi else "range"
@@ -103,7 +118,13 @@ def load_c02(path, expected_sha, research_ref):
                         continue
                     src = (sense or {}).get("source", record.get("source"))
                     require(isinstance(src, dict), "C02 source object required")
-                    sha, license_, locator = (src.get(k) for k in ("sha256", "license", "locator"))
+                    sha, license_ = (src.get(k) for k in ("sha256", "license"))
+                    # The grouped Kaikki projection uses the entry URL; ÚESz
+                    # instead supplies page_start/page_end and an entry ID.
+                    locator = src.get("locator") or src.get("url")
+                    if not src.get("locator") and src.get("url") and src.get("page_start"):
+                        end_page = src.get("page_end", src["page_start"])
+                        locator = f'{src["url"]} · pp. {src["page_start"]}–{end_page}'
                     require(
                         isinstance(sha, str)
                         and len(sha) == 64
@@ -117,9 +138,10 @@ def load_c02(path, expected_sha, research_ref):
                         and locator.strip(),
                         "C02 license and locator required",
                     )
-                    sid = "c02-" + identity(sha, license_)
+                    source_url = src.get("snapshot_url") or src.get("url") or ""
+                    sid = "c02-" + identity(sha, license_, source_url)
                     if sid not in sources:
-                        url = src.get("url") or ""
+                        url = source_url
                         require(
                             isinstance(url, str) and (not url or url.startswith("https://")),
                             "C02 source URL must be HTTPS",
@@ -129,7 +151,7 @@ def load_c02(path, expected_sha, research_ref):
                             "name": src.get("name") or "C02 source " + sha[:12],
                             "url": url,
                             "license": license_,
-                            "attribution": "C02 source",
+                            "attribution": src.get("attribution") or "C02 source",
                             "research_ref": research_ref + " · SHA-256 " + sha,
                         }
                     sense_id = sense.get("id") if sense else None
@@ -139,9 +161,11 @@ def load_c02(path, expected_sha, research_ref):
                             "C02 source sense id required",
                         )
                         gloss = sense.get("sense") or sense.get("gloss")
-                        require(
-                            isinstance(gloss, str) and gloss.strip(), "C02 sense gloss required"
-                        )
+                        # The authorized minimal projection deliberately omits
+                        # glosses. An ID is context, never a reconstructed meaning.
+                        if gloss is None:
+                            gloss = f"Meaning unavailable · source sense {sense_id}"
+                        require(isinstance(gloss, str) and gloss.strip(), "invalid C02 sense gloss")
                     else:
                         gloss = "Unspecified sense"
                     ident = "c02-" + identity(sha, rid, homonym, sense_id)
