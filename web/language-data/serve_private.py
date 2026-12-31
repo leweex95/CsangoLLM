@@ -5,7 +5,8 @@ import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from build import ROOT, build
+from build import ROOT, build, write_snapshot
+from c02_adapter import load_c02
 
 
 def main():
@@ -18,10 +19,6 @@ def main():
     args = parser.parse_args()
     output = ROOT / "artifacts" / "language-data-local"
     if args.c02:
-        from c02_adapter import load_c02
-
-        from build import write_snapshot
-
         data = load_c02(args.input, args.sha256, args.research_ref)
         write_snapshot(output, data)
     else:

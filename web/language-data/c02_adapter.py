@@ -94,7 +94,7 @@ def load_c02(path, expected_sha, research_ref):
                     skipped += 1
                     continue
                 rid, homonym = record.get("id"), record.get("homonym")
-                require(isinstance(rid, (str, int)) and str(rid), "C02 source record id required")
+                require(isinstance(rid, str | int) and str(rid), "C02 source record id required")
                 senses = record.get("senses", [])
                 require(isinstance(senses, list), "C02 senses must be a list")
                 for sense in senses or [None]:
@@ -135,7 +135,7 @@ def load_c02(path, expected_sha, research_ref):
                     sense_id = sense.get("id") if sense else None
                     if sense is not None:
                         require(
-                            isinstance(sense_id, (str, int)) and str(sense_id),
+                            isinstance(sense_id, str | int) and str(sense_id),
                             "C02 source sense id required",
                         )
                         gloss = sense.get("sense") or sense.get("gloss")
