@@ -1,5 +1,18 @@
 # Execution ledger
 
+## D02 private training diagnostic
+
+D02 remains PARTIAL. The v1.1.0 training checksum matched. Of 271 pairs,
+145 were model uncertain and 69 failed the length filter. Deduplication
+left 54 unique pairs from 57 eligible records. The bounded run retained 50
+fixed contexts with release lineage and explicit provenance. All training
+records belong to one connected group. Retrieval found zero eligible hits
+for 20 training queries under group exclusion. B06 has zero verified
+Hungarian alignments, so no lexical slots were filled or inferred.
+The local run took 0.020 seconds on CPU. No GPU or paid API was used.
+See [D02](work-packages/D02.md) for limitations. Private outputs remain local.
+
+
 ## E04 synthetic diagnostic
 
 E04 remains PARTIAL. TextGenHub 3.5.1 completed one live synthetic
@@ -138,7 +151,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | C07 | C04, C05; C06/B06 preferred | PARTIAL #55 merged; 27 hypothetical proposals, 191 unknown, zero attested |
 | C08 | C07, upstream evidence | PARTIAL #58 gate merged; 218 screened, zero eligible, 27 need documented plausibility/rights, 191 unresolved |
 | D01 | A02, A03 | PASS fixture framework #29 squash |
-| D02 | A02, B08 train | Waiting on dependencies or implementation |
+| D02 | A02, B08 train | PARTIAL; 50 fixed private contexts, zero reviewed slot alignments |
 | D03 | D01, D02, B06, D06 | Waiting on dependencies or implementation |
 | D04 | D01, D02, C08, D06 | Waiting on dependencies or implementation |
 | D05 | D01, B08 train, C08 | Waiting on dependencies or implementation |
@@ -147,7 +160,7 @@ Squash merges #11 (B04), #12 (B07), #10 (E01), #13 (F05) were verified on master
 | E01 | — | PARTIAL #40/#57 comparison harness; CPU Qwen 21/30, Mistral 5/30 unblinded assistant review; full gate failed |
 | E02 | A02 | PASS fixture infrastructure #19 squash |
 | E03 | B08, E02 | PARTIAL #49/#51 merged frozen reader and model-view guard; real B08 pending |
-| E04 | E03, E02, approved provider and rights | BLOCKED live; #54 merged fixture adapter, no authorized provider or real benchmark |
+| E04 | E03, E02, approved provider and rights | PARTIAL; #144 merged synthetic diagnostic, authentic processing remains blocked |
 | E05 | E01, E03, E02 | PARTIAL #32 merged provider and preflight; real benchmark and E01 gate pending |
 | E06 | A02, E01 provisional | PASS infrastructure #20 squash; GPU-tested runner |
 | E07 | E06, E01, free GPU | PASS synthetic T4 smoke evidence #26 squash; full training gated |
