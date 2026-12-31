@@ -162,6 +162,43 @@ class ResearchGateTest(unittest.TestCase):
 
 
 class C02AdapterTest(unittest.TestCase):
+    def test_minimal_projection_and_source_qualifiers(self):
+        from c02_adapter import convert_date, load_c02
+
+        for qualifier, low, high, expected in (
+            ("e.", None, 1400, ("before", None, 1401)),
+            ("u.", 1400, None, ("after", 1399, None)),
+            ("k.", None, None, ("approximate", 1400, 1400)),
+        ):
+            date = convert_date(
+                {"status": "estimated", "year": 1400, "year_min": low,
+                 "year_max": high, "qualifier": qualifier},
+                "sense", "source", "locator",
+            )
+            self.assertEqual((date["qualifier"], date["lower"], date["upper"]), expected)
+            self.assertEqual(date["confidence"], "unknown")
+
+        # Match the minimal grouped projection without copying source text.
+        group = {"language": "hu", "headword": "fixture", "records": [{
+            "id": "r1", "homonym": None, "confidence": "unreviewed",
+            "source": {"url": "https://example.invalid/entry",
+                       "snapshot_url": "https://example.invalid/snapshot",
+                       "sha256": "a" * 64, "license": "fixture",
+                       "attribution": "fixture contributors"},
+            "headword_date": {"status": "unknown"},
+            "senses": [{"id": "s1", "pos": "noun", "date": None}],
+        }]}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.jsonl"
+            path.write_text(json.dumps(group), encoding="utf-8")
+            data = load_c02(path, hashlib.sha256(path.read_bytes()).hexdigest(), "fixture")
+        entry = data["entries"][0]
+        self.assertIn("Meaning unavailable", entry["sense"])
+        self.assertEqual(entry["dates"], [])
+        self.assertEqual(entry["romanian"], [])
+        self.assertEqual(data["sources"][0]["url"], "https://example.invalid/snapshot")
+        self.assertEqual(entry["c02"]["locator"], "https://example.invalid/entry")
+
     def test_grouped_private_records_and_bounds(self):
         from c02_adapter import load_c02
 
