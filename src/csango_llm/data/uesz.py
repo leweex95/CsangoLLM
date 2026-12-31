@@ -14,7 +14,7 @@ from typing import Any
 
 from csango_llm.data.uesz_audit import FIELDS
 
-VERSION = 6
+VERSION = 7
 LANGUAGES = {
     "szláv": "Slavic", "szlovák": "Slovak", "szerbhorvát": "Serbo-Croatian",
     "román": "Romanian", "német": "German", "latin": "Latin", "török": "Turkic",
@@ -133,6 +133,23 @@ def _top_level(text: str) -> tuple[set[int], bool]:
     return positions, balanced and not stack
 
 
+def _trailing_citation(text: str) -> tuple[str | None, str | None]:
+    """Separate a final balanced citation, including nested source notes."""
+    end = re.search(r"\)\s*[#↑?]*\s*$", text)
+    if not end:
+        return None, None
+    close = end.start()
+    depth = 1
+    for pos in range(close - 1, -1, -1):
+        if text[pos] == ")":
+            depth += 1
+        elif text[pos] == "(":
+            depth -= 1
+            if depth == 0:
+                return text[:pos].strip() or None, text[pos + 1:close]
+    return None, None
+
+
 def _attestation(part: str) -> dict[str, Any] | None:
     match = re.match(r"\s*(?:[\[?†]\s*)?(\d{3,4})(?!\d)"
                      r"(\s*(?:[eku]\.|[/]|[–-]\d{2,4}/?|\?)*)", part)
@@ -142,12 +159,11 @@ def _attestation(part: str) -> dict[str, Any] | None:
     # Parenthetical dates and ranges may qualify the first date. Preserve the
     # raw evidence and withhold a single earliest year when interpretation is uncertain.
     ambiguous = bool(re.search(r"\?|†\s*\d|\[\s*\d|[–-]\d", part))
-    citation = re.search(r"\(([^()]*)\)\s*[#↑?]*\s*$", remainder)
-    form = remainder[:citation.start()].strip() if citation else None
+    form, citation = _trailing_citation(remainder)
     return {
         "year": int(match.group(1)), "qualifier_raw": match.group(2).strip(),
         "ambiguous": ambiguous, "form_raw": form or None,
-        "source_ref_raw": citation.group(1) if citation else None,
+        "source_ref_raw": citation,
         "evidence_raw": part,
     }
 
