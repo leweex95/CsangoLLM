@@ -1,5 +1,34 @@
 # Execution ledger
 
+## Coordinator reconciliation · 2026-12-31
+
+PR #152 (G02) squash-merged at `3effe2797800b307db45bc02f96ec1a8a4263877`.
+Exact head `36b082334250bbc9356ae3ee233a49429cb0f170` passed
+[CPU](https://github.com/leweex95/CsangoLLM/actions/runs/53041934509) and
+[Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53041934496).
+Master [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/53042225063) and
+[Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53042224974) passed.
+G02 remains PARTIAL. The 42 validation pairs form one group, the 4B
+comparison lacks a matched base, and formal E10 evidence is unavailable.
+No promotion or sealed-test access occurred.
+
+Existing worker handoffs were reviewed. E04 remains PARTIAL without
+verifiable model identity or an authorized scored authentic baseline.
+D02 remains PARTIAL after #153, with 50 fixed contexts and no eligible
+group-excluding retrieval hits or verified B06 mappings. B06/C01 remain
+PARTIAL pending reviewed alignments and independent eight-field audit.
+C05 #154 selected 63 of 218 senses provisionally, pending independent
+bilingual validation. Language Monitoring #150 passed CI with browser
+verification incomplete.
+
+Three existing chats were assigned bounded follow-ups. Champion release
+checks availability of a matched local 4B base; B06/C01 checks existing
+authorized historical B03 evidence; Language Monitoring checks C02 adapter
+field mappings against local metadata. No new transfers, spend, GPU jobs,
+or quality-gate changes are authorized. Acceptance remains separate from
+engineering checks.
+
+
 ## D02 private training diagnostic
 
 D02 remains PARTIAL. The v1.1.0 training checksum matched. Of 271 pairs,
