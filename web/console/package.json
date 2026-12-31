@@ -1,0 +1,6 @@
+{
+  "name": "csango-console",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test bridge.test.js"}
+}

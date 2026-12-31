@@ -99,6 +99,54 @@ def test_local_console_release_end_to_end(tmp_path):
                 time.sleep(0.1)
         else:
             raise AssertionError("console did not start")
+        public = "https://leweex95.github.io"
+
+        def bridge_request(path, method="GET", extra=None, body=None):
+            req = urllib.request.Request(
+                origin + path, method=method,
+                headers={"Origin": public} | (extra or {}),
+                data=json.dumps(body).encode() if body is not None else None,
+            )
+            return urllib.request.urlopen(req, timeout=5)
+
+        with bridge_request("/api/health") as response:
+            assert response.headers["Access-Control-Allow-Origin"] == public
+        for path, extra in (
+            ("/api/session", {"X-Console-Token": token}),
+            ("/api/status", {}),
+            ("/api/status", {"Origin": "https://example.com", "X-Console-Token": token}),
+            ("/api/status", {"Host": "example.com", "X-Console-Token": token}),
+        ):
+            try:
+                bridge_request(path, extra=extra)
+            except urllib.error.HTTPError as error:
+                assert error.code == 403
+                if path == "/api/session":
+                    assert error.headers.get("Access-Control-Allow-Origin") is None
+            else:
+                raise AssertionError("unpaired or untrusted request accepted")
+        with bridge_request("/api/status", extra={"X-Console-Token": token}) as response:
+            assert json.load(response)["snapshot_version"] == "v1.0.0"
+        with bridge_request("/api/datasets/assignments", "OPTIONS", {
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type, x-console-token",
+            "Access-Control-Request-Private-Network": "true",
+        }) as response:
+            assert response.status == 204
+            assert response.headers["Access-Control-Allow-Private-Network"] == "true"
+        with bridge_request("/api/datasets/assignments", "POST", {
+            "Content-Type": "application/json", "X-Console-Token": token,
+        }, {"ids": ["1"]}) as response:
+            assert json.load(response) == {"1": "validation"}
+        try:
+            bridge_request("/api/datasets/assignments", "OPTIONS", {
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization",
+            })
+        except urllib.error.HTTPError as error:
+            assert error.code == 403
+        else:
+            raise AssertionError("unapproved preflight header accepted")
         status = request("/api/status")
         assert status["snapshot_counts"] == payload["counts"]
         assert status["snapshot_version"] == "v1.0.0"
