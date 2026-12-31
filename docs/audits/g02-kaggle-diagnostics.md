@@ -53,6 +53,29 @@ The measured audit took 2.48 seconds on CPU. It made no GPU or API calls
 and opened no sealed test payload. The report contains aggregates and hashes
 only. Keep real audit receipts in authorized private storage.
 
+## Matched 4B local feasibility check
+
+The existing 4B adapter and its training receipt identify
+`Qwen/Qwen3-4B-Instruct-2507` at revision
+`cdbee75f17c01a7cc42f958dc650907174af0554`. The workspace's
+`artifacts/public-base` contains only the 1.7B base. An offline check of the
+configured Hugging Face cache found no pinned 4B config, weight index or
+single-file safetensors. The local adapter alone cannot produce an unadapted
+baseline. No 4B inference was run.
+
+The system Python has torch 2.9.1, Transformers 4.57.3, PEFT 0.18.0,
+Accelerate 1.12.0 and huggingface-hub 0.35.3 installed. The workspace virtual
+environment lacks the first four packages. The missing resource is the
+authorized, complete pinned 4B base and tokenizer with verifiable weight
+identity. A future matched run must use the system runtime or a separately
+validated equivalent, the frozen validation rows only, and the saved prompt
+and deterministic 128-token decoding protocol. Record hashes and runtime
+versions before scoring. The one-group uncertainty gate still applies.
+
+This check used local inventory only. No download, GPU job, training,
+sealed-test access or promotion was performed. The matched 4B score remains
+unavailable and G02 remains PARTIAL.
+
 ## Release blockers
 
 * E10 formal evaluation and its authorized, predeclared one-time receipt
