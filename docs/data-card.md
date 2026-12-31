@@ -18,4 +18,10 @@ No corpus text, speaker identifiers or private assignment files are included her
 
 ## Current integration status
 
-The owner reports personal noncommercial local MoMa research permission. B05 has 12 provisional pairs from 15 owner decisions, with no independent validation or release approval. E03 has a fixture-tested frozen reader and model-view preflight; real benchmark execution remains gated on reviewed B08 data. E10 and F07 remain open.
+The owner reports personal noncommercial MoMa research permission. Private
+research release v1.1.0 contains 271 training, 42 validation and 97 sealed test
+pairs. Model-proposed Hungarian inputs were bulk accepted as weak labels.
+Validation contains one connected group. The frozen source inventory contains
+50 validation assignments in that same group. Additional independent groups
+are needed for the current promotion policy. No test payload was opened in the
+latest recheck. The formal B08, E10 and F07 acceptance criteria remain open.

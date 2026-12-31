@@ -40,4 +40,17 @@ B08 needs reviewed pairs and action-specific rights. E01's quality gate, E03's r
 
 ## Current integration status
 
-The owner reports personal noncommercial local MoMa research permission. B05 has 12 provisional pairs from 15 owner decisions, with no independent validation or release approval. E03 has a fixture-tested frozen reader and model-view preflight; real benchmark execution remains gated on reviewed B08 data. E10 and F07 remain open.
+The private v1.1.0 research snapshot contains 271 training pairs, 42 validation
+pairs and 97 sealed test pairs. Hungarian inputs are model-proposed and bulk
+accepted as weak labels. The 42 validation pairs form one connected group.
+Two Qwen adapters were trained on free Kaggle T4 hardware. Local re-scoring
+found +3.69 and +0.37 mean sentence chrF++ points against the unadapted 1.7B
+baseline. The 4B run lacks a separate 4B baseline for isolating adaptation gains.
+The grouped uncertainty interval could not be estimated, so neither qualified
+for promotion. No champion is serving. See the [execution ledger](execution-ledger.md)
+for the run and selection evidence.
+
+The [TextGenHub probe](textgenhub-probe.md) passed a real synthetic connectivity
+request. Model identity and a scored GPT baseline remain unverified. The H07
+loop passes with synthetic fixtures. A real deployment and final benchmark remain
+open pending independent validation groups and a qualifying candidate.
