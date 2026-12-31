@@ -9,5 +9,13 @@
     "inferred_forms": 0,
     "documented_forms": 0,
     "independently_verified_forms": 0
+  },
+  "c01": {
+    "sample": 50,
+    "seed": 812943,
+    "headword": {"scored": 50, "precision": 0.66, "recall": 0.66},
+    "earliest_year": {"scored": 23, "precision": 1.0, "recall": 1.0},
+    "origin_class": {"scored": 32, "precision": 1.0, "recall": 1.0},
+    "formal_gate_pass": false
   }
 }
