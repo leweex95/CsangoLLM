@@ -46,3 +46,18 @@ def test_explicit_origin_labels_remain_available() -> None:
     assert record["inferred"]["origin_class"] == "borrowing"
     assert record["inferred"]["donor_language"] == "German"
     assert parse(["■ összetett szó."])["inferred"]["origin_class"] == "compound"
+
+
+def test_nested_citation_notes_preserve_form_and_source() -> None:
+    record = parse(["A: 1600 fixture (Ref. 12 (note; appendix))↑; 1700 other (Ref. 13)"])
+    first, second = record["attestations"]
+    assert first["form_raw"] == "fixture"
+    assert first["source_ref_raw"] == "Ref. 12 (note; appendix)"
+    assert second["source_ref_raw"] == "Ref. 13"
+    assert record["earliest_reported_year"] == 1600
+
+
+def test_unclosed_citation_never_establishes_a_year() -> None:
+    record = parse(["A: 1600 fixture (Ref. 12 (note)"])
+    assert record["earliest_reported_year"] is None
+    assert record["status"] == "quarantined"
