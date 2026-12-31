@@ -265,7 +265,7 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
     reasons = []
     if ambiguous:
         reasons.append("ambiguous_date_annotation")
-    if unresolved_dates:
+    if unparsed:
         reasons.append("unparsed_attestation")
     if len(sections.get("A", [])) > 1:
         reasons.append("repeated_attestation_section")
