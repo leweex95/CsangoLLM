@@ -1,5 +1,49 @@
 # Execution ledger
 
+## Final bounded follow-ups
+
+[#161](https://github.com/leweex95/CsangoLLM/pull/161) corrected aggregate comparison
+attribution and recorded G04 PARTIAL. Head `da50cc3b48f1d364aa6b85498559d1d1d49b626f` passed
+[Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043773636) and [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043773657).
+Squash `e6c2dc680d3f48d918208a18ea4f8ba98384e3cd` passed master
+[CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043957684) and [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043957653).
+
+C05's read-only local index follow-up found exact Hungarian/POS records
+for 66 of 134 missing rows, but no eligible Romanian occurrences or
+matching stored English-gloss pivots. No classifications changed.
+The check covered indexed material only. No additional collection occurred.
+C05 remains PARTIAL pending new eligible evidence or independent review.
+
+Remaining real acceptance is blocked on action-specific rights, independent
+linguistic review and grouped validation, matched base/runtime evidence,
+and formal E10/F07 receipts. E04's provider identity and authorized authentic
+processing remain unverified. No new spend, transfers or release is approved.
+
+
+## Coordinator follow-up reconciliation · 2026-12-31
+
+All PRs below passed exact-head CPU and Pages CI and were squash-merged.
+Master push workflows passed for each integration.
+
+| PR | Head | Merge | Exact-head CI | Master CI |
+|---|---|---|---|---|
+| [#156](https://github.com/leweex95/CsangoLLM/pull/156) | `1845aef7439b0764a3324df1e2673a0331904868` | `9a239455897bbf8aea62604bfec1c0b89e4446cd` | [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53042698515), [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53042698509) | [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53042836735), [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53042836798) |
+| [#157](https://github.com/leweex95/CsangoLLM/pull/157) | `6ff8471e390d538dea1dafec406ac6354289efd2` | `4474487ec017e0439b369877c6acf635aadaaba9` | [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53042747251), [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53042747223) | [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53042926451), [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53042926433) |
+| [#158](https://github.com/leweex95/CsangoLLM/pull/158) | `b7edf12f52ddafd5401eff18160e82bd76f4d9b5` | `c1b37a218730fdb4dc1fc23927323efb44d82c72` | [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043274235), [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043274251) | [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043437606), [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043437619) |
+| [#159](https://github.com/leweex95/CsangoLLM/pull/159) | `90c22640e8b31e144741ffd1e201595fab7026f3` | `a5c8fc63efa946708bdcc9766d43128786567fa5` | [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043175205), [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043175204) | [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043296746), [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043296712) |
+| [#160](https://github.com/leweex95/CsangoLLM/pull/160) | `b3414f633b27c07c55a4efb627452cdad509af30` | `dc6d979345103523f375ab24d0717ba177b7f0d3` | [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043205057), [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043205090) | [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043322100), [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043322086) |
+
+- #156 records the missing pinned local 4B base. G02 remains PARTIAL.
+- #157 records two additional scan-reconciled forms, five total. B03 remains PARTIAL.
+- #158 corrects the C02 dashboard adapter against the local grouped projection. Ruff E501 was fixed before merge. C01/C02 acceptance remains gated.
+- #159 reconciles G03 report and cards with aggregate diagnostics. E10/F07 and champion release remain pending.
+- #160 records 0/2 new historical forms eligible for the frozen train-safe stream. Rights and group lineage remain unverified.
+
+The coordinator assigned bounded G04 reporting and C05 existing-index
+follow-ups to existing chats. No new data transfers, training, public model
+release or threshold changes were authorized.
+
+
 ## Coordinator reconciliation · 2026-12-31
 
 PR #152 (G02) squash-merged at `3effe2797800b307db45bc02f96ec1a8a4263877`.
