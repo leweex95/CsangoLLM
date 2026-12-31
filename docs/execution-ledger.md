@@ -1,5 +1,22 @@
 # Execution ledger
 
+## Unified dashboard integration
+
+The dashboard uses an authenticated loopback bridge for private annotation,
+versioned releases and training controls. Public visitors retain aggregate
+views. See [dashboard operations](dashboard-operations.md) for pairing and
+browser requirements. The release path preserves held-out partitions and
+rejects new translation strings without a verified sealed fingerprint index.
+
+C01 parser version 7 preserves nested citation boundaries. Synthetic regression
+tests pass. A fresh independent 95% field audit remains outstanding. E01 now has
+a checksum-bound sequential offline engine bridge, tested with synthetic
+engines. Formal benchmarking and promotion still require accepted references
+and independently grouped validation data. B06 reviewed alignments remain
+outstanding. The local TextGenHub health check returned an operating-system
+permission error on its conversation lock, so live E04 verification remains
+blocked. No held-out examples were exposed or used for selection.
+
 Snapshot 2026-12-29 UTC. Coordinator reviewed the canonical WP definitions and current receipts. Dependencies are acceptance gates, with optional or conditional inputs noted. See [coordinator guide](project-plan/work-packages/00-COORDINATOR.md). No private corpus text or IDs are included.
 
 ## Integration evidence

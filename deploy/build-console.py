@@ -66,7 +66,10 @@ def build(project: Path, studio: Path, output: Path) -> None:
             shutil.copy2(project / "web" / source / name, destination / name)
     target = output / "lab/console"
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("operations.html", "operations.js", "public-status.json", "data-profile.json"):
+    for name in (
+        "operations.html", "operations.js", "operations-theme.css", "bridge.js",
+        "public-status.json", "data-profile.json"
+    ):
         shutil.copy2(project / "web/console" / name, target / name)
     lexical = runpy.run_path(str(project / "web/language-data/build.py"))["build"]
     lexical(output / "lab/lexicon")

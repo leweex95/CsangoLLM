@@ -17,6 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from csango_llm.data.releases.annotated import FingerprintRequired, release_annotations
 from csango_llm.data.releases.official import release_dataset
 from csango_llm.deployment import atlas_local, diagnostics
 from csango_llm.deployment.local import atomic
@@ -24,6 +25,47 @@ from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
 from csango_llm.git_revision import approved_head
 from csango_llm.orchestration.runner import configurations, fetch_runs, github_request, plan
+
+PUBLIC_ORIGIN = "https://leweex95.github.io"
+BRIDGE_HEADERS = {"content-type", "x-console-token"}
+BRIDGE_GET = {
+    "/api/health", "/api/status", "/api/prelabels", "/api/atlas", "/api/profile",
+    "/lab/monitor/continuous.json",
+}
+BRIDGE_POST = {
+    "/translate", "/api/atlas/save", "/api/training-settings", "/api/train",
+    "/api/datasets/assignments", "/api/datasets/release",
+    "/api/datasets/release-annotations",
+}
+
+
+def bridge_origin(headers, port: int) -> str | None:
+    """Classify requests after validating the loopback Host and browser origin."""
+    host = headers.get("Host", "")
+    if host not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+        return None
+    origin = headers.get("Origin")
+    if origin == PUBLIC_ORIGIN:
+        return "public"
+    if origin == "http://" + host:
+        return "local"
+    if origin is None and headers.get("Sec-Fetch-Site", "none") in ("none", "same-origin"):
+        return "local"
+    return None
+
+
+def paired(headers, token: str) -> bool:
+    supplied = headers.get("X-Console-Token", "")
+    return supplied.isascii() and secrets.compare_digest(supplied, token)
+
+
+def valid_preflight(headers, port: int) -> bool:
+    requested = {h.strip().lower() for h in headers.get(
+        "Access-Control-Request-Headers", ""
+    ).split(",") if h.strip()}
+    return (bridge_origin(headers, port) == "public"
+            and headers.get("Access-Control-Request-Method") in ("GET", "POST")
+            and requested <= BRIDGE_HEADERS)
 
 
 def private_config(path: Path | None) -> dict:
@@ -373,21 +415,49 @@ def main():
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
-            if urlparse(self.path).path == "/api/health":
-                self.send_header("Access-Control-Allow-Origin", "https://leweex95.github.io")
+            path = urlparse(self.path).path
+            if (bridge_origin(self.headers, args.port) == "public"
+                    and path in BRIDGE_GET | BRIDGE_POST):
+                self.send_header("Access-Control-Allow-Origin", PUBLIC_ORIGIN)
                 self.send_header("Vary", "Origin")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
 
         def trusted(self):
-            return self.headers.get("Host") in (f"127.0.0.1:{args.port}", f"localhost:{args.port}")
+            return bridge_origin(self.headers, args.port) is not None
+
+        def do_OPTIONS(self):
+            path = urlparse(self.path).path
+            method = self.headers.get("Access-Control-Request-Method")
+            if (not valid_preflight(self.headers, args.port)
+                    or not ((method == "GET" and path in BRIDGE_GET)
+                            or (method == "POST" and path in BRIDGE_POST))):
+                self.reply(403, {"error": "forbidden"})
+                return
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", PUBLIC_ORIGIN)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Console-Token")
+            self.send_header("Vary", "Origin, Access-Control-Request-Method, "
+                             "Access-Control-Request-Headers, "
+                             "Access-Control-Request-Private-Network")
+            if self.headers.get("Access-Control-Request-Private-Network") == "true":
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def do_GET(self):
             if not self.trusted():
                 self.reply(403, {"error": "host"})
                 return
             path = urlparse(self.path).path
+            if bridge_origin(self.headers, args.port) == "public" and (
+                path not in BRIDGE_GET
+                or (path != "/api/health" and not paired(self.headers, token))
+            ):
+                self.reply(403, {"error": "pairing required"})
+                return
             if path == "/api/session":
                 self.reply(200, {"token": token})
             elif path == "/api/prelabels":
@@ -506,8 +576,15 @@ def main():
                 super().do_GET()
 
         def do_POST(self):
-            same_origin = self.headers.get("Origin") == "http://" + self.headers.get("Host", "")
-            if self.path == "/translate" and self.trusted() and same_origin:
+            origin = bridge_origin(self.headers, args.port)
+            same_origin = (origin == "local" and self.headers.get("Origin")
+                           == "http://" + self.headers.get("Host", ""))
+            remote = (origin == "public" and urlparse(self.path).path in BRIDGE_POST
+                      and paired(self.headers, token))
+            if not (same_origin or remote):
+                self.reply(403, {"error": "forbidden"})
+                return
+            if self.path == "/translate" and (same_origin or remote):
                 try:
                     size = int(self.headers.get("Content-Length", "0"))
                     if (
@@ -540,8 +617,8 @@ def main():
                 return
             if (
                 not self.trusted()
-                or not same_origin
-                or not secrets.compare_digest(self.headers.get("X-Console-Token", ""), token)
+                or not (same_origin or remote)
+                or not paired(self.headers, token)
                 or self.headers.get_content_type() != "application/json"
             ):
                 self.reply(403, {"error": "forbidden"})
@@ -593,10 +670,14 @@ def main():
                     result = release_dataset(
                         body, frozen, set(quarantine["excluded_ids"]), Path(config["releases"])
                     )
+                elif self.path == "/api/datasets/release-annotations":
+                    result = release_annotations(config, body["version"])
                 else:
                     self.reply(404, {"error": "unknown route"})
                     return
                 self.reply(200, result)
+            except FingerprintRequired:
+                self.reply(400, {"error": "Changed translations need a sealed fingerprint index."})
             except (ValueError, KeyError, OSError, TypeError):
                 self.reply(
                     400,
