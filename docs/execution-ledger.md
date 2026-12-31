@@ -1,5 +1,24 @@
 # Execution ledger
 
+## Live provider probe and deployment verification
+
+With approved local access, TextGenHub health reported three connected
+conversations and zero outstanding requests. Two attempts using the same
+synthetic probe request ID on an existing handle returned
+`operation_lock_busy`. No response was obtained and no private text was sent.
+The earlier sandbox filesystem error was resolved for the health check.
+E04 remains blocked on a usable operation lock and verifiable model identity
+and decoding controls.
+
+The public root returned HTTP 200 with the new navigation. The local console
+and MLflow were healthy. The live bridge returned HTTP 204 for the allowed
+origin preflight and HTTP 403 for a private request without a token.
+Master CPU and Pages workflows passed at
+`4dae51ca5ed44b3097f21937ae16f38bc52b97ed`.
+Rendered browser interaction could not be verified because the computer-use
+helper failed to initialize.
+
+
 ## Dashboard integration receipt · 2026-12-31
 
 PRs #135 (C01), #136 (E01) and #137 (dashboard bridge) passed exact-head CPU and Pages checks and were squash merged. [Dashboard navigation PR #5](https://github.com/leweex95/CsangoLLM-pages/pull/5) passed its console check and was squash merged. The existing local console was updated from master and restarted. Its health check reported console and MLflow healthy.
