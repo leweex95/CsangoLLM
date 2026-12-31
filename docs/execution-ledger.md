@@ -1,5 +1,35 @@
 # Execution ledger
 
+## TextGenHub 3.5.1 and selection recheck
+
+The public TextGenHub 3.5.1 release was installed into an isolated local
+environment. A real ChatGPT request on an existing session returned the
+expected fixed synthetic response. The new bounded probe also passed live in
+27.4 seconds. No corpus text was sent. The probe verifies the installed version
+and connectivity. Model identity remains unverified, so E04's scored baseline
+is still partial. See [the probe guide](textgenhub-probe.md).
+
+The frozen source inventory contains 50 validation assignments in one group.
+The released 42 validation pairs also belong to one group. There are no other
+validation groups in that inventory. Do not move training or sealed test
+records to manufacture independent validation. Acquire another eligible source
+group before using the grouped promotion policy.
+
+Both saved adapter inventories and report checksums were verified locally.
+Re-scoring their saved validation predictions produced mean sentence chrF++
+deltas of +3.69 and +0.37 against the declared unadapted baseline, with zero
+failed predictions. The declared baseline is unadapted Qwen3-1.7B. The 4B
+receipt has no separate unadapted 4B predictions, so its delta cannot isolate
+the effect of adaptation. The single validation group provides no grouped uncertainty
+interval. Selection retained the baseline. No champion was activated and no GPU
+training was run in this recheck. The test payload remained sealed.
+
+The H07 synthetic integration test exercises drift, training orchestration,
+selection, activation, rollback and reporting. Real deployment remains pending
+an eligible candidate and a suitable serving runtime. B06 reviewed alignments,
+C01's 95% field audit and final G03/G04 evidence remain open. No linguistic
+quality or real deployment is inferred from fixture tests.
+
 ## Windows workspace setup
 
 PR #140 adds a per-user Windows setup script with pinned public source
