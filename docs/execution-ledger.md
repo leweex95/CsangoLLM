@@ -744,3 +744,29 @@ sealed test receipt and reference bindings without opening or hashing the test
 payload. There were no cross-split exact or near overlaps in 5,118 comparisons.
 The audit does not establish independent linguistic validation or distribution
 rights. The test checksum was not independently verified.
+
+
+## B06 and C01 linguistic acceptance — 2026-12-31
+
+Both WPs remain PARTIAL. The owner authorized squash merges of verified
+partial infrastructure with formal gates preserved.
+
+| PR | Disposition | Exact head | CI | Master |
+| --- | --- | --- | --- | --- |
+| [#146](https://github.com/leweex95/CsangoLLM/pull/146) | Squash merged, B06 coverage | `d854c59b01fe637c93160474acdaf7e6a8162525` | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/53018323515) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53018323563) passed | `120f87a99cd56ad2c752762013fe92628e288538`, [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/53018470069) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53018470096) passed |
+| [#147](https://github.com/leweex95/CsangoLLM/pull/147) | Squash merged, C01 v8 | `f57468055d9b388e5ea925470f56f3af4744b6d2` | [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/53019350545) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53019350520) passed | `d5c2f320ecaf79a4cc2f5b4349083dac84882d5a`, [CPU](https://github.com/leweex95/CsangoLLM/actions/runs/53019468301) and [Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53019468352) passed |
+
+B06 screened 2,627 train forms and 5,031 token occurrences. The top 100
+account for 1,669 tokens. One historical surface match has no verified
+MoMa equivalence. There are zero inferred, documented or independently
+verified Hungarian mappings. The local queue remains private. Source context,
+sense, morphology and action-specific rights need review.
+
+C01 v8 produced a fresh automated PDF-text diagnostic over 50 entries.
+Headword precision and recall were 66% on 50 scorable entries. Year and origin
+were 100% on 23 and 32 scorable entries respectively. Shared boundaries and
+unreviewed references limit the diagnostic. Five fields were not freshly
+scored. Independent visual review of all eight fields remains required at
+95% precision and recall. Full extraction remains blocked. Aggregate dashboard
+evidence was updated. No private text was published, and no paid API or GPU
+was used.
