@@ -1,4 +1,5 @@
 import pytest
+
 from csango_llm.linguistics.lexicon.coverage import coverage
 
 
