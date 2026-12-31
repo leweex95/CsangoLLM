@@ -190,3 +190,50 @@ Start with Wiktionary/Kaikki as the candidate for origin classes, donor language
 
 For C04–C08, this route can support a bounded etymology pilot independently of ÚESz permission, subject to owner approval of license handling and a measured sample. No coverage percentage or training readiness is established yet. Compare a predeclared small vocabulary sample against both sources, record matched and missing fields, and retain conflicting explanations. Keep unknown earliest dates null. Exclude incompatible quotations and unverified editions. If training or redistribution rights remain unresolved, restrict to approved research use and escalate the gap before training. Track separate rights for collection, storage, derivation, training, evaluation and release.
 
+
+
+## Version 8 diagnostic and acceptance decision
+
+C01 remains PARTIAL. The 95% precision and recall requirement still applies
+to all eight fields. Full extraction remains gated. The prior v6 visual
+screen was used for development and cannot certify v8.
+
+On the reused 50-entry screen, v8 increased reported-year presence from
+17 to 23 by retaining undated prose continuations separately. Six changed
+years were unscored against the prior codes. Numeric or qualified continuations
+remain unresolved. Explicit qualified borrowing labels are recognized.
+These changes do not establish linguistic correctness.
+
+A new page-stratified 50-entry PDF-text diagnostic used seed 812943 and
+excluded 398 prior ordinals. It used the local H PDF and the v8 parser.
+The reference rules use a separate plain-text pass with shared entry
+boundaries. They are automated and have not received independent visual
+or linguistic review.
+
+| Field | Scored / 50 | TP / FP / FN | Precision | Recall | Output present |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Headword | 50 | 33 / 17 / 17 | 66% | 66% | 50 |
+| Earliest year | 23 | 16 / 0 / 0 | 100% | 100% | 30 |
+| Origin class | 32 | 15 / 0 / 0 | 100% | 100% | 18 |
+
+The remaining 27 year and 18 origin cases were unscorable by the reference
+rules. Headword discrepancies may include PDF clipping or line-layout
+differences. The five other fields have no fresh reference scores.
+The diagnostic cannot authorize full extraction or public linguistic data.
+
+Reproduce with `python -m csango_llm.data.uesz_proxy PDF PRIOR_MANIFEST --work
+PRIVATE_WORK`, using the prior v6 manifest and local PyMuPDF. The local
+diagnostic ran in 12.625 seconds with no GPU or paid API calls. Keep PDF,
+checkpoints and review material local. Obtain independently reviewed
+entry boundaries and field references on a fresh holdout before promotion.
+
+The publisher describes an XML database and searchable PDF and web views.
+The public web interface is not a bulk XML license. Request a permitted
+structured export and action-specific rights from the custodian.
+[Publisher downloads](https://uesz.nytud.hu/downloads.html) and
+[database description](https://hun-ren.hu/tudomanyos_hirek/az-nytk-ban-bemutattak-az-uj-magyar-etimologiai-szotar-xml-alapu-elektronikus-adatbazisat-107754)
+identify the available routes. [Kaikki](https://kaikki.org/dictionary/Hungarian/index.html)
+offers structured Wiktionary data with separate
+[attribution and share-alike terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights).
+It can supply candidate Hungarian etymologies after revision and license
+review. It does not establish ÚESz accuracy or Northern Csángó equivalence.

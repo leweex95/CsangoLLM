@@ -14,7 +14,7 @@ from typing import Any
 
 from csango_llm.data.uesz_audit import FIELDS
 
-VERSION = 7
+VERSION = 8
 LANGUAGES = {
     "szláv": "Slavic", "szlovák": "Slovak", "szerbhorvát": "Serbo-Croatian",
     "román": "Romanian", "német": "German", "latin": "Latin", "török": "Turkic",
@@ -190,9 +190,13 @@ def parse_entry(entry: dict[str, Any], digest: str, source: str) -> dict[str, An
         else:
             attestations.append(item)
     ambiguous = any(item["ambiguous"] for item in attestations)
-    uncertain_date = ambiguous or bool(unparsed) or len(sections.get("A", [])) > 1
+    # Preserve prose continuations without treating them as dated items.
+    # Digits and uncertainty marks still prevent a single reported year.
+    unresolved_dates = [part for part in unparsed
+                        if re.search(r"[0-9?†\[–-]", part)]
+    uncertain_date = ambiguous or bool(unresolved_dates) or len(sections.get("A", [])) > 1
     years = [item["year"] for item in attestations]
-    donor = re.search(r"^\s*(\w+)(?:\s*\([^)]{1,40}\))?\s+jövevényszó\b",
+    donor = re.search(r"^\s*(\w+)(?:\s*\([^)]{1,40}\))?(?:\s+eredetű)?\s+jövevényszó\b",
                       origin, re.IGNORECASE)
     donor_label = donor.group(1).lower() if donor else None
     if donor_label not in LANGUAGES:
@@ -400,3 +404,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
