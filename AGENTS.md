@@ -17,7 +17,7 @@ Do not commit restricted corpus text, speaker-identifying data, secrets, model w
 
 ## Delivery
 
-The owner authorizes autonomous squash-merging of existing work-package PRs when acceptance criteria are satisfied, or partial acceptance is explicitly permitted by the coordinator instructions. Verify all mandatory CI checks on the exact head, prerequisites, assigned scope, privacy and unchanged quality gates before merging. Use the expected head SHA and respect branch protection and runtime security controls.
+The owner authorizes autonomous squash-merging of existing work-package PRs when acceptance criteria are satisfied, or partial acceptance is explicitly permitted by the coordinator instructions. Verify all mandatory CI checks on the exact head, prerequisites, assigned scope, privacy and unchanged quality gates before merging. Always squash-merge PRs on the owner's behalf. Use `gh pr merge --squash` or explicitly select `squash` in the merge API, and use the expected head SHA where supported. Never use merge commits or rebase merge. If squash merge is unavailable, leave the PR unmerged and report the blocker. Respect branch protection and runtime security controls.
 
 Verify master after each merge, update the execution ledger and continue eligible work. Escalate genuine permission restrictions, material scope changes, spending, licensing decisions and public releases. This authorization does not cover model/data releases, paid resources or private data transfers.
 
