@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import random
 import time
@@ -14,7 +15,10 @@ from csango_llm.data import uesz, uesz_wordbank, uesz_wordbank_audit
 def pipeline_hash() -> str:
     h = hashlib.sha256()
     for module in (uesz, uesz_wordbank, uesz_wordbank_audit):
-        h.update(Path(module.__file__).read_bytes())
+        filename = module.__file__
+        if filename is None:
+            raise RuntimeError("Module has no source file")
+        h.update(Path(filename).read_bytes())
     h.update(Path(__file__).read_bytes())
     return h.hexdigest()
 
@@ -54,7 +58,7 @@ def main() -> None:
     args.work.mkdir(parents=True, exist_ok=True)
     entries, _ = uesz.index_pdf(args.pdf, args.work / "checkpoints")
     if args.audit_pages:
-        import pymupdf
+        pymupdf = importlib.import_module("pymupdf")
 
         with pymupdf.open(args.pdf) as document:
             pages = set(range(1, len(document) + 1))
