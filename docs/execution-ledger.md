@@ -1,5 +1,24 @@
 # Execution ledger
 
+## E04 synthetic diagnostic
+
+E04 remains PARTIAL. TextGenHub 3.5.1 completed one live synthetic
+translation. The observed picker label was Instant, with backend model ID
+unverified. The prompt-sent to response-received interval was 11,591 ms.
+Usage and sampling controls were unavailable. The probe's post-hoc proposal
+scored chrF++ 78.62 and TER 16.67 with zero failures of one. This is a smoke
+check, not an independent quality estimate.
+
+Four separately composed unverified proposals scored chrF++ 73.32 and TER
+15.79 using source copy, with zero failures. E02 exact match and lexical F1
+were 0.25 and 0.8421. No authentic input was sent and the sealed test remained
+closed. The MoMa permission record does not confirm third-party processing.
+OpenAI consumer terms prohibit programmatic output extraction, so automated
+requests stopped after the terms review. See [E04](work-packages/E04.md) for
+scope and alternatives. Local receipts remain ignored. No GPU or paid API was
+used. Three targeted tests and Ruff passed.
+
+
 ## TextGenHub 3.5.1 and selection recheck
 
 The public TextGenHub 3.5.1 release was installed into an isolated local
