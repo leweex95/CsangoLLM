@@ -1,5 +1,25 @@
 # Execution ledger
 
+## Final bounded follow-ups
+
+[#161](https://github.com/leweex95/CsangoLLM/pull/161) corrected aggregate comparison
+attribution and recorded G04 PARTIAL. Head `da50cc3b48f1d364aa6b85498559d1d1d49b626f` passed
+[Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043773636) and [CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043773657).
+Squash `e6c2dc680d3f48d918208a18ea4f8ba98384e3cd` passed master
+[CPU checks](https://github.com/leweex95/CsangoLLM/actions/runs/53043957684) and [Research console Pages](https://github.com/leweex95/CsangoLLM/actions/runs/53043957653).
+
+C05's read-only local index follow-up found exact Hungarian/POS records
+for 66 of 134 missing rows, but no eligible Romanian occurrences or
+matching stored English-gloss pivots. No classifications changed.
+The check covered indexed material only. No additional collection occurred.
+C05 remains PARTIAL pending new eligible evidence or independent review.
+
+Remaining real acceptance is blocked on action-specific rights, independent
+linguistic review and grouped validation, matched base/runtime evidence,
+and formal E10/F07 receipts. E04's provider identity and authorized authentic
+processing remain unverified. No new spend, transfers or release is approved.
+
+
 ## Coordinator follow-up reconciliation · 2026-12-31
 
 All PRs below passed exact-head CPU and Pages CI and were squash-merged.
