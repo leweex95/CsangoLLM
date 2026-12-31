@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "b06": {
+    "forms": 2627,
+    "tokens": 5031,
+    "top_100_tokens": 1669,
+    "top_303_tokens": 2416,
+    "historical_surface_matches": 1,
+    "inferred_forms": 0,
+    "documented_forms": 0,
+    "independently_verified_forms": 0
+  }
+}
