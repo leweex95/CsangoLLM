@@ -61,3 +61,22 @@ def test_unclosed_citation_never_establishes_a_year() -> None:
     record = parse(["A: 1600 fixture (Ref. 12 (note)"])
     assert record["earliest_reported_year"] is None
     assert record["status"] == "quarantined"
+
+
+def test_undated_prose_continuation_does_not_hide_reported_year() -> None:
+    record = parse(["A: 1600 fixture (Ref. 12); további megjegyzés"])
+    assert record["earliest_reported_year"] == 1600
+    assert record["unparsed_attestation_evidence"] == ["további megjegyzés"]
+
+
+def test_unparsed_numeric_date_remains_quarantined() -> None:
+    record = parse(["A: 1600 fixture (Ref. 12); adat 1500"])
+    assert record["earliest_reported_year"] is None
+    assert record["status"] == "quarantined"
+
+
+def test_explicit_qualified_borrowing_label() -> None:
+    record = parse(["■ német eredetű jövevényszó."])
+    assert record["inferred"]["origin_class"] == "borrowing"
+    assert record["inferred"]["donor_language"] == "German"
+
