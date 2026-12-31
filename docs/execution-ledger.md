@@ -1,5 +1,19 @@
 # Execution ledger
 
+## Windows workspace setup
+
+PR #140 adds a per-user Windows setup script with pinned public source
+revisions, MLflow startup and the existing dashboard service. The script passed
+PowerShell syntax validation and exact-head CPU and Pages checks. A clean
+Windows installation was not executed in CI. The dashboard shell now links
+the pinned script and the same local workspace through
+[Pages PR #6](https://github.com/leweex95/CsangoLLM-pages/pull/6).
+
+The installer is unsigned. Review it before running. Existing configurations
+and startup shortcuts are preserved. Fresh installs require private dataset
+configuration for private operations. See [Windows setup](windows-quickstart.md).
+
+
 ## Live provider probe and deployment verification
 
 With approved local access, TextGenHub health reported three connected
