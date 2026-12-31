@@ -101,6 +101,17 @@ async function researchSummary(){
     el('p',fmt(b.historical_surface_matches)+' historical surface match; spelling overlap does not establish meaning.'),
     el('p',fmt(b.inferred_forms)+' inferred · '+fmt(b.documented_forms)+' documented · '+
       fmt(b.independently_verified_forms)+' independently verified Hungarian mappings.'));
+  if(summary.c01){
+    const c=summary.c01;
+    section.append(el('h3','ÚESz automated PDF-text diagnostic'),
+      el('p','Fresh sample of '+fmt(c.sample)+' entries. Shared entry boundaries limit independence.'));
+    for(const [key,label] of [['headword','Headword'],['earliest_year','Earliest year'],['origin_class','Origin class']]){
+      const f=c[key];
+      section.append(el('p',label+' · '+fmt(f.scored)+'/'+fmt(c.sample)+' scorable · precision '+
+        (100*f.precision).toFixed(1)+'% · recall '+(100*f.recall).toFixed(1)+'%'));
+    }
+    section.append(el('p','Formal eight-field 95% acceptance remains unmet. No full extraction is released.'));
+  }
   $('kpis').after(section);
 }
 try{
