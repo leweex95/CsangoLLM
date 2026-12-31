@@ -1,6 +1,7 @@
 """Run an aggregate-only PDF-text diagnostic with shared parser boundaries."""
 import argparse
 import collections
+import importlib
 import json
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from csango_llm.data.uesz_reference import UNKNOWN, reference
 
 
 def audit(pdf: Path, work: Path, prior: dict, seed: int = 812943) -> dict:
-    import pymupdf
+    pymupdf = importlib.import_module("pymupdf")
 
     entries, digest = index_pdf(pdf, work)
     if digest != prior["source_sha256"]:
