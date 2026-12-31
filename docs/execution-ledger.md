@@ -1,5 +1,14 @@
 # Execution ledger
 
+## Dashboard integration receipt · 2026-12-31
+
+PRs #135 (C01), #136 (E01) and #137 (dashboard bridge) passed exact-head CPU and Pages checks and were squash merged. [Dashboard navigation PR #5](https://github.com/leweex95/CsangoLLM-pages/pull/5) passed its console check and was squash merged. The existing local console was updated from master and restarted. Its health check reported console and MLflow healthy.
+
+Private operations require a paired browser on the host PC. The dashboard can edit train annotations, create private releases from the pinned base, select training backends and link to MLflow. The release rejects novel translations without a verified sealed fingerprint index. Public visitors see aggregate snapshots. See [operations guidance](dashboard-operations.md).
+
+C01 remains partial pending a fresh independent 95% audit. B06 alignments, independent validation groups, formal benchmark acceptance, live E04 and champion activation remain open. No new GPU runs or private transfers occurred.
+
+
 ## Unified dashboard integration
 
 The dashboard uses an authenticated loopback bridge for private annotation,
