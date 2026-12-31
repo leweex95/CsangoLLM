@@ -19,10 +19,15 @@ The [F05 feasibility record](deployment/feasibility.md) reports a local quantize
 ## Private paired diagnostic
 
 Qwen3-1.7B and Qwen3-4B-Instruct-2507 adapters were trained on 271 weak pairs.
-On 42 validation pairs their mean sentence chrF++ deltas against the declared
-baseline were +3.69 and +0.37. The baseline was unadapted Qwen3-1.7B.
-The 4B receipt lacks its own unadapted baseline, limiting attribution of its
-gain to adaptation. Both had zero failed predictions. One connected
-validation group prevented estimation of the grouped interval. Selection retained
-the baseline and no adapter was activated. The sealed test was not used for
-selection. These scores do not establish native linguistic quality.
+On 42 validation pairs, mean sentence chrF++ was 30.0427 and 26.7297.
+The matched 1.7B base scored 26.3570, giving +3.6858. The historical 4B
+delta of +0.3728 used the 1.7B base and cannot isolate 4B adaptation.
+Both candidates had zero failed predictions.
+
+The [G02 audit](audits/g02-kaggle-diagnostics.md) verifies saved receipts and
+hashes. The pinned 4B base is unavailable locally for a matched comparison.
+One connected validation group prevented estimation of the grouped interval.
+[H04 evidence](evaluation/champion-validation-evidence.md) records the decision
+to retain the champion. No adapter was activated. The sealed test was not
+used for selection. E10 formal evaluation and F07 release acceptance remain
+pending. These weak-label scores do not establish native linguistic quality.
