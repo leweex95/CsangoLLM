@@ -53,7 +53,7 @@ def gate(report: dict[str, Any], source_hash: str, pipeline_hash: str) -> bool:
             return False
         for key in ("precision", "recall"):
             value = metric.get(key)
-            if not isinstance(value, (int, float)) or not 0.95 <= value <= 1:
+            if not isinstance(value, int | float) or not 0.95 <= value <= 1:
                 return False
     return True
 
