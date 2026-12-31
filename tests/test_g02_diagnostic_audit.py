@@ -62,6 +62,7 @@ def test_diagnostic_receipts_reconcile(tmp_path):
         if saved["baseline_records"]:
             record = saved["baseline_records"][0] | {"id": rows[0]["id"]}
             baseline = envelope | {"model_identity": "base", "records": [record]}
+    assert baseline is not None
     decision = compare(snapshot, baseline, candidates, policy)
     write(operation / "selection-config.json", {"protocol": protocol,
           "manifest_sha256": meta["manifest_sha256"], "policy_sha256": digest(policy)})
