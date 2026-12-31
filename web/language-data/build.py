@@ -156,7 +156,8 @@ def build(out, release_file=None, expected_sha=None):
         release = json.loads(raw)
     data = snapshot(release)
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "dashboard.mjs", "app.mjs"):
+    for name in ("index.html", "style.css", "dashboard.mjs", "app.mjs",
+                 "research-summary.json"):
         shutil.copyfile(HERE / name, out / name)
     (out / ".nojekyll").touch()
     (out / "snapshot.json").write_text(
@@ -179,3 +180,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
