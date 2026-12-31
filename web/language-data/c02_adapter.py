@@ -123,7 +123,8 @@ def load_c02(path, expected_sha, research_ref):
                     # instead supplies page_start/page_end and an entry ID.
                     locator = src.get("locator") or src.get("url")
                     if not src.get("locator") and src.get("url") and src.get("page_start"):
-                        locator = f'{src["url"]} · pp. {src["page_start"]}–{src.get("page_end", src["page_start"])}'
+                        end_page = src.get("page_end", src["page_start"])
+                        locator = f'{src["url"]} · pp. {src["page_start"]}–{end_page}'
                     require(
                         isinstance(sha, str)
                         and len(sha) == 64
