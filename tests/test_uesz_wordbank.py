@@ -52,6 +52,7 @@ def test_kaikki_language_and_provenance():
     assert convert({"lang_code": "en", "word": "test"}, "hash") is None
     row = convert({"lang_code": "hu", "word": "próba", "pos": "noun",
                    "etymology_templates": [{"name": "bor"}], "senses": [{}]}, "hash")
+    assert row is not None
     assert row["origin"] == "borrowing"
     assert row["source"]["sha256"] == "hash"
     assert row["headword_date"]["status"] == "unknown"
