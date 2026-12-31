@@ -41,16 +41,27 @@ B08 needs reviewed pairs and action-specific rights. E01's quality gate, E03's r
 ## Current integration status
 
 The private v1.1.0 research snapshot contains 271 training pairs, 42 validation
-pairs and 97 sealed test pairs. Hungarian inputs are model-proposed and bulk
-accepted as weak labels. The 42 validation pairs form one connected group.
-Two Qwen adapters were trained on free Kaggle T4 hardware. Local re-scoring
-found +3.69 and +0.37 mean sentence chrF++ points against the unadapted 1.7B
-baseline. The 4B run lacks a separate 4B baseline for isolating adaptation gains.
-The grouped uncertainty interval could not be estimated, so neither qualified
-for promotion. No champion is serving. See the [execution ledger](execution-ledger.md)
-for the run and selection evidence.
+pairs and 97 sealed test pairs. Model-proposed Hungarian inputs were bulk
+accepted as weak labels. Validation contains one connected group.
 
-The [TextGenHub probe](textgenhub-probe.md) passed a real synthetic connectivity
-request. Model identity and a scored GPT baseline remain unverified. The H07
-loop passes with synthetic fixtures. A real deployment and final benchmark remain
-open pending independent validation groups and a qualifying candidate.
+The [G02 audit](audits/g02-kaggle-diagnostics.md) reconciles saved Kaggle
+receipts and adapter hashes. On 42 validation pairs, corpus chrF++ was 28.1254
+for Qwen3-1.7B and 25.3501 for Qwen3-4B-Instruct-2507. Mean sentence chrF++
+was 30.0427 and 26.7297 respectively. The matched 1.7B base scored 26.3570
+mean sentence chrF++, giving +3.6858. The 4B comparison used that same 1.7B
+base and cannot measure the 4B adaptation gain. Both runs had zero failed
+predictions. The [local feasibility check](audits/g02-kaggle-diagnostics.md#matched-4b-local-feasibility-check)
+found no complete pinned 4B base locally.
+
+The [H04 evidence](evaluation/champion-validation-evidence.md) records the
+unavailable grouped interval and the decision to retain the champion.
+No adapter was promoted. Weak references and one group cannot establish
+linguistic accuracy or release readiness. The [G02 audit](audits/g02-kaggle-diagnostics.md)
+records missing base weight hashes and execution attestation.
+
+The [TextGenHub probe](textgenhub-probe.md) passed a real synthetic
+connectivity request. Model identity and a scored GPT baseline remain
+unverified. H07 fixture checks demonstrate the loop only with synthetic
+fixtures. E10 formal evaluation, F07 end-to-end acceptance and G04 release
+acceptance remain pending. A real champion deployment and public release
+are unapproved.
