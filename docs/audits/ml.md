@@ -1,5 +1,8 @@
 # ML reproducibility audit
 
+The [Kaggle diagnostic audit](g02-kaggle-diagnostics.md) reconciles the saved
+weak validation evidence. G02 remains partial pending formal E10 evidence.
+
 G02 is **partial**. The helper verifies supplied local artifacts and reports
 unresolved checks. No authorized real training run or final benchmark has been
 verified here. A passing fixture is not evidence of model quality or release
