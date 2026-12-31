@@ -54,7 +54,7 @@ def audit_diagnostics(snapshot: Path, operation: Path, notebook: Path | None = N
     baseline = None
     models = {}
     try:
-        import sacrebleu
+        import sacrebleu  # pyright: ignore[reportMissingImports]
         metric = sacrebleu.CHRF(word_order=2)
         metric_version = sacrebleu.__version__
     except ImportError:
