@@ -89,10 +89,26 @@ function initialize(){
   for(const s of data.sources){const row=el('div',undefined,'source');add(row,link(s.name,s.url),el('small',s.attribution+' · '+s.license),el('small','Redistribution basis: '+s.redistribution_ref));$('sourceList').append(row);}
   renderMetrics();apply();
 }
+async function researchSummary(){
+  const response=await fetch('./research-summary.json');
+  if(!response.ok)return;
+  const summary=await response.json();
+  if(summary.schema_version!==1 || !summary.b06)return;
+  const b=summary.b06, section=el('section',undefined,'source');
+  section.append(el('h2','Private research coverage'),
+    el('p',fmt(b.forms)+' observed forms · '+fmt(b.tokens)+' train token occurrences.'),
+    el('p','Top 100 forms account for '+fmt(b.top_100_tokens)+' occurrences.'),
+    el('p',fmt(b.historical_surface_matches)+' historical surface match; spelling overlap does not establish meaning.'),
+    el('p',fmt(b.inferred_forms)+' inferred · '+fmt(b.documented_forms)+' documented · '+
+      fmt(b.independently_verified_forms)+' independently verified Hungarian mappings.'));
+  $('kpis').after(section);
+}
 try{
   const response=await fetch('./snapshot.json');
   if(!response.ok)throw new Error('Snapshot not available');
   data=await response.json();
   if(data.schema_version!==1)throw new Error('Unsupported snapshot');
   initialize();
+  researchSummary().catch(()=>{});
 }catch(e){$('banner').textContent='Unable to load public snapshot: '+e.message;}
+
