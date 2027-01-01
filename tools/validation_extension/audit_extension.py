@@ -103,9 +103,10 @@ def main():
         with (args.output / name).open("x", encoding="utf-8") as stream:
             for row in rows:
                 stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    extension_hash = hashlib.sha256((args.output / "extension.jsonl").read_bytes()).hexdigest()
     report = {"accepted": len(accepted), "groups": len({r["group_id"] for r in accepted}),
               "rejected": len(rejected), "baseline_sha256": receipt["sha256"],
-              "extension_sha256": hashlib.sha256((args.output / "extension.jsonl").read_bytes()).hexdigest(),
+              "extension_sha256": extension_hash,
               "sealed_test_accessed": False, "promotion_authorized": False}
     (args.output / "audit.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
