@@ -3,7 +3,7 @@
 <title>Historical Vocabulary Explorer · CsángóLLM</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <header class="top"><div class="top-inner"><a class="brand" href="#top" aria-label="CsángóLLM home"><span class="mark" aria-hidden="true">≋</span><span><b>CsángóLLM</b><small>Research workspace</small></span></a>
-<nav aria-label="Explorer sections"><a class="active" href="#explorer">Vocabulary explorer</a><a href="atlas.html">Lexical Atlas</a><a href="#bank">Word bank</a><a href="#provenance">Methodology</a></nav>
+<nav aria-label="Explorer sections"><a class="active" href="#explorer">Vocabulary explorer</a><a href="#atlas">Lexical matcher</a><a href="#bank">Word bank</a><a href="#provenance">Methodology</a></nav>
 <a class="repo" href="https://github.com/leweex95/CsangoLLM">Repository ↗</a></div></header>
 <main id="top">
 <div class="intro" id="explorer"><div><div class="eyebrow"><span class="eyeline"></span> LANGUAGE DATA / HISTORICAL LEXICON</div>
@@ -35,10 +35,30 @@
 </div>
 <div class="table-wrap"><table><thead><tr><th>Hungarian headword / sense</th><th>First date</th><th>Romanian equivalents</th><th>Documented Csángó</th><th>Scenario</th></tr></thead><tbody id="results"></tbody></table></div>
 <div class="pagination"><span id="resultCount" aria-live="polite"></span><div><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></div></section>
-<section class="panel method" id="provenance"><div class="eyebrow">04 / RESEARCH NOTES</div><h2>Methodology &amp; provenance</h2>
+<section class="panel matcher" id="atlas">
+<div class="eyebrow">04 / LEXICAL MATCHER</div><h2>Match word meanings</h2>
+<p class="lead">Compare terms and their full sentence evidence. Drag a term into a group to combine meanings, or separate it for review.</p>
+<div id="matchNotice" class="notice" role="status">Loading available evidence…</div>
+<details id="matchConnection" hidden><summary>Connect private evidence</summary>
+<p>Connect the paired local research console to review your private sentences here.</p>
+<label id="matchTokenLabel">Console pairing token<input id="matchToken" type="password" autocomplete="off"></label>
+<button id="matchConnect" type="button">Connect local console</button>
+<button id="matchDisconnect" type="button" hidden>Return to public inventory</button></details>
+<div class="match-toolbar">
+<label>Find a term<input id="matchQuery" type="search" placeholder="Word, meaning or sentence"></label>
+<button id="matchUndo" type="button">Undo</button><button id="matchRedo" type="button">Redo</button>
+<button id="matchExport" type="button">Export review</button>
+<label class="match-import">Import review<input id="matchImport" type="file" accept=".json,application/json"></label>
+</div>
+<div class="match-layout">
+<div class="match-list"><h3>Term groups</h3><div id="matchGroups"></div><div class="pagination"><button id="matchPrev">Previous</button><span id="matchPage"></span><button id="matchNext">Next</button></div></div>
+<div class="match-focus"><h3>Selected group</h3><div id="matchFocus"></div></div>
+<div class="match-suggest"><h3>Suggested matches</h3><p class="hint">Suggestions use available meanings, context and spelling. Confirm each match using the evidence.</p><div id="matchSuggestions"></div></div>
+</div></section>
+<section class="panel method" id="provenance"><div class="eyebrow">05 / RESEARCH NOTES</div><h2>Methodology &amp; provenance</h2>
 <p id="scope"></p><p>Dates are sense specific. Exact dates and bounded ranges are compared with the cutoff; a range crossing it remains uncertain. Before and after bounds are exclusive. Approximate dates, low confidence evidence and missing sense dates remain uncertain. A first attestation is not a coinage date.</p>
 <p>For a sense definitely later than the cutoff, a checked Romanian equivalent enables hypothetical substitution. Without one it remains in the no equivalent category. Shares use resolved records only; coverage uses all records in the current filters. Synthetic proposals never count as documented Csángó.</p>
 <div id="sourceList"></div></section>
 <footer>CsángóLLM · Linguistic research workspace</footer></main>
 <dialog id="detail"><div class="detail-head"><div><div class="eyebrow">LEXICAL RECORD</div><h2 id="detailTitle"></h2></div><form method="dialog"><button>Close</button></form></div><div id="detailBody"></div></dialog>
-<script type="module" src="app.mjs"></script></body></html>
+<link rel="stylesheet" href="atlas.css"><script type="module" src="app.mjs"></script><script type="module" src="atlas.mjs"></script></body></html>

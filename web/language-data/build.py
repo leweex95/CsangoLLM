@@ -242,7 +242,7 @@ def build(out, release_file=None, expected_sha=None, private=False):
 def write_snapshot(out, data):
     out.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "style.css", "dashboard.mjs", "app.mjs", "fixture.mjs",
-                 "atlas.html", "atlas.css", "atlas.mjs"):
+                 "atlas.html", "atlas.css", "atlas.mjs", "atlas-match.mjs", "atlas-mode.json"):
         shutil.copyfile(HERE / name, out / name)
     shutil.copyfile(HERE / "research-summary.json", out / "research-summary.json")
     (out / ".nojekyll").touch()
