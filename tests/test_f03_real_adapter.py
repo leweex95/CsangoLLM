@@ -87,3 +87,16 @@ def test_adapter_identity_and_inventory(tmp_path):
     manifest.write_text(json.dumps(doc))
     with pytest.raises(ValueError, match="base model mismatch"):
         RuntimeConfig.from_manifest(manifest, selection).verify()
+
+
+def test_fallback_slot_requires_matching_identity(tmp_path):
+    manifest, selection, _ = fixture(tmp_path)
+    slots = json.loads(selection.read_text())
+    slots["fallback"] = slots["primary"]
+    slots["primary"] = {"model_id": "other", "revision": "b" * 40}
+    selection.write_text(json.dumps(slots))
+    with pytest.raises(ValueError, match="E01"):
+        RuntimeConfig.from_manifest(manifest, selection)
+    assert RuntimeConfig.from_manifest(manifest, selection, "fallback").model_id == "fixture"
+    with pytest.raises(ValueError, match="slot"):
+        RuntimeConfig.from_manifest(manifest, selection, "unknown")

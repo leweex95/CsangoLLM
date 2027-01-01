@@ -32,9 +32,11 @@ class RuntimeConfig:
     runtime: str = "nf4"
 
     @classmethod
-    def from_manifest(cls, path: Path, selection: Path) -> RuntimeConfig:
+    def from_manifest(cls, path: Path, selection: Path, slot: str = "primary") -> RuntimeConfig:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        primary = json.loads(selection.read_text(encoding="utf-8"))["primary"]
+        if slot not in ("primary", "fallback"):
+            raise ValueError("unknown model slot")
+        primary = json.loads(selection.read_text(encoding="utf-8"))[slot]
         allowed = {"model_id", "revision", "base_dir", "base_files", "adapter_dir",
                    "adapter_files", "max_input_tokens", "max_new_tokens", "runtime"}
         if set(doc) - allowed:
