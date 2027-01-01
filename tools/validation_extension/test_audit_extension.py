@@ -1,4 +1,5 @@
 import unittest
+
 from audit_extension import audit, fingerprint, shingles
 
 
@@ -40,7 +41,8 @@ class AuditTests(unittest.TestCase):
 
     def test_near_overlap(self):
         row = self.row(hu="régi hosszú mondat folytatás")
-        self.assertIn("near_overlap_review", audit([row], self.baseline, self.receipt)[1][0]["reasons"])
+        rejected = audit([row], self.baseline, self.receipt)[1]
+        self.assertIn("near_overlap_review", rejected[0]["reasons"])
 
 
 if __name__ == "__main__":
