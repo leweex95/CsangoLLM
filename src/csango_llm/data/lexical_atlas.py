@@ -5,6 +5,7 @@ import json
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 VILLAGES = ("Szabófalva", "Kelgyest", "Ploszkucény", "Jugán", "Balusest", "Tráján")
 
@@ -69,7 +70,7 @@ def suggestions(entries):
                            for score, ident in sorted(scored, key=lambda x: (-x[0], x[1]))[:3]]
 
 
-def build(rows, *, allow_research=False):
+def build(rows, *, allow_research=False) -> dict[str, Any]:
     """Only explicit sense IDs group observations; spelling suggests review candidates."""
     groups = defaultdict(list)
     seen = set()
