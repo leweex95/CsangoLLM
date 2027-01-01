@@ -24,11 +24,12 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True, help="Private runtime manifest")
     parser.add_argument("--selection", type=Path,
                         default=Path("docs/models/base_model_manifest.json"))
+    parser.add_argument("--model-slot", choices=("primary", "fallback"), default="primary")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--origin", action="append", default=[], help="Allowed browser origin")
     parser.add_argument("--timeout", type=float, default=120)
     args = parser.parse_args()
-    config = RuntimeConfig.from_manifest(args.manifest, args.selection)
+    config = RuntimeConfig.from_manifest(args.manifest, args.selection, args.model_slot)
     service = build_service(config, args.timeout)
     try:
         server = create_server(("127.0.0.1", args.port), service, origins=tuple(args.origin))
