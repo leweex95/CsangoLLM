@@ -93,3 +93,29 @@ artifacts. Coordinate schema changes with C05 and the language monitoring
 worker. The schema handoff was sent to both. C03/C07 may use permitted
 infrastructure after their own gates. Full ÚESz scaling needs verified
 volume-specific rights and independent audit results.
+
+## C02 audit recovery
+
+The v8 parser and the minimal runner were incompatible because the runner
+still required v7. The runner now checks v8, binds predictions to the audit
+manifest and requires at least 50 distinct reviewed entries. This repair
+does not certify extraction accuracy. The separate comprehensive gate remains
+unchanged. No private source PDF, prior exposure manifest or grouped inventory
+was present in the checkout used for this repair. A fresh visual audit and
+coverage measurement therefore remain outstanding.
+
+## Additional structured source review
+
+The [TMK deposit](https://hdl.handle.net/21.15109/ARP/KPFUAG) lists
+CC BY-NC 4.0 and contains Old and Middle Hungarian informal texts with
+morphological annotation. The [project](https://tmk.nytud.hu/) describes
+private letters and court records before 1772. This is potential occurrence
+evidence, not a dictionary of first attestations or etymologies. Review
+document dating and lemma normalization before joining. Noncommercial use
+and attribution conditions require review for downstream use. The deposit
+presented an access challenge in this environment, so no data was acquired.
+
+The [historical corpus catalog](https://metashare.nytud.hu/repository/browse/hhc-hungarian-historical-corpus/4afd693e6ba711e2aa7c68b599c26a0651325e2993be4cc2a4950546705978a0/)
+lists restricted academic noncommercial use and no derivatives. It is
+unsuitable for an unapproved derived bank. Neither corpus establishes
+Northern Csángó usage. No additional ÚESz volumes were downloaded.
