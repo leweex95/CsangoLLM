@@ -19,7 +19,7 @@ from urllib.parse import urlparse
 
 from csango_llm.data.releases.annotated import FingerprintRequired, release_annotations
 from csango_llm.data.releases.official import release_dataset
-from csango_llm.deployment import atlas_local, diagnostics
+from csango_llm.deployment import atlas_local, diagnostics, lexical_matcher
 from csango_llm.deployment.local import atomic
 from csango_llm.deployment.release_summary import summary
 from csango_llm.drift.decision import decide
@@ -30,10 +30,12 @@ PUBLIC_ORIGIN = "https://leweex95.github.io"
 BRIDGE_HEADERS = {"content-type", "x-console-token"}
 BRIDGE_GET = {
     "/api/health", "/api/status", "/api/prelabels", "/api/atlas", "/api/profile",
+    "/api/lexical-matcher",
     "/lab/monitor/continuous.json",
 }
 BRIDGE_POST = {
-    "/translate", "/api/atlas/save", "/api/training-settings", "/api/train",
+    "/translate", "/api/atlas/save", "/api/lexical-matcher/save",
+    "/api/training-settings", "/api/train",
     "/api/datasets/assignments", "/api/datasets/release",
     "/api/datasets/release-annotations",
 }
@@ -465,6 +467,11 @@ def main():
                     self.reply(200, prelabels_view(config))
                 except (OSError, ValueError, KeyError):
                     self.reply(503, {"error": "private prelabels unavailable"})
+            elif path == "/api/lexical-matcher":
+                try:
+                    self.reply(200, lexical_matcher.view(config))
+                except (OSError, ValueError, KeyError):
+                    self.reply(503, {"error": "private lexical snapshot unavailable"})
             elif path == "/api/atlas":
                 try:
                     self.reply(200, atlas_local.view(config))
@@ -628,7 +635,9 @@ def main():
                 if not 0 < size <= 32 * 1024 * 1024:
                     raise ValueError("invalid request size")
                 body = json.loads(self.rfile.read(size))
-                if self.path == "/api/atlas/save":
+                if self.path == "/api/lexical-matcher/save":
+                    result = lexical_matcher.save(config, body)
+                elif self.path == "/api/atlas/save":
                     result = atlas_local.save(config, body["changes"])
                 elif self.path == "/api/training-settings":
                     result = save_training_settings(config, body)

@@ -4,6 +4,7 @@ const base = local ? '' : 'http://127.0.0.1:18770';
 let token = '';
 const storageKey = 'csango-console-pairing';
 const paths = new Set(['/api/status', '/api/profile', '/api/atlas', '/api/prelabels',
+  '/api/lexical-matcher', '/api/lexical-matcher/save',
   '/api/atlas/save', '/api/training-settings', '/api/train', '/api/datasets/release-annotations']);
 export const isLocal = local;
 export async function health() {

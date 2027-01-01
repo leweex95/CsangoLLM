@@ -27,6 +27,7 @@ jobs:
           node-version: "22"
       - run: python web/language-data/build_test.py
       - run: node --test web/language-data/dashboard.test.mjs
+      - run: node --test web/language-data/atlas.test.mjs
       - run: python web/language-data/build.py dist
       - uses: actions/checkout@v4
         with:
