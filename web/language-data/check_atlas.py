@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     for width in (1440, 390):
         page = browser.new_page(viewport={"width": width, "height": 900})
         errors = []
-        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.on("pageerror", lambda exc, collected=errors: collected.append(str(exc)))
         page.goto(a.url)
         page.wait_for_selector("#results details")
         page.select_option("#village", "Jugán")
