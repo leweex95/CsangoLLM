@@ -1,0 +1,67 @@
+{
+  "status": "partial",
+  "eligible_pairs": 0,
+  "eligible_groups": 0,
+  "sealed_test_accessed": false,
+  "frozen_partitions_modified": false,
+  "sources": [
+    {
+      "collection": "Rubinyi 1901",
+      "url": "https://epa.oszk.hu/00100/00188/00459/pdf/EPA00188_magyar_nyelvor_1901_02.pdf",
+      "sha256": "06ecafde79d4cd832870da249c5f494ef4596c8d5f2eb7c3559e2c19fd8cad9f",
+      "status": "two lexical glosses reviewed against scan; collector previously examined in PR 64",
+      "evaluation_permission": "unknown",
+      "independence": "unverified"
+    },
+    {
+      "collection": "Rubinyi 1902",
+      "url": "https://misc.bibl.u-szeged.hu/24887/1/013_020_001-029.pdf",
+      "sha256": "baea6eb7630105061fd169a06f699c1763665f096273f3829173132fe6dadf2b",
+      "status": "previously examined collector; excluded",
+      "evaluation_permission": "unknown"
+    },
+    {
+      "collection": "Jagamas / Szenik archive index",
+      "url": "https://www.iafar.ro/",
+      "sha256": "2e3d7c7644a13d1bef71d09f5ca6b25d7364f3258d07f9eee77f2860434aade3",
+      "status": "45 target-locality catalogue rows, 28 Săbăoani, 8 Pildeşti, 9 Iugani; mostly recordings, not paired translations",
+      "evaluation_permission": "unknown",
+      "independence": "unverified; recording dates do not establish independent speakers or groups"
+    },
+    {
+      "collection": "Lükő 1932–33",
+      "url": "https://epa.oszk.hu/04200/04209/00012/pdf/molvai_magyarsag_2019_03.pdf",
+      "status": "Jugán fieldwork documented in retrospective; original transcript not acquired",
+      "evaluation_permission": "unknown"
+    },
+    {
+      "collection": "Domokos 1931",
+      "url": "https://mek.oszk.hu/08500/08587/08587.pdf",
+      "status": "catalogue identifies first edition; linked PDF is later edited volume; no eligible pairs extracted",
+      "evaluation_permission": "unknown"
+    },
+    {
+      "collection": "Harangozó Kelgyest field recording",
+      "url": "https://felvidek.ma/2019/07/05/ezereves-archaikus-imadsagsorok-a-magyar-himnuszban/",
+      "status": "public event account describes field recording; original recording and transcript not acquired",
+      "evaluation_permission": "unknown"
+    }
+  ],
+  "audit": {
+    "scope": "acquired lexical review records only",
+    "records": 2,
+    "normalized_duplicate_fields": 0,
+    "cross_source_audit": "not_run_missing_frozen_inventory",
+    "group_isolation": "unverified",
+    "eligible_sentence_pairs": 0,
+    "eligible_groups": 0,
+    "sealed_test_accessed": false
+  },
+  "limitations": [
+    "No independent translation review",
+    "No verified evaluation permission for proposed sources",
+    "Private frozen train/validation/quarantine inventory unavailable in this environment",
+    "No confirmed cross-source group identities or overlap clearance",
+    "No sealed test accessed"
+  ]
+}
