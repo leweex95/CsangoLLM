@@ -45,7 +45,8 @@ def gate(report: dict[str, Any], source_hash: str, pipeline_hash: str) -> bool:
             or report.get("independent_review") is not True
             or report.get("exhaustive_pages") is not True
             or report.get("holdout") is not True
-            or report.get("reviewed_pages", 0) < 10):
+            or report.get("reviewed_pages", 0) < 10
+            or report.get("reviewed_entries", 0) < 50):
         return False
     for field in ("headword", "date"):
         metric = report.get("metrics", {}).get(field, {})
@@ -72,7 +73,11 @@ def main() -> None:
     predictions = json.loads(args.predictions.read_text(encoding="utf-8"))
     gold = json.loads(args.gold.read_text(encoding="utf-8"))
     pages = set(manifest["pages"])
-    if (not pages or set(gold["reviewed_pages"]) != pages
+    gold_keys = [(r["page"], r["headword"], r.get("homonym")) for r in gold["rows"]]
+    if (not pages or len(gold["rows"]) < 50
+            or len(set(gold_keys)) != len(gold_keys)
+            or manifest.get("predictions_sha256") != digest(args.predictions)
+            or set(gold["reviewed_pages"]) != pages
             or gold["manifest_sha256"] != digest(args.manifest)
             or manifest["pipeline_sha256"] != pipeline_sha
             or any(r["page"] not in pages for r in predictions + gold["rows"])):
@@ -83,6 +88,7 @@ def main() -> None:
               "gold_sha256": digest(args.gold),
               "predictions_sha256": digest(args.predictions),
               "reviewed_pages": len(pages),
+              "reviewed_entries": len(gold["rows"]),
               "independent_review": gold.get("independent_review") is True,
               "exhaustive_pages": gold.get("exhaustive_pages") is True,
               "holdout": manifest.get("holdout") is True,

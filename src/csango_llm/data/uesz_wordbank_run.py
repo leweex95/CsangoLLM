@@ -43,8 +43,8 @@ def main() -> None:
     args = parser.parse_args()
     if "artifacts" not in args.work.resolve().parts:
         parser.error("Work must be under ignored artifacts/")
-    if uesz.VERSION != 7:
-        parser.error("This profile requires the canonical ÚESz v7 parser")
+    if uesz.VERSION != 8:
+        parser.error("This profile requires the canonical ÚESz v8 parser")
     digest = uesz.sha256(args.pdf)
     rights = json.loads(args.rights.read_text(encoding="utf-8"))
     if not authorized(rights, digest):
@@ -81,7 +81,6 @@ def main() -> None:
         manifest = {"pages": selected, "seed": args.seed, "source_sha256": digest,
                     "pipeline_sha256": ph, "holdout": bool(exclusions),
                     "prior_manifest_sha256": exclusions}
-        uesz.write_json(args.work / "manifest.json", manifest)
         chosen = set(selected)
         entries = [e for e in entries if e["start_page"] in chosen]
     rows = uesz_wordbank.deduplicate([
@@ -90,7 +89,10 @@ def main() -> None:
         predictions = [{"page": r["source"]["page_start"], "headword": r["headword"],
                         "homonym": r["homonym"],
                         "date": r["headword_date"]} for r in rows]
-        uesz.write_json(args.work / "predictions.json", predictions)
+        prediction_path = args.work / "predictions.json"
+        uesz.write_json(prediction_path, predictions)
+        manifest["predictions_sha256"] = uesz.sha256(prediction_path)
+        uesz.write_json(args.work / "manifest.json", manifest)
     else:
         with (args.work / "wordbank.jsonl").open("x", encoding="utf-8") as stream:
             for row in rows:

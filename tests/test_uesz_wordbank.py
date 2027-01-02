@@ -56,3 +56,18 @@ def test_kaikki_language_and_provenance():
     assert row["origin"] == "borrowing"
     assert row["source"]["sha256"] == "hash"
     assert row["headword_date"]["status"] == "unknown"
+
+
+def test_minimal_gate_requires_fresh_review_and_both_metrics():
+    report = {
+        "source_sha256": "source", "pipeline_sha256": "pipeline",
+        "independent_review": True, "exhaustive_pages": True, "holdout": True,
+        "reviewed_pages": 10, "reviewed_entries": 50,
+        "metrics": {field: {"tp": 40, "precision": 0.95, "recall": 0.95}
+                    for field in ("headword", "date")},
+    }
+    assert gate(report, "source", "pipeline")
+    assert not gate(dict(report, reviewed_entries=49), "source", "pipeline")
+    assert not gate(report, "source", "other")
+    report["metrics"]["date"]["recall"] = 0.94
+    assert not gate(report, "source", "pipeline")
